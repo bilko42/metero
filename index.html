@@ -112,6 +112,11 @@ let touchTarget = null;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = arr => arr[(Math.random() * arr.length) | 0];
 
+function levelThreshold(L) {
+  const n = L - 1;
+  return 2000 * n + 500 * n * (n - 1) / 2;
+}
+
 function makeBgStars() {
   stars = [];
   for (let i = 0; i < 110; i++) {
@@ -255,9 +260,8 @@ function update(dt) {
   state.time += dt;
   const slowFactor = state.slowmo > 0 ? 0.45 : 1;
 
-  const newLevel = 1 + Math.floor(state.score / 400);
-  if (newLevel > state.level) {
-    state.level = newLevel;
+  while (state.score >= levelThreshold(state.level + 1)) {
+    state.level++;
     state.shake = 4;
     beep(523, 0.12, "triangle", 0.06, 130);
     setTimeout(() => beep(784, 0.15, "triangle", 0.06, 130), 110);
