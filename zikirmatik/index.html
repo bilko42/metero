@@ -46,6 +46,10 @@ input[type=text],input[type=number],input[type=date],select{
   width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
   color:var(--tx);padding:10px 12px;font-size:14px;outline:none;
 }
+textarea{
+  width:100%;height:130px;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  color:var(--tx);padding:10px 12px;font-size:12px;outline:none;resize:vertical;font-family:ui-monospace,monospace;
+}
 input:focus,select:focus{border-color:var(--accent)}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
@@ -136,6 +140,7 @@ input:focus,select:focus{border-color:var(--accent)}
   <button data-act="tab" data-tab="counter"><span class="ic">👆</span>Sayaç</button>
   <button data-act="tab" data-tab="add"><span class="ic">➕</span>Ekle</button>
   <button data-act="tab" data-tab="stats"><span class="ic">📊</span>İstatistik</button>
+  <button data-act="tab" data-tab="backup"><span class="ic">☁️</span>Yedek</button>
 </nav>
 
 <script>
@@ -255,6 +260,7 @@ function renderTab(tab){
   else if(tab==='counter')renderCounter();
   else if(tab==='add')renderAdd();
   else if(tab==='stats')renderStats();
+  else if(tab==='backup')renderBackup();
 }
 
 function renderList(){
@@ -415,6 +421,63 @@ function renderStats(){
   requestAnimationFrame(()=>drawChart(document.getElementById('chart'),items));
 }
 
+function makeBackup(){
+  return 'ZIKIRMATIK YEDEK v1\n'+JSON.stringify({app:'zikirmatik',v:1,date:new Date().toISOString(),state:state});
+}
+function sanitizeState(s){
+  if(!s||!Array.isArray(s.dhikrs))return null;
+  const dh=s.dhikrs.map(d=>({
+    id:String(d.id||uid()),name:String(d.name||'Zikir').slice(0,80),
+    goal:d.goal==null?null:(Math.max(1,+d.goal||0)||null),
+    timer:d.timer==null?null:(Math.max(1,+d.timer||0)||null),
+    base:Math.max(0,+d.base||0),created:+d.created||Date.now(),
+    logs:Array.isArray(d.logs)?d.logs.filter(l=>l&&isFinite(+l.t)&&isFinite(+l.a)).map(l=>({t:+l.t,a:+l.a})) : []
+  })).filter(d=>d.name);
+  return{dhikrs:dh,activeId:dh[0]?dh[0].id:null,sortMode:s.sortMode||'manual',quoteOffset:+s.quoteOffset||0,
+    stat:Object.assign({mode:'day',offset:0,scope:'all',from:'',to:''},s.stat),tab:'list'};
+}
+function restoreFromText(txt,srcName){
+  const i=String(txt).indexOf('{'),j=String(txt).lastIndexOf('}');
+  if(i<0||j<=i){alert('Yedek bulunamadı. Lütfen "ZIKIRMATIK YEDEK" metnini tam olarak yapıştırın.');return}
+  let obj=null;
+  try{obj=JSON.parse(String(txt).slice(i,j+1));}catch(e){alert('Yedek okunamadı: metnin bozulmamış olduğundan emin olun.');return}
+  const ns=sanitizeState(obj&&obj.state?obj.state:obj);
+  if(!ns){alert('Geçersiz yedek dosyası.');return}
+  const nLog=ns.dhikrs.reduce((a,d)=>a+d.logs.length,0);
+  if(!confirm((srcName?srcName+': ':'')+ns.dhikrs.length+' zikir ve '+nLog+' okuma kaydı yüklenecek.\nMevcut tüm veriler silinecek. Onaylıyor musunuz?'))return;
+  ns.tab=state.tab;
+  state=ns;save();timer={id:null,endAt:0,remaining:0,int:null,done:false};session={id:null,startTs:null};
+  render();alert('Yedek başarıyla geri yüklendi ✅');
+}
+function legacyCopy(t,okMsg){
+  const ta=document.createElement('textarea');ta.value=t;
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');alert(okMsg)}catch(e){prompt('Kopyalayın:',t)}
+  document.body.removeChild(ta);
+}
+function copyText(t,okMsg){
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>alert(okMsg),()=>legacyCopy(t,okMsg));
+  else legacyCopy(t,okMsg);
+}
+function renderBackup(){
+  const el=document.getElementById('view-backup');
+  const nLog=state.dhikrs.reduce((a,d)=>a+d.logs.length,0);
+  el.innerHTML='<div class="card"><h2>Yedek Al</h2>'
+    +'<div class="kpi"><div><b>'+fmt(state.dhikrs.length)+'</b><span>Zikir</span></div><div><b>'+fmt(nLog)+'</b><span>Okuma kaydı</span></div></div>'
+    +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
+    +'<button class="btn gold wide" data-act="bk-share">📲 WhatsApp ile Paylaş</button>'
+    +'<button class="btn ghost wide" data-act="bk-copy">📋 Kopyala</button>'
+    +'<button class="btn ghost wide" data-act="bk-download">💾 Dosya İndir (.json)</button></div>'
+    +'<div class="mut" style="margin-top:10px">Paylaş menüsünden WhatsApp\'ı seçin. En kolay yol: WhatsApp\'ta kendinize yazın (kendi numaranıza sohbet açın) ve yedeği oraya gönderin. Telefon değişiminde aynı metni buraya yapıştırarak geri yüklersiniz.</div></div>'
+    +'<div class="card"><h2>Geri Yükle</h2>'
+    +'<div class="mut">WhatsApp\'tan kaydettiğiniz yedek metnini aşağıya yapıştırın veya yedek dosyasını seçin. Mevcut verilerin yerine geçer (onay sorulur).</div>'
+    +'<textarea id="bkText" style="margin-top:8px" placeholder="ZIKIRMATIK YEDEK v1 { ... }"></textarea>'
+    +'<div class="row" style="margin-top:8px">'
+    +'<button class="btn wide" data-act="bk-restore">Geri Yükle</button>'
+    +'<label class="btn ghost wide" style="text-align:center" for="bkFile">📁 Dosya Seç</label>'
+    +'<input type="file" id="bkFile" accept=".json,.txt" data-change="bkfile" style="display:none"></div></div>';
+}
+
 function drawChart(cv,items){
   if(!cv)return;
   const dpr=window.devicePixelRatio||1;
@@ -544,6 +607,25 @@ document.addEventListener('click',function(e){
   else if(act==='stat-mode'){state.stat.mode=el.dataset.mode;state.stat.offset=0;save();renderStats();}
   else if(act==='stat-prev'){state.stat.offset--;save();renderStats();}
   else if(act==='stat-next'){state.stat.offset++;save();renderStats();}
+  else if(act==='bk-share'){
+    const s=makeBackup();
+    if(navigator.share){navigator.share({title:'Zikirmatik Yedeği',text:s}).catch(()=>{});}
+    else copyText(s,'Yedek kopyalandı. WhatsApp\'ı açıp kendi sohbetinize (kayıtlı mesajlar) yapıştırın.');
+  }
+  else if(act==='bk-copy'){copyText(makeBackup(),'Yedek kopyalandı. WhatsApp\'ta kendinize gönderip saklayabilirsiniz.');}
+  else if(act==='bk-download'){
+    const blob=new Blob([makeBackup()],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='zikirmatik-yedek-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }
+  else if(act==='bk-restore'){
+    const ta=document.getElementById('bkText');
+    if(ta&&ta.value.trim())restoreFromText(ta.value);
+    else alert('Önce yedek metnini yapıştırın veya dosya seçin.');
+  }
 });
 
 document.addEventListener('change',function(e){
@@ -553,6 +635,10 @@ document.addEventListener('change',function(e){
   else if(dc==='scope'){state.stat.scope=el.value;save();renderStats();}
   else if(dc==='from'){state.stat.from=el.value;if(state.stat.to&&el.value)renderStats();}
   else if(dc==='to'){state.stat.to=el.value;if(state.stat.from&&el.value)renderStats();}
+  else if(dc==='bkfile'){
+    const f=el.files&&el.files[0];
+    if(f){const r=new FileReader();r.onload=function(){restoreFromText(String(r.result),f.name)};r.readAsText(f);el.value='';}
+  }
 });
 
 render();
