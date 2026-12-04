@@ -232,6 +232,7 @@ const S = {
   ball: null,
   keeper: { x: 0, y: 0, tx: 0, ty: 0 },
   sudden: false,
+  suddenShown: false,
   winner: null,
   confetti: [],
 };
@@ -243,7 +244,7 @@ function resetMatch(opponent) {
   S.goals = { p: 0, c: 0 };
   S.kicks = { p: 0, c: 0 };
   S.dots = { p: [], c: [] };
-  S.sudden = false; S.winner = null;
+  S.sudden = false; S.winner = null; S.suddenShown = false;
   S.ball = null; S.confetti = [];
   const { gx, gy, gw, gh } = goalRect();
   S.keeper.x = gx + gw / 2; S.keeper.y = gy + gh * 0.55;
@@ -301,7 +302,10 @@ function decided() {
 function nextTurn() {
   const w = decided();
   if (w) { matchOver(w); return; }
-  if (S.sudden) showBanner("UZATMALAR!", "#ffd25f");
+  if (S.sudden && !S.suddenShown) {
+    S.suddenShown = true;
+    showBanner("UZATMALAR!", "#ffd25f");
+  }
   if (S.kicks.p === S.kicks.c) startPlayerKick();
   else startCpuKick();
 }
@@ -402,6 +406,7 @@ function pickGkZone(shooterZone) {
 }
 
 function resolveShot(shooter, outcome) {
+  S.kicks[shooter]++;
   const byPlayer = shooter === "p";
   if (outcome === "miss") {
     S.dots[shooter].push(false);
