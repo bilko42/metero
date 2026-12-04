@@ -12,7 +12,7 @@
   .overlay {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 14px;
-    background: rgba(4, 20, 12, 0.88); color: #f2f7f4; text-align: center;
+    background: rgba(4, 20, 12, 0.9); color: #f2f7f4; text-align: center;
     z-index: 10; padding: 16px;
   }
   .hidden { display: none !important; }
@@ -21,17 +21,16 @@
     background: linear-gradient(90deg, #ffd25f, #7bff8f);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .sub { color: #a8c7b4; font-size: clamp(13px, 2.5vw, 15px); line-height: 1.5; max-width: 460px; }
+  .sub { color: #a8c7b4; font-size: clamp(13px, 2.5vw, 15px); line-height: 1.5; max-width: 470px; }
   .teams { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .team {
-    width: 110px; padding: 14px 8px; border-radius: 14px; cursor: pointer; font-family: inherit;
+    width: 118px; padding: 16px 8px; border-radius: 14px; cursor: pointer; font-family: inherit;
     border: 2px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: #f2f7f4;
     transition: transform 0.12s ease, border-color 0.12s ease;
   }
   .team:hover { transform: translateY(-3px); }
-  .team.sel-you { border-color: #7bff8f; box-shadow: 0 0 18px rgba(123, 255, 143, 0.4); }
-  .team.sel-cpu { border-color: #ff6b6b; box-shadow: 0 0 18px rgba(255, 107, 107, 0.4); }
-  .team .abbr { font-size: 26px; font-weight: 900; letter-spacing: 1px; }
+  .team.sel { border-color: #7bff8f; box-shadow: 0 0 18px rgba(123, 255, 143, 0.45); }
+  .team .abbr { font-size: 28px; font-weight: 900; letter-spacing: 1px; }
   .team .full { font-size: 10px; margin-top: 4px; color: #a8c7b4; }
   .picknote { font-size: 13px; color: #ffd25f; min-height: 18px; font-weight: 700; }
   .btn {
@@ -57,6 +56,11 @@
   #hud .dot.goal { background: #7bff8f; }
   #hud .dot.miss { background: #ff6b6b; }
   #hud .score { font-size: clamp(24px, 6vw, 34px); font-weight: 900; }
+  #stage {
+    position: absolute; top: 64px; left: 0; right: 0; text-align: center; z-index: 5;
+    color: #ffd25f; font-weight: 800; font-size: clamp(13px, 3vw, 16px);
+    letter-spacing: 2px; text-shadow: 0 2px 6px rgba(0,0,0,0.6); pointer-events: none;
+  }
   #phase {
     position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; z-index: 5;
     color: #fff; font-weight: 700; font-size: clamp(14px, 3vw, 18px);
@@ -73,6 +77,24 @@
   }
   #banner.show span { opacity: 1; transform: scale(1); }
   .winner { font-size: clamp(30px, 8vw, 60px); font-weight: 900; }
+  .trophy { font-size: clamp(70px, 18vw, 130px); filter: drop-shadow(0 0 30px rgba(255, 210, 95, 0.5)); }
+  .poster {
+    width: 240px; padding: 20px 14px 16px;
+    border: 4px double #ffd25f; border-radius: 10px;
+    background: linear-gradient(160deg, #101c3a 0%, #1c2c5e 60%, #0d1530 100%);
+    box-shadow: 0 0 40px rgba(255, 210, 95, 0.25), inset 0 0 30px rgba(0,0,0,0.4);
+  }
+  .poster .ptop { font-size: 10px; letter-spacing: 3px; color: #a8c7b4; }
+  .poster .pname {
+    font-size: 34px; font-weight: 900; font-style: italic; letter-spacing: 2px;
+    color: #fff; text-shadow: 0 0 16px rgba(79, 214, 255, 0.6); margin: 6px 0 0;
+  }
+  .poster .pnum {
+    font-size: 58px; font-weight: 900; line-height: 1;
+    background: linear-gradient(180deg, #ffd25f, #ff9a3d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .poster .pbot { font-size: 9px; letter-spacing: 1px; color: #7bff8f; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -90,21 +112,35 @@
   </div>
 </div>
 
+<div id="stage"></div>
 <div id="phase"></div>
 <div id="banner"><span id="bannerText"></span></div>
 
 <div class="overlay" id="menu">
   <h1>⚽ PENALTI KUPASI</h1>
-  <p class="sub">Takımını seç, rakibini seç, penaltı yarışına başla.<br>İlk olarak <b>nişan alıp vur</b>, sonra <b>kaleci olup kurtar</b>.<br>5 atış sonunda eşitlik varsa uzatmalar!</p>
+  <p class="sub">Takımını seç; yarı finalde bir rakip, finalde diğer maçın galibi seni bekliyor.<br><b>Kaleye tıkla</b> → hedefi seç, sonra <b>güç çubuğuna tıkla</b> → vur!<br>Rakip penaltısında kaleci ol. Kazanan kupayı + Vlahović posterini alır!</p>
   <div class="teams" id="teamGrid"></div>
-  <p class="picknote" id="pickNote">Önce kendi takımını seç (yeşil çerçeve)</p>
-  <button class="btn" id="startBtn" disabled>BAŞLA</button>
+  <p class="picknote" id="pickNote">Takımını seç</p>
+  <button class="btn" id="startBtn" disabled>TURNUVAYA BAŞLA</button>
 </div>
 
 <div class="overlay hidden" id="end">
-  <div class="winner" id="winnerText">KAZANDIN!</div>
+  <div class="winner" id="winnerText"></div>
   <p class="sub" id="endScore"></p>
-  <button class="btn" id="againBtn">TEKRAR OYNA</button>
+  <button class="btn" id="againBtn">TEKRAR DENE</button>
+</div>
+
+<div class="overlay hidden" id="champ">
+  <div class="trophy">🏆</div>
+  <h1>ŞAMPİYON!</h1>
+  <p class="sub" id="champText"></p>
+  <div class="poster">
+    <div class="ptop">⭐ ⭐ ⭐ ŞAMPİYONLUK POSTERİ ⭐ ⭐ ⭐</div>
+    <div class="pname">VLAHOVIĆ</div>
+    <div class="pnum">9</div>
+    <div class="pbot">BU POSTERİ HAK ETTİN — KUPA SENİN!</div>
+  </div>
+  <button class="btn" id="champAgainBtn">YENİDEN OYNA</button>
 </div>
 
 <script>
@@ -115,10 +151,13 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const menuEl = document.getElementById("menu");
 const endEl = document.getElementById("end");
+const champEl = document.getElementById("champ");
 const endScoreEl = document.getElementById("endScore");
 const winnerTextEl = document.getElementById("winnerText");
+const champTextEl = document.getElementById("champText");
 const startBtn = document.getElementById("startBtn");
 const againBtn = document.getElementById("againBtn");
+const champAgainBtn = document.getElementById("champAgainBtn");
 const teamGrid = document.getElementById("teamGrid");
 const pickNote = document.getElementById("pickNote");
 const hudEl = document.getElementById("hud");
@@ -127,6 +166,7 @@ const abbrCEl = document.getElementById("abbrC");
 const dotsPEl = document.getElementById("dotsP");
 const dotsCEl = document.getElementById("dotsC");
 const scoreEl = document.getElementById("scoreEl");
+const stageEl = document.getElementById("stage");
 const phaseEl = document.getElementById("phase");
 const bannerEl = document.getElementById("banner");
 const bannerTextEl = document.getElementById("bannerText");
@@ -149,28 +189,17 @@ const TEAMS = {
   TS:  { name: "TRABZONSPOR", c1: "#7b1e3c", c2: "#6caddf" },
 };
 
-let you = null, cpu = null, pickMode = "you";
-
+let you = null;
 for (const [abbr, t] of Object.entries(TEAMS)) {
   const b = document.createElement("button");
   b.className = "team";
   b.dataset.abbr = abbr;
   b.innerHTML = `<div class="abbr" style="color:${t.c2}; text-shadow:0 1px 4px ${t.c1};">${abbr}</div><div class="full">${t.name}</div>`;
   b.addEventListener("click", () => {
-    if (pickMode === "you") {
-      if (cpu === abbr) return;
-      you = abbr; pickMode = "cpu";
-      pickNote.textContent = "Şimdi rakibi seç (kırmızı çerçeve)";
-    } else {
-      if (you === abbr) return;
-      cpu = abbr; pickMode = "you";
-      pickNote.textContent = `${TEAMS[you].name} vs ${TEAMS[cpu].name} — hazırsan BAŞLA!`;
-    }
-    document.querySelectorAll(".team").forEach(el => {
-      el.classList.toggle("sel-you", el.dataset.abbr === you);
-      el.classList.toggle("sel-cpu", el.dataset.abbr === cpu);
-    });
-    startBtn.disabled = !(you && cpu);
+    you = abbr;
+    pickNote.textContent = `${t.name} seçildi — kupa seni bekliyor!`;
+    document.querySelectorAll(".team").forEach(el => el.classList.toggle("sel", el.dataset.abbr === you));
+    startBtn.disabled = false;
   });
   teamGrid.appendChild(b);
 }
@@ -180,7 +209,7 @@ function goalRect() {
   const gw = Math.min(W * 0.82, 620);
   const gh = gw * 0.46;
   const gx = (W - gw) / 2;
-  const gy = H * 0.30;
+  const gy = H * 0.28;
   return { gx, gy, gw, gh };
 }
 function spotPoint() { return { x: W / 2, y: H * 0.84 }; }
@@ -190,41 +219,41 @@ function zoneCenter(i) {
   return { x: gx + gw * (col + 0.5) / 3, y: gy + gh * (row + 0.5) / 3 };
 }
 
-/* Oyun durumu */
 const S = {
   phase: "menu",
+  stage: "semi",
+  cpu: null,
+  otherWinner: null,
   goals: { p: 0, c: 0 },
   kicks: { p: 0, c: 0 },
   dots: { p: [], c: [] },
-  aimX: 0, aimT: 0, lockX: 0, lockY: 0,
+  powT: 0, powOsc: 0.5, power: 0.5,
+  lockX: 0, lockY: 0, aimZone: 0,
   ball: null,
   keeper: { x: 0, y: 0, tx: 0, ty: 0 },
-  cpuTarget: 0,
-  round: 1,
   sudden: false,
   winner: null,
-  bannerT: 0,
   confetti: [],
 };
 
-const CORNERS = [0, 2, 6, 8];
-const MISCHANCE = { 0: 0.12, 2: 0.12, 6: 0.12, 8: 0.12, 1: 0.06, 3: 0.03, 5: 0.03, 4: 0, 7: 0 };
+const MISCHANCE = { 0: 0.10, 2: 0.10, 6: 0.10, 8: 0.10, 1: 0.05, 3: 0.02, 5: 0.02, 4: 0, 7: 0 };
 
-function resetMatch() {
+function resetMatch(opponent) {
+  S.cpu = opponent;
   S.goals = { p: 0, c: 0 };
   S.kicks = { p: 0, c: 0 };
   S.dots = { p: [], c: [] };
-  S.round = 1; S.sudden = false; S.winner = null;
+  S.sudden = false; S.winner = null;
   S.ball = null; S.confetti = [];
   const { gx, gy, gw, gh } = goalRect();
   S.keeper.x = gx + gw / 2; S.keeper.y = gy + gh * 0.55;
   S.keeper.tx = S.keeper.x; S.keeper.ty = S.keeper.y;
   abbrPEl.textContent = you;
   abbrPEl.style.background = TEAMS[you].c1;
-  abbrCEl.textContent = cpu;
-  abbrCEl.style.background = TEAMS[cpu].c1;
+  abbrCEl.textContent = S.cpu;
+  abbrCEl.style.background = TEAMS[S.cpu].c1;
+  stageEl.textContent = S.stage === "semi" ? "YARI FİNAL" : "🏁 FİNAL 🏁";
   updateHUD();
-  hudEl.classList.remove("hidden");
   startPlayerKick();
 }
 
@@ -252,7 +281,6 @@ function showBanner(text, color) {
 
 function setPhase(text) { phaseEl.textContent = text; }
 
-/* --- Sıra hesabı --- */
 function decided() {
   const gp = S.goals.p, gc = S.goals.c;
   const kp = S.kicks.p, kc = S.kicks.c;
@@ -272,41 +300,62 @@ function decided() {
 
 function nextTurn() {
   const w = decided();
-  if (w) { endMatch(w); return; }
-  if (S.sudden && !phaseEl.dataset.suddenNote) {
-    phaseEl.dataset.suddenNote = "1";
-    showBanner("UZATMALAR!", "#ffd25f");
-  }
+  if (w) { matchOver(w); return; }
+  if (S.sudden) showBanner("UZATMALAR!", "#ffd25f");
   if (S.kicks.p === S.kicks.c) startPlayerKick();
   else startCpuKick();
 }
 
 function startPlayerKick() {
-  S.phase = "aimX";
-  S.aimT = 0;
-  setPhase(`SEN VURUYORSUN — ${TEAMS[you].name} · Nişanı kilitlemek için tıkla`);
+  S.phase = "target";
+  setPhase(`SEN VURUYORSUN — Kaleye tıkla, topun gideceği yeri seç`);
 }
 
 function startCpuKick() {
   S.phase = "dive";
-  setPhase(`${TEAMS[cpu].name} VURUYOR — Kaleci ol! Köşeye tıkla ve dalış yap`);
+  setPhase(`${TEAMS[S.cpu].name} VURUYOR — Kaleci ol! Dalış yapacağın köşeye tıkla`);
 }
 
-function endMatch(winner) {
+function matchOver(winner) {
   S.winner = winner;
-  S.phase = "end";
-  const won = winner === "p";
-  winnerTextEl.textContent = won ? `🏆 ${TEAMS[you].name} KAZANDI!` : `😢 ${TEAMS[cpu].name} KAZANDI`;
-  winnerTextEl.style.color = won ? "#7bff8f" : "#ff6b6b";
-  endScoreEl.textContent = `${you} ${S.goals.p} - ${S.goals.c} ${cpu}`;
-  endEl.classList.remove("hidden");
-  if (won) spawnConfetti();
-  cheer(won);
+  S.phase = "between";
+  if (S.stage === "semi" && winner === "p") {
+    const fakeScore = `${2 + ((Math.random() * 3) | 0)}-${1 + ((Math.random() * 2) | 0)}`;
+    showBanner("FİNALE ÇIKTIN!", "#7bff8f");
+    tone(523, 0.14, "triangle", 0.07, 150);
+    tone(659, 0.14, "triangle", 0.07, 150, 0.13);
+    tone(784, 0.22, "triangle", 0.07, 150, 0.26);
+    setPhase(`Diğer yarı final: ${S.otherWinner} kazandı (${fakeScore}). Final başlıyor...`);
+    setTimeout(() => {
+      S.stage = "final";
+      resetMatch(S.otherWinner);
+      showBanner("FİNAL!", "#ffd25f");
+    }, 2400);
+  } else if (S.stage === "final" && winner === "p") {
+    cheer(true);
+    showBanner("KUPA SENİN!", "#ffd25f");
+    setTimeout(() => {
+      S.phase = "end";
+      champTextEl.textContent = `${TEAMS[you].name} Penaltı Kupası'nı kazandı! (${you} ${S.goals.p} - ${S.goals.c} ${S.cpu})`;
+      spawnConfetti();
+      champEl.classList.remove("hidden");
+    }, 1600);
+  } else {
+    S.phase = "end";
+    const eliminated = S.stage === "semi";
+    winnerTextEl.textContent = eliminated
+      ? `😢 ${TEAMS[S.cpu].name} seni eledi`
+      : `😢 Finali ${TEAMS[S.cpu].name} kazandı`;
+    winnerTextEl.style.color = "#ff6b6b";
+    endScoreEl.textContent = `${you} ${S.goals.p} - ${S.goals.c} ${S.cpu}`;
+    endEl.classList.remove("hidden");
+    cheer(false);
+  }
 }
 
 function spawnConfetti() {
   S.confetti = [];
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 140; i++) {
     S.confetti.push({
       x: Math.random() * W, y: -20 - Math.random() * H * 0.5,
       vx: (Math.random() - 0.5) * 1.6, vy: 2 + Math.random() * 3,
@@ -338,26 +387,27 @@ function cheer(up) {
   notes.forEach((f, i) => tone(f, 0.16, "triangle", 0.07, 0, i * 0.12));
 }
 
-/* --- Atış çözümleme --- */
 function isAdjacent(a, b) {
   const ca = a % 3, ra = (a / 3) | 0, cb = b % 3, rb = (b / 3) | 0;
   return Math.abs(ca - cb) + Math.abs(ra - rb) === 1;
 }
 
-function resolveShot(shooter, targetZone, keeperZone) {
-  const missChance = MISCHANCE[targetZone] || 0;
-  const missed = Math.random() < missChance;
-  let saved = false;
-  if (!missed) {
-    if (keeperZone === targetZone) saved = true;
-    else if (isAdjacent(keeperZone, targetZone) && Math.random() < 0.35) saved = true;
-  }
+function pickGkZone(shooterZone) {
+  const w = [3, 2, 3, 2, 1, 2, 3, 2, 3];
+  w[shooterZone] = 1;
+  const total = w.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < 9; i++) { r -= w[i]; if (r <= 0) return i; }
+  return 4;
+}
+
+function resolveShot(shooter, outcome) {
   const byPlayer = shooter === "p";
-  if (missed) {
+  if (outcome === "miss") {
     S.dots[shooter].push(false);
-    showBanner(byPlayer ? "AUT!" : "AUT!", "#ffd25f");
+    showBanner("AUT!", "#ffd25f");
     tone(300, 0.25, "sawtooth", 0.06, -120);
-  } else if (saved) {
+  } else if (outcome === "saved") {
     S.dots[shooter].push(false);
     showBanner(byPlayer ? "KURTARDI!" : "MÜTHİŞ KURTARIŞ!", "#ff6b6b");
     tone(180, 0.3, "sawtooth", 0.07, -60);
@@ -372,22 +422,20 @@ function resolveShot(shooter, targetZone, keeperZone) {
   setTimeout(nextTurn, 1100);
 }
 
-/* --- Girdi --- */
+/* --- Oyuncu vuruşu: hedef seç + güç --- */
 canvas.addEventListener("pointerdown", e => {
-  if (S.phase === "aimX") {
-    S.lockX = S.aimX;
-    S.phase = "aimY";
-    S.aimT = 0;
+  if (S.phase === "target") {
+    const { gx, gy, gw, gh } = goalRect();
+    const x = e.clientX, y = e.clientY;
+    if (x < gx + 4 || x > gx + gw - 4 || y < gy + 4 || y > gy + gh - 4) return;
+    S.lockX = x; S.lockY = y;
+    S.aimZone = Math.min(2, Math.max(0, Math.floor((x - gx) / (gw / 3))))
+              + Math.min(2, Math.max(0, Math.floor((y - gy) / (gh / 3)))) * 3;
+    S.phase = "power";
+    S.powT = 0;
     tone(600, 0.06, "square", 0.04);
-  } else if (S.phase === "aimY") {
-    const { gy, gh } = goalRect();
-    const y = gy + gh * (0.5 + 0.42 * Math.sin(S.aimT * 4.4));
-    S.lockY = Math.max(gy + gh * 0.06, Math.min(gy + gh * 0.96, y));
-    S.phase = "aimX2";
-    S.aimT = 0;
-    tone(600, 0.06, "square", 0.04);
-  } else if (S.phase === "aimX2") {
-    S.lockX = S.aimX;
+  } else if (S.phase === "power") {
+    S.power = S.powOsc;
     shootPlayer();
   } else if (S.phase === "dive") {
     const { gx, gy, gw, gh } = goalRect();
@@ -395,29 +443,22 @@ canvas.addEventListener("pointerdown", e => {
     if (x < gx || x > gx + gw || y < gy || y > gy + gh) return;
     const col = Math.min(2, Math.max(0, Math.floor((x - gx) / (gw / 3))));
     const row = Math.min(2, Math.max(0, Math.floor((y - gy) / (gh / 3))));
-    const zone = row * 3 + col;
-    diveAndSave(zone);
+    diveAndSave(row * 3 + col);
   }
 });
 
 function shootPlayer() {
   S.phase = "fly";
   setPhase("");
-  const { gx, gw } = goalRect();
-  const col = Math.min(2, Math.max(0, Math.floor((S.lockX - gx) / (gw / 3))));
-  const row = Math.min(2, Math.max(0, Math.floor((S.lockY - goalRect().gy) / (goalRect().gh / 3))));
-  const targetZone = row * 3 + col;
+  const targetZone = S.aimZone;
   const gkGuess = Math.random() < 0.24 ? targetZone : pickGkZone(targetZone);
-  flyBall(S.lockX, S.lockY, gkGuess, () => resolveShot("p", targetZone, gkGuess));
-}
-
-function pickGkZone(shooterZone) {
-  const w = [3, 2, 3, 2, 1, 2, 3, 2, 3];
-  w[shooterZone] = 1;
-  const total = w.reduce((a, b) => a + b, 0);
-  let r = Math.random() * total;
-  for (let i = 0; i < 9; i++) { r -= w[i]; if (r <= 0) return i; }
-  return 4;
+  const missChance = MISCHANCE[targetZone] + S.power * 0.12;
+  const missed = Math.random() < missChance;
+  let outcome = "goal";
+  if (missed) outcome = "miss";
+  else if (gkGuess === targetZone) outcome = "saved";
+  else if (isAdjacent(gkGuess, targetZone) && Math.random() < Math.max(0.08, 0.5 - S.power * 0.42)) outcome = "saved";
+  flyBall(targetZone, missed, S.power, gkGuess, () => resolveShot("p", outcome));
 }
 
 function diveAndSave(zone) {
@@ -425,48 +466,67 @@ function diveAndSave(zone) {
   setPhase("");
   const shots = [0, 2, 6, 8, 0, 2, 1, 3, 5, 7, 4];
   const targetZone = shots[(Math.random() * shots.length) | 0];
-  const zc = zoneCenter(targetZone);
-  flyBall(zc.x, zc.y, zone, () => resolveShot("c", targetZone, zone));
+  const cpuPower = 0.45 + Math.random() * 0.45;
+  const missChance = MISCHANCE[targetZone] + cpuPower * 0.12;
+  const missed = Math.random() < missChance;
+  let outcome = "goal";
+  if (missed) outcome = "miss";
+  else if (zone === targetZone) outcome = "saved";
+  else if (isAdjacent(zone, targetZone) && Math.random() < 0.12) outcome = "saved";
+  flyBall(targetZone, missed, cpuPower, zone, () => resolveShot("c", outcome));
 }
 
-function flyBall(tx, ty, keeperZone, onDone) {
+function flyBall(targetZone, missed, power, keeperZone, onDone) {
   const sp = spotPoint();
-  S.ball = { x: sp.x, y: sp.y, sx: sp.x, sy: sp.y, tx, ty, t: 0, spin: 0 };
-  const zc = zoneCenter(keeperZone);
-  S.keeper.tx = zc.x; S.keeper.ty = Math.max(zc.y, goalRect().gy + goalRect().gh * 0.25);
+  const zc = zoneCenter(targetZone);
+  let tx = zc.x, ty = zc.y;
+  if (missed) {
+    if (targetZone < 3) ty = goalRect().gy - 46 - Math.random() * 30;
+    else tx = zc.x + (targetZone % 3 === 0 ? -1 : 1) * (goalRect().gw * 0.14 + 14);
+  }
+  S.ball = { x: sp.x, y: sp.y, sx: sp.x, sy: sp.y, tx, ty, t: 0, spin: 0, rate: 1.5 + power * 1.9 };
+  const kz = zoneCenter(keeperZone);
+  S.keeper.tx = kz.x; S.keeper.ty = Math.max(kz.y, goalRect().gy + goalRect().gh * 0.25);
   S.onDone = onDone;
 }
 
 startBtn.addEventListener("click", () => {
   menuEl.classList.add("hidden");
-  delete phaseEl.dataset.suddenNote;
-  resetMatch();
-  tone(440, 0.12, "triangle", 0.06, 220);
+  startTournament();
 });
 againBtn.addEventListener("click", () => {
   endEl.classList.add("hidden");
-  delete phaseEl.dataset.suddenNote;
-  resetMatch();
+  startTournament();
 });
+champAgainBtn.addEventListener("click", () => {
+  champEl.classList.add("hidden");
+  startTournament();
+});
+
+function startTournament() {
+  const others = Object.keys(TEAMS).filter(t => t !== you).sort(() => Math.random() - 0.5);
+  const semiOpp = others[0];
+  S.otherWinner = others[1 + ((Math.random() * 2) | 0)];
+  S.stage = "semi";
+  hudEl.classList.remove("hidden");
+  tone(440, 0.12, "triangle", 0.06, 220);
+  resetMatch(semiOpp);
+}
 
 /* --- Güncelleme --- */
 function update(dt) {
-  if (S.phase === "aimX" || S.phase === "aimX2") {
-    S.aimT += dt;
-    const { gx, gw } = goalRect();
-    const margin = gw * 0.08;
-    S.aimX = gx + margin + (gw - 2 * margin) * (0.5 + 0.5 * Math.sin(S.aimT * 4.4));
-  } else if (S.phase === "aimY") {
-    S.aimT += dt;
+  if (S.phase === "power") {
+    S.powT += dt;
+    S.powOsc = 0.5 + 0.5 * Math.sin(S.powT * 3.4);
   } else if (S.phase === "fly" && S.ball) {
-    S.ball.t += dt * 1.7;
+    S.ball.t += dt * S.ball.rate;
     const k = Math.min(1, S.ball.t);
     const ease = 1 - Math.pow(1 - k, 2);
     S.ball.x = S.ball.sx + (S.ball.tx - S.ball.sx) * ease;
     S.ball.y = S.ball.sy + (S.ball.ty - S.ball.sy) * ease;
-    S.ball.spin += dt * 18;
-    S.keeper.x += (S.keeper.tx - S.keeper.x) * Math.min(1, dt * 12);
-    S.keeper.y += (S.keeper.ty - S.keeper.y) * Math.min(1, dt * 12);
+    S.ball.spin += dt * 20;
+    S.keeper.x += (S.keeper.tx - S.keeper.x) * Math.min(1, dt * 14);
+    S.keeper.y += (S.keeper.ty - S.keeper.y) * Math.min(1, dt * 14);
     if (k >= 1) {
       S.ball = null;
       S.keeper.x = goalRect().gx + goalRect().gw / 2;
@@ -495,15 +555,33 @@ function drawBadge(x, y, r, abbr, t) {
   ctx.fillStyle = t.c2; ctx.fill();
   ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = t.c1 === "#141414" || t.c1 === "#0a2f6b" || t.c1 === "#c8102e" || t.c1 === "#7b1e3c" ? t.c2 : t.c1;
-  ctx.font = `900 ${r * 0.9}px 'Segoe UI', sans-serif`;
+  ctx.fillStyle = t.c2;
+  ctx.font = `900 ${r * 0.85}px 'Segoe UI', sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(abbr, 0, 1);
   ctx.restore();
 }
 
+function drawBall(x, y, r, spin) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(spin || 0);
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#222";
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 2 / 5;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(0,0,0,0.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
 function draw(dt) {
-  /* Gökyüzü ve tribün */
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, "#0d1b3a"); sky.addColorStop(0.45, "#123a5c"); sky.addColorStop(1, "#0a2f1c");
   ctx.fillStyle = sky;
@@ -525,7 +603,6 @@ function draw(dt) {
   ctx.fillStyle = "rgba(255,255,255,0.06)";
   ctx.fillRect(0, standH - 4, W, 4);
 
-  /* Çim */
   const grassY = gy + gh * 0.92;
   ctx.fillStyle = "#1d7a44";
   ctx.fillRect(0, grassY, W, H - grassY);
@@ -537,7 +614,6 @@ function draw(dt) {
   ctx.fillStyle = "rgba(255,255,255,0.85)";
   ctx.fillRect(0, grassY - 3, W, 3);
 
-  /* Ceza sahası çizgileri */
   ctx.strokeStyle = "rgba(255,255,255,0.5)";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -568,7 +644,7 @@ function draw(dt) {
   }
 
   /* Kaleci */
-  const kt = TEAMS[cpu] || TEAMS.BJK;
+  const kt = TEAMS[S.cpu] || TEAMS.BJK;
   const kw = gw * 0.11, kh = gh * 0.34;
   ctx.save();
   ctx.translate(S.keeper.x, S.keeper.y);
@@ -587,33 +663,21 @@ function draw(dt) {
   ctx.strokeStyle = kt.c1; ctx.stroke();
   ctx.restore();
 
-  /* Nişan ekranı */
-  if (S.phase === "aimX" || S.phase === "aimX2") {
-    ctx.strokeStyle = "rgba(123, 255, 143, 0.9)";
-    ctx.lineWidth = 2;
+  /* Seçilen hedef işareti */
+  if (S.phase === "power") {
+    const pulse = 6 + Math.sin(S.powT * 8) * 2;
+    ctx.strokeStyle = "rgba(123, 255, 143, 0.95)";
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(S.aimX, gy - 16); ctx.lineTo(S.aimX, gy + gh + 16);
+    ctx.arc(S.lockX, S.lockY, pulse, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "rgba(123, 255, 143, 0.15)";
-    ctx.fillRect(S.aimX - 22, gy, 44, gh);
-  }
-  if (S.phase === "aimY") {
-    const yy = gy + gh * (0.5 + 0.42 * Math.sin(S.aimT * 4.4));
-    ctx.strokeStyle = "rgba(123, 255, 143, 0.9)";
-    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(gx - 16, yy); ctx.lineTo(gx + gw + 16, yy);
-    ctx.stroke();
-    ctx.fillStyle = "rgba(123, 255, 143, 0.15)";
-    ctx.fillRect(gx, yy - 18, gw, 36);
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
-    ctx.beginPath();
-    ctx.moveTo(S.lockX - 10, yy - 10); ctx.lineTo(S.lockX + 10, yy + 10);
-    ctx.moveTo(S.lockX + 10, yy - 10); ctx.lineTo(S.lockX - 10, yy + 10);
+    ctx.moveTo(S.lockX - pulse - 4, S.lockY); ctx.lineTo(S.lockX - pulse + 3, S.lockY);
+    ctx.moveTo(S.lockX + pulse - 3, S.lockY); ctx.lineTo(S.lockX + pulse + 4, S.lockY);
     ctx.stroke();
   }
 
-  /* Dalış hedefi ızgarası (kaleci modu) */
+  /* Dalış ızgarası (kaleci modu) */
   if (S.phase === "dive") {
     ctx.strokeStyle = "rgba(255, 213, 95, 0.75)";
     ctx.lineWidth = 1.5;
@@ -629,40 +693,46 @@ function draw(dt) {
     ctx.fillRect(gx, gy, gw, gh);
   }
 
-  /* Top */
+  /* Top: uçarken penaltı noktasında beklerken hep görünür */
   if (S.ball) {
     const k = S.ball.t;
-    const scale = 1 - 0.55 * Math.min(1, k);
-    const r = 13 * scale;
-    ctx.save();
-    ctx.translate(S.ball.x, S.ball.y);
-    ctx.rotate(S.ball.spin);
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#222";
-    for (let i = 0; i < 5; i++) {
-      const a = i * Math.PI * 2 / 5;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.18, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = "rgba(0,0,0,0.35)";
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
+    const scale = 1 - 0.5 * Math.min(1, k);
+    drawBall(S.ball.x, S.ball.y, 13 * scale, S.ball.spin);
     ctx.fillStyle = "rgba(0,0,0,0.25)";
     ctx.beginPath();
     ctx.ellipse(S.ball.sx, sp.y + 12, 10 * scale, 3 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
+  } else if (S.phase !== "menu") {
+    drawBall(sp.x, sp.y, 13, 0);
   }
 
-  /* Vuran takım rozeti */
-  if (you && cpu && S.phase !== "menu") {
-    const shooter = S.kicks.p === S.kicks.c ? you : cpu;
+  /* Güç çubuğu */
+  if (S.phase === "power") {
+    const bw = Math.min(W * 0.6, 380), bh = 26;
+    const bx = (W - bw) / 2, by = H - 58;
+    const grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    grad.addColorStop(0, "#7bff8f"); grad.addColorStop(0.5, "#ffd25f"); grad.addColorStop(1, "#ff5f4f");
+    ctx.fillStyle = "rgba(0,0,0,0.5)";
+    ctx.beginPath(); ctx.roundRect(bx - 4, by - 4, bw + 8, bh + 8, 17); ctx.fill();
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 13); ctx.fill();
+    const mx = bx + bw * S.powOsc;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(mx - 3, by - 8, 6, bh + 16);
+    ctx.fillStyle = "#fff";
+    ctx.font = "700 13px 'Segoe UI', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("GÜVENLİ", bx, by - 14);
+    ctx.textAlign = "right";
+    ctx.fillText("ROKET 🚀", bx + bw, by - 14);
+  }
+
+  /* Sıra rozeti */
+  if (you && S.phase !== "menu") {
+    const shooter = S.kicks.p === S.kicks.c ? you : S.cpu;
     drawBadge(W - 40, standH + 34, 22, shooter, TEAMS[shooter]);
   }
 
-  /* Konfeti */
   for (const c of S.confetti) {
     ctx.save();
     ctx.translate(c.x, c.y);
