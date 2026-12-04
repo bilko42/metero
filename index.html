@@ -34,6 +34,16 @@
   .btn:hover { transform: scale(1.06); box-shadow: 0 0 36px rgba(79, 214, 255, 0.7); }
   .keys { color: #6b7396; font-size: 13px; margin-top: 10px; }
   .record { color: #ffd25f; font-weight: 700; }
+  .cards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
+  .card {
+    width: 170px; padding: 20px 14px; border-radius: 16px; cursor: pointer;
+    background: rgba(79, 214, 255, 0.07); border: 1px solid rgba(79, 214, 255, 0.4);
+    color: #e8ecff; font-family: inherit; transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .card:hover { transform: translateY(-4px) scale(1.03); border-color: #4fd6ff; box-shadow: 0 8px 30px rgba(79, 214, 255, 0.25); }
+  .card .icon { font-size: 34px; }
+  .card .name { font-weight: 800; font-size: 15px; margin-top: 8px; letter-spacing: 1px; }
+  .card .desc { font-size: 12px; color: #9aa3c7; margin-top: 5px; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -41,10 +51,16 @@
 
 <div class="overlay" id="menu">
   <h1>METEOR AVI</h1>
-  <p class="sub">Uzay gemini sür, meteorlardan kaç, hepsini vur!<br>Her 400 puanda seviye atlarsın — başta rahat, sonra kızışır.</p>
+  <p class="sub">Uzay gemini sür, meteorlardan kaç, hepsini vur!<br>Her seviyede kalıcı bir yükseltme seç — gemin güçlensin!</p>
   <p class="sub record" id="menuRecord"></p>
   <button class="btn" id="startBtn">BAŞLA</button>
   <p class="keys">⌨️ Ok tuşları / WASD ile hareket · Otomatik ateş<br>📱 Mobilde parmağınla sürükle</p>
+</div>
+
+<div class="overlay hidden" id="levelUp">
+  <h1 id="lvlTitle">SEVİYE 2</h1>
+  <p class="sub">Tebrikler! Bir kalıcı yükseltme seç:</p>
+  <div class="cards" id="upgradeCards"></div>
 </div>
 
 <div class="overlay hidden" id="gameOver">
@@ -68,6 +84,9 @@ const finalScoreEl = document.getElementById("finalScore");
 const recordMsgEl = document.getElementById("recordMsg");
 const startBtn = document.getElementById("startBtn");
 const retryBtn = document.getElementById("retryBtn");
+const levelUpEl = document.getElementById("levelUp");
+const lvlTitleEl = document.getElementById("lvlTitle");
+const upgradeCardsEl = document.getElementById("upgradeCards");
 
 let W = 0, H = 0, DPR = 1;
 function resize() {
@@ -90,13 +109,22 @@ const state = {
   comboTimer: 0,
   lives: 3,
   level: 1,
+  upgradeOpen: false,
   invuln: 0,
   slowmo: 0,
   rapid: 0,
   shield: 0,
 };
 
-const player = { x: 0, y: 0, vx: 0, vy: 0, r: 14, speed: 0.55, maxV: 7.2, fireCd: 0 };
+const player = { x: 0, y: 0, vx: 0, vy: 0, r: 14, speed: 0.55, maxV: 7.2, fireCd: 0, dmg: 1, speedMul: 1, fireMul: 1, guns: 1 };
+
+const UPGRADES = [
+  { id: "speed", icon: "🚀", name: "HIZLI GEMİ", desc: "Hareket hızı +%15", apply() { player.speedMul += 0.15; player.maxV += 0.6; } },
+  { id: "fire", icon: "⚡", name: "SERİ ATIŞ", desc: "Ateş hızı +%15", apply() { player.fireMul += 0.15; } },
+  { id: "dmg", icon: "💥", name: "AĞIR MERMİ", desc: "Mermi hasarı +1", apply() { player.dmg += 1; } },
+  { id: "guns", icon: "🔫", name: "ÇİFT NAMLU", desc: "Yanlara ekstra mermi", apply() { player.guns += 1; } },
+  { id: "life", icon: "❤", name: "EKSTRA CAN", desc: "+1 can", apply() { state.lives = Math.min(6, state.lives + 1); } },
+];
 let bullets = [], meteors = [], stars = [], powerups = [], particles = [], floaters = [];
 const keys = new Set();
 let touchTarget = null;
@@ -192,7 +220,8 @@ function resetGame() {
   bullets = []; meteors = []; powerups = []; particles = []; floaters = [];
   state.score = 0; state.time = 0; state.shake = 0;
   state.combo = 0; state.comboTimer = 0; state.lives = 4;
-  state.level = 1;
+  state.level = 1; state.upgradeOpen = false;
+  player.dmg = 1; player.speedMul = 1; player.fireMul = 1; player.guns = 1;
   state.invuln = 2; state.slowmo = 0; state.rapid = 0; state.shield = 0;
   player.x = W / 2; player.y = H * 0.78; player.vx = 0; player.vy = 0;
   player.fireCd = 0;
@@ -222,6 +251,29 @@ function showMenu() {
 startBtn.addEventListener("click", () => { menuEl.classList.add("hidden"); resetGame(); beep(440, 0.12, "square", 0.06, 220); });
 retryBtn.addEventListener("click", () => { gameOverEl.classList.add("hidden"); resetGame(); beep(440, 0.12, "square", 0.06, 220); });
 
+function openLevelUp() {
+  state.upgradeOpen = true;
+  lvlTitleEl.textContent = `SEVİYE ${state.level}`;
+  const pool = UPGRADES.filter(u => u.id !== "guns" || player.guns < 3);
+  const choices = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+  upgradeCardsEl.innerHTML = "";
+  for (const u of choices) {
+    const card = document.createElement("button");
+    card.className = "card";
+    card.innerHTML = `<div class="icon">${u.icon}</div><div class="name">${u.name}</div><div class="desc">${u.desc}</div>`;
+    card.addEventListener("click", () => {
+      u.apply();
+      levelUpEl.classList.add("hidden");
+      state.upgradeOpen = false;
+      state.invuln = Math.max(state.invuln, 1);
+      floatText(player.x, player.y - 34, `${u.icon} ${u.name}`, "#b06bff");
+      beep(523, 0.1, "triangle", 0.06, 260);
+    });
+    upgradeCardsEl.appendChild(card);
+  }
+  levelUpEl.classList.remove("hidden");
+}
+
 function damagePlayer() {
   if (state.invuln > 0) return;
   if (state.shield > 0) {
@@ -249,15 +301,15 @@ function update(dt) {
   const newLevel = 1 + Math.floor(state.score / 400);
   if (newLevel > state.level) {
     state.level = newLevel;
-    floatText(W / 2, H * 0.35, `SEVİYE ${state.level}!`, "#b06bff");
     state.shake = 5;
     beep(523, 0.12, "triangle", 0.06, 130);
     setTimeout(() => beep(659, 0.12, "triangle", 0.06, 130), 110);
     setTimeout(() => beep(784, 0.18, "triangle", 0.06, 130), 220);
-    if (state.level % 3 === 0 && state.lives < 5) {
+    if (state.level % 3 === 0 && state.lives < 6) {
       state.lives++;
       floatText(W / 2, H * 0.35 + 26, "+1 CAN!", "#ff5fa2");
     }
+    openLevelUp();
   }
 
   if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 40);
@@ -280,7 +332,7 @@ function update(dt) {
   if (keys.has("arrowdown") || keys.has("s")) ay += 1;
   if (ax && ay) { ax *= 0.707; ay *= 0.707; }
 
-  player.vx += ax * player.speed * dt * 60;
+  player.vx += ax * player.speed * player.speedMul * dt * 60;
   player.vy += ay * player.speed * dt * 60;
 
   if (touchTarget) {
@@ -288,8 +340,8 @@ function update(dt) {
     const d = Math.hypot(dx, dy);
     if (d > 4) {
       const pull = Math.min(1, d / 60);
-      player.vx += (dx / d) * player.speed * 1.15 * pull * dt * 60;
-      player.vy += (dy / d) * player.speed * 1.15 * pull * dt * 60;
+      player.vx += (dx / d) * player.speed * player.speedMul * 1.15 * pull * dt * 60;
+      player.vy += (dy / d) * player.speed * player.speedMul * 1.15 * pull * dt * 60;
     }
   }
 
@@ -302,12 +354,14 @@ function update(dt) {
 
   /* Ateş */
   player.fireCd -= dt;
-  const fireRate = state.rapid > 0 ? 0.09 : 0.18;
+  const fireRate = (state.rapid > 0 ? 0.09 : 0.18) / player.fireMul;
   if (player.fireCd <= 0) {
     player.fireCd = fireRate;
-    const offset = state.rapid > 0 ? 9 : 0;
-    bullets.push({ x: player.x - offset, y: player.y - player.r, vy: -12 });
-    if (state.rapid > 0) bullets.push({ x: player.x + offset, y: player.y - player.r, vy: -12 });
+    const total = player.guns + (state.rapid > 0 ? 1 : 0);
+    for (let i = 0; i < total; i++) {
+      const offset = (i - (total - 1) / 2) * 11;
+      bullets.push({ x: player.x + offset, y: player.y - player.r, vy: -12, dmg: player.dmg });
+    }
     beep(880, 0.05, "square", 0.02, -300);
   }
 
@@ -339,7 +393,7 @@ function update(dt) {
       const m = meteors[i];
       if (Math.hypot(b.x - m.x, b.y - m.y) < m.r) {
         b.dead = true;
-        m.hp--;
+        m.hp -= b.dmg || 1;
         if (m.hp <= 0) {
           meteors.splice(i, 1);
           state.combo++; state.comboTimer = 2.2;
@@ -540,6 +594,15 @@ function draw() {
     ctx.font = "15px sans-serif";
     for (let i = 0; i < state.lives; i++) ctx.fillText("❤", 20 + i * 22, 62);
 
+    ctx.fillStyle = "#9aa3c7";
+    ctx.font = "13px sans-serif";
+    const stats = [];
+    if (player.speedMul > 1) stats.push(`🚀${player.speedMul.toFixed(2)}`);
+    if (player.fireMul > 1) stats.push(`⚡${player.fireMul.toFixed(2)}`);
+    if (player.dmg > 1) stats.push(`💥${player.dmg}`);
+    if (player.guns > 1) stats.push(`🔫${player.guns}`);
+    ctx.fillText(stats.join("  "), 20, 84);
+
     if (state.combo >= 5) {
       const mult = 1 + Math.floor(state.combo / 5);
       ctx.textAlign = "center";
@@ -571,8 +634,8 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000);
   last = now;
-  if (state.running) update(dt);
-  else {
+  if (state.running && !state.upgradeOpen) update(dt);
+  else if (!state.running) {
     for (const s of stars) { s.y += (10 + s.z * 40) * dt; if (s.y > H) { s.y = -2; s.x = Math.random() * W; } }
     for (const pt of particles) { pt.x += pt.vx * dt * 60; pt.y += pt.vy * dt * 60; pt.life -= dt; }
     particles = particles.filter(pt => pt.life > 0);
