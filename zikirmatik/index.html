@@ -2,858 +2,560 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#14121f">
 <title>Zikirmatik</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
-  body {
-    font-family: "Segoe UI", system-ui, sans-serif;
-    background: radial-gradient(1200px 800px at 50% -10%, #123528 0%, #0a1f16 55%, #061410 100%);
-    color: #eef5ef;
-    display: flex; flex-direction: column; align-items: center;
-    min-height: 100%; overflow-x: hidden;
-    user-select: none; -webkit-user-select: none;
-    padding-bottom: 90px;
-  }
-  .quote {
-    margin: 14px 14px 0; padding: 12px 18px; border-radius: 14px;
-    background: rgba(255, 210, 95, 0.08); border: 1px solid rgba(255, 210, 95, 0.3);
-    color: #ffe9b3; font-size: 13.5px; line-height: 1.55; text-align: center; max-width: 560px;
-    font-style: italic;
-  }
-  .quote .src { display: block; font-style: normal; color: #b99d5e; font-size: 11px; margin-top: 4px; letter-spacing: 1px; }
-  nav { display: flex; gap: 6px; margin: 16px 14px 0; background: rgba(255,255,255,0.06); border-radius: 999px; padding: 5px; }
-  nav button {
-    border: none; background: transparent; color: #9db8a6; font-family: inherit;
-    padding: 9px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer;
-  }
-  nav button.active { background: linear-gradient(90deg, #2e7d51, #1f5c3c); color: #fff; }
-  .page { display: none; width: 100%; max-width: 560px; padding: 0 14px; }
-  .page.active { display: block; }
-
-  /* ---- SAYIM ---- */
-  .zikirNav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
-  .zikirNav button {
-    width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(123,255,143,0.4);
-    background: rgba(123,255,143,0.1); color: #7bff8f; font-size: 20px; cursor: pointer; font-family: inherit;
-  }
-  .zikirNav .name { font-size: 17px; font-weight: 800; color: #ffd25f; letter-spacing: 1px; text-align: center; min-width: 160px; }
-  .zikirNav .meta { font-size: 11px; color: #8fb89c; text-align: center; margin-top: 2px; }
-  .ringWrap { position: relative; margin: 16px auto 6px; width: fit-content; }
-  #tapBtn {
-    position: absolute; inset: 0; border-radius: 50%; border: none; cursor: pointer;
-    background: transparent; font-family: inherit; outline: none;
-  }
-  #tapBtn:active { transform: scale(0.97); }
-  .ringCenter {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; pointer-events: none;
-  }
-  #count { font-size: clamp(48px, 15vw, 76px); font-weight: 900; line-height: 1; text-shadow: 0 0 30px rgba(123,255,143,0.35); }
-  #targetLabel { color: #8fb89c; font-size: 13px; margin-top: 6px; letter-spacing: 2px; }
-  #roundsLabel { color: #ffd25f; font-size: 12px; font-weight: 700; margin-top: 4px; }
-  .counterCtls { display: flex; gap: 10px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
-  .ctl {
-    padding: 10px 16px; border-radius: 12px; cursor: pointer; font-family: inherit;
-    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
-    color: #dfe9e2; font-size: 13.5px; font-weight: 600;
-  }
-  .ctl.danger { border-color: rgba(255,107,107,0.4); color: #ffb3b3; }
-  .ctl.off { opacity: 0.45; }
-  .addRow { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
-  .amountRow { display: flex; gap: 8px; margin-top: 10px; justify-content: center; flex-wrap: wrap; }
-  .amountRow input {
-    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px;
-    color: #fff; padding: 10px 14px; font-family: inherit; font-size: 14px; width: 120px; outline: none;
-  }
-  .amountRow input.dateInp { width: 150px; color-scheme: dark; }
-
-  /* ---- LİSTE ---- */
-  .zikirList { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .zCard {
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 16px; padding: 12px 14px;
-  }
-  .zTop { display: flex; align-items: center; gap: 8px; }
-  .zName { font-weight: 800; font-size: 15px; flex: 1; text-align: left; }
-  .zBadge { font-size: 10px; padding: 3px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
-  .zBadge.target { background: rgba(255,210,95,0.15); color: #ffd25f; }
-  .zBadge.deadline { background: rgba(255,107,107,0.15); color: #ff9b9b; }
-  .zBadge.done { background: rgba(123,255,143,0.15); color: #7bff8f; }
-  .zNums { color: #8fb89c; font-size: 12px; margin-top: 4px; text-align: left; }
-  .barBg { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); margin-top: 8px; overflow: hidden; }
-  .barFill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
-  .zBtns { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .mini {
-    padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
-    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #dfe9e2;
-  }
-  .mini.green { border-color: rgba(123,255,143,0.4); color: #7bff8f; }
-  .mini.red { border-color: rgba(255,107,107,0.4); color: #ff9b9b; }
-  .fab {
-    position: fixed; bottom: 100px; right: 18px; width: 56px; height: 56px; border-radius: 50%;
-    border: none; background: linear-gradient(135deg, #2e7d51, #7bff8f); color: #061410;
-    font-size: 28px; font-weight: 900; cursor: pointer; z-index: 15;
-    box-shadow: 0 6px 24px rgba(123,255,143,0.4);
-  }
-  .modalBg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 30;
-    display: none; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modalBg.show { display: flex; }
-  .modal {
-    background: #0d231a; border: 1px solid rgba(123,255,143,0.3); border-radius: 18px;
-    padding: 20px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px;
-  }
-  .modal h3 { font-size: 17px; color: #ffd25f; }
-  .modal label { font-size: 12px; color: #8fb89c; text-align: left; display: block; margin-bottom: 4px; }
-  .modal input, .modal select {
-    width: 100%; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 10px; color: #fff; padding: 10px 12px; font-family: inherit; font-size: 14px; outline: none;
-    color-scheme: dark;
-  }
-  .modal .row2 { display: flex; gap: 8px; }
-  .modalBtns { display: flex; gap: 8px; margin-top: 4px; }
-  .modalBtns .ctl { flex: 1; text-align: center; }
-
-  /* ---- İSTATİSTİK ---- */
-  .periodNav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
-  .periodNav button {
-    width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,210,95,0.4);
-    background: rgba(255,210,95,0.1); color: #ffd25f; font-size: 18px; cursor: pointer; font-family: inherit;
-  }
-  .periodNav .pLabel { font-weight: 800; font-size: 15px; color: #fff; min-width: 130px; text-align: center; }
-  .statBig { display: flex; gap: 10px; margin-top: 14px; justify-content: center; flex-wrap: wrap; }
-  .statBox {
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 14px; padding: 10px 16px; text-align: center; min-width: 96px;
-  }
-  .statBox .v { font-size: 20px; font-weight: 800; color: #7bff8f; }
-  .statBox .k { font-size: 10px; color: #8fb89c; margin-top: 2px; letter-spacing: 1px; }
-  .chart {
-    display: flex; align-items: flex-end; gap: 4px; height: 130px; margin-top: 16px;
-    background: rgba(255,255,255,0.03); border-radius: 14px; padding: 12px 10px 6px;
-    border: 1px solid rgba(255,255,255,0.08);
-  }
-  .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
-  .chart .bar { width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #7bff8f, #2e7d51); min-height: 2px; }
-  .chart .lbl { font-size: 8.5px; color: #6f8f7c; white-space: nowrap; overflow: hidden; max-width: 100%; }
-  .breakdown { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-  .bRow { text-align: left; }
-  .bRow .bName { display: flex; justify-content: space-between; font-size: 13px; }
-  .bRow .bName b { font-weight: 700; }
-  .bRow .bName span { color: #8fb89c; }
-  .bRow .barBg { margin-top: 4px; }
-  .empty { color: #6f8f7c; font-size: 13px; text-align: center; margin-top: 30px; }
-
-  #celebrate {
-    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    pointer-events: none; z-index: 20; flex-direction: column; gap: 8px;
-    opacity: 0; transition: opacity 0.3s ease; background: rgba(0,0,0,0.3);
-  }
-  #celebrate.show { opacity: 1; }
-  #celebrate .big { font-size: clamp(40px, 10vw, 72px); font-weight: 900; letter-spacing: 3px; color: #ffd25f; text-shadow: 0 0 40px rgba(255,210,95,0.6); }
-  #celebrate .small { color: #cfe9d6; font-size: 15px; font-weight: 600; }
-  footer { color: #5f7f6c; font-size: 11px; padding: 16px 0 6px; text-align: center; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#14121f;--card:#1f1c31;--card2:#2a2547;--line:rgba(255,255,255,.09);
+  --tx:#efeaf9;--mut:#9b93b8;--gold:#e6c068;--accent:#7c6cf0;
+  --red:#ef5350;--orange:#fb8c00;--yellow:#fdd835;--lgreen:#9ccc65;--dgreen:#43a047;
+}
+html,body{height:100%}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(165deg,#14121f 0%,#1b1631 55%,#241a38 100%);
+  color:var(--tx);min-height:100vh;max-width:520px;margin:0 auto;
+  padding:14px 14px 96px;touch-action:manipulation;
+}
+header h1{text-align:center;font-size:22px;letter-spacing:1px;color:var(--gold);margin-bottom:10px}
+.quote-card{
+  display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#2a2342,#332a52);
+  border:1px solid var(--line);border-radius:16px;padding:10px 8px;margin-bottom:14px;
+}
+.quote-card .qtxt{flex:1;text-align:center;min-width:0}
+.quote-card .qtxt p{font-size:13.5px;line-height:1.5;font-style:italic}
+.quote-card .qtxt span{display:block;margin-top:4px;font-size:11px;color:var(--gold)}
+.arrow-btn{
+  background:var(--card2);color:var(--gold);border:1px solid var(--line);border-radius:10px;
+  width:34px;height:44px;font-size:20px;cursor:pointer;flex-shrink:0;
+}
+.arrow-btn:active{transform:scale(.93)}
+section{display:none}
+section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;color:var(--gold);margin-bottom:10px}
+.mut{color:var(--mut);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:999px;
+  padding:6px 11px;font-size:12px;cursor:pointer}
+.chip:active{background:var(--accent)}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=date],select{
+  width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  color:var(--tx);padding:10px 12px;font-size:14px;outline:none;
+}
+input:focus,select:focus{border-color:var(--accent)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{
+  display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:12px;
+  padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;
+}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--gold);color:#2b2109}
+.btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn.wide{width:100%}
+.dhikr-item{
+  display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;
+}
+.dhikr-item.sel{border-color:var(--gold);background:linear-gradient(135deg,#2b2445,#312a52)}
+.dhikr-item .info{flex:1;min-width:0}
+.dhikr-item .nm{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhikr-item .ct{font-size:12px;color:var(--mut);margin-top:2px}
+.icon-btn{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
+  width:30px;height:30px;font-size:13px;cursor:pointer;flex-shrink:0}
+.icon-btn.del{color:var(--red)}
+.pbar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
+.pfill{height:100%;border-radius:999px;transition:width .3s}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.dots i{width:22px;height:5px;border-radius:99px;background:rgba(255,255,255,.12)}
+.count-big{
+  width:210px;height:210px;margin:14px auto;border-radius:50%;border:none;cursor:pointer;
+  font-size:44px;font-weight:700;color:#fff;
+  background:radial-gradient(circle at 32% 28%,#8f7bff,#5b48d8 62%,#3d2fa0);
+  box-shadow:0 10px 34px rgba(124,108,240,.45),inset 0 -6px 16px rgba(0,0,0,.28);
+  transition:transform .08s;
+}
+.count-big:active{transform:scale(.94)}
+.count-big .lbl{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:6px}
+.timer-box{text-align:center;padding:12px;border:1px dashed var(--line);border-radius:14px;margin:12px 0}
+.timer-box .t{font-size:30px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.timer-box .s{font-size:12px;color:var(--mut);margin-top:4px;min-height:16px}
+.stat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.stat-tabs button{flex:1;min-width:64px;background:var(--card2);border:1px solid var(--line);color:var(--mut);
+  border-radius:10px;padding:9px 6px;font-size:12.5px;cursor:pointer}
+.stat-tabs button.on{background:var(--accent);color:#fff;border-color:transparent}
+.period-nav{display:flex;align-items:center;gap:8px;margin:10px 0}
+.period-nav .lbl{flex:1;text-align:center;font-weight:600;font-size:14px}
+.kpi{display:flex;gap:8px;margin:10px 0}
+.kpi>div{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:19px;color:var(--gold);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--mut)}
+#chart{width:100%;height:190px;display:block}
+.br-item{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.br-item:last-child{border-bottom:none}
+.br-item b{color:var(--gold);font-variant-numeric:tabular-nums}
+#tabbar{
+  position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:492px;
+  display:flex;background:#221e3a;border:1px solid var(--line);border-radius:16px;padding:6px;gap:4px;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:9;
+}
+#tabbar button{flex:1;background:transparent;border:none;color:var(--mut);font-size:11px;padding:8px 2px;
+  border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tabbar button .ic{font-size:18px}
+#tabbar button.on{color:var(--gold);background:var(--card2)}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:13.5px;line-height:1.6}
+.pulse{animation:pulse .18s ease}
+@keyframes pulse{50%{transform:scale(1.04)}}
 </style>
 </head>
 <body>
 
-<div class="quote" id="quoteBox"></div>
+<header>
+  <h1>📿 Zikirmatik</h1>
+  <div class="quote-card">
+    <button class="arrow-btn" data-act="quote-prev" title="Önceki söz">‹</button>
+    <div class="qtxt"><p id="quoteText"></p><span id="quoteSrc"></span></div>
+    <button class="arrow-btn" data-act="quote-next" title="Sonraki söz">›</button>
+  </div>
+</header>
 
-<nav>
-  <button data-page="say" class="active">📿 Sayım</button>
-  <button data-page="list">📋 Zikirler</button>
-  <button data-page="stats">📊 İstatistik</button>
+<main>
+  <section id="view-list"></section>
+  <section id="view-counter"></section>
+  <section id="view-add"></section>
+  <section id="view-stats"></section>
+</main>
+
+<nav id="tabbar">
+  <button data-act="tab" data-tab="list"><span class="ic">📿</span>Zikirler</button>
+  <button data-act="tab" data-tab="counter"><span class="ic">👆</span>Sayaç</button>
+  <button data-act="tab" data-tab="add"><span class="ic">➕</span>Ekle</button>
+  <button data-act="tab" data-tab="stats"><span class="ic">📊</span>İstatistik</button>
 </nav>
 
-<!-- SAYIM -->
-<div class="page active" id="page-say">
-  <div class="zikirNav">
-    <button id="prevZik">‹</button>
-    <div>
-      <div class="name" id="activeName">—</div>
-      <div class="meta" id="activeMeta"></div>
-    </div>
-    <button id="nextZik">›</button>
-  </div>
-  <div class="ringWrap">
-    <svg id="ring" width="0" height="0"></svg>
-    <button id="tapBtn" aria-label="Zikir say"></button>
-    <div class="ringCenter">
-      <div id="count">0</div>
-      <div id="targetLabel"></div>
-      <div id="roundsLabel"></div>
-    </div>
-  </div>
-  <div class="counterCtls">
-    <button class="ctl" id="undoBtn">↩︎ Geri</button>
-    <button class="ctl danger" id="resetBtn">⟲ Turu Sıfırla</button>
-    <button class="ctl" id="soundBtn">🔊</button>
-    <button class="ctl" id="vibeBtn">📳</button>
-  </div>
-  <div class="amountRow">
-    <input type="number" id="manualAmount" placeholder="Miktar" min="1">
-    <input type="date" id="manualDate" class="dateInp">
-    <button class="ctl green" id="addAmountBtn" style="border-color:rgba(123,255,143,0.4); color:#7bff8f;">＋ Ekle</button>
-  </div>
-  <div style="text-align:center; font-size:11px; color:#6f8f7c; margin-top:6px;">Tarih boş bırakılırsa <b>tarihsiz geçmiş</b> olarak eklenir</div>
-</div>
-
-<!-- LİSTE -->
-<div class="page" id="page-list">
-  <div class="zikirList" id="zikirList"></div>
-  <div class="empty" id="listEmpty" style="display:none;">Henüz zikir yok — sağ alttaki ＋ ile ekle</div>
-</div>
-
-<!-- İSTATİSTİK -->
-<div class="page" id="page-stats">
-  <div class="periodNav">
-    <button id="prevPeriod">‹</button>
-    <div class="pLabel" id="periodLabel"></div>
-    <button id="nextPeriod">›</button>
-  </div>
-  <div class="chips" id="periodChips" style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap;"></div>
-  <div class="statBig">
-    <div class="statBox"><div class="v" id="stSum">0</div><div class="k">DÖNEM TOPLAMI</div></div>
-    <div class="statBox"><div class="v" id="stAll">0</div><div class="k">TÜM ZAMANLAR</div></div>
-    <div class="statBox"><div class="v" id="stDays">0</div><div class="k">AKTİF GÜN</div></div>
-  </div>
-  <div class="chart" id="chart"></div>
-  <div class="breakdown" id="breakdown"></div>
-</div>
-
-<button class="fab" id="fabBtn">＋</button>
-
-<div class="modalBg" id="modalBg">
-  <div class="modal">
-    <h3 id="modalTitle">Yeni Zikir</h3>
-    <div><label>Zikir adı</label><input id="fName" placeholder="Örn. Estağfirullah"></div>
-    <div class="row2">
-      <div><label>Hedef (boş = süresiz)</label><input id="fTarget" type="number" min="0" placeholder="33"></div>
-      <div><label>Bitiş tarihi (isteğe bağlı)</label><input id="fDeadline" type="date"></div>
-    </div>
-    <div class="modalBtns">
-      <button class="ctl" id="modalCancel">Vazgeç</button>
-      <button class="ctl green" id="modalSave" style="border-color:rgba(123,255,143,0.4); color:#7bff8f;">Kaydet</button>
-    </div>
-  </div>
-</div>
-
-<div id="celebrate"><div class="big">Maşallah! 🌙</div><div class="small" id="celebrateSub"></div></div>
-
-<footer>Zikirmatik · verilerin tarayıcında saklanır</footer>
-
 <script>
-(() => {
-"use strict";
-
-/* ========= VERİ ========= */
-const DEFAULTS = [
-  { name: "Subhanallah", target: 33 },
-  { name: "Elhamdülillah", target: 33 },
-  { name: "Allahu Ekber", target: 33 },
-  { name: "La ilahe illallah", target: 100 },
+'use strict';
+const QUOTES=[
+  {t:"Kalpler ancak Allah'ı anmakla huzura erer.",s:"Ra'd Sûresi 28"},
+  {t:"Beni anın ki ben de sizi anayım.",s:"Bakara Sûresi 152"},
+  {t:"Ey iman edenler! Allah'ı çokça zikredin.",s:"Ahzâb Sûresi 41"},
+  {t:"Dilde hafif, mizanda ağır iki kelime: Sübhânallâhi ve bihamdihî, Sübhânallâhil azîm.",s:"Buhârî"},
+  {t:"Kim günde yüz defa 'Sübhânallâhi ve bihamdihî' derse, deniz köpüğü kadar da olsa günahları bağışlanır.",s:"Buhârî"},
+  {t:"Bana en sevgili sözler şunlardır: Sübhânallâh, Elhamdülillâh, Lâ ilâhe illallâh, Allâhu Ekber.",s:"Müslim"},
+  {t:"Lâ havle velâ kuvvete illâ billâh, cennet hazinelerinden bir hazinedir.",s:"Buhârî"},
+  {t:"Allâh görünüşünüze değil, kalplerinize bakar.",s:"Müslim"},
+  {t:"Zikir, gönül aynasının tozunu silen bezdir.",s:"Söz"},
+  {t:"Her tespih tanesi bir nefestir; her nefes bir lütuftur.",s:"Söz"},
+  {t:"Dille gelen zikir alışkanlıkla, kalpten gelen zikir muhabbetle olur.",s:"Söz"},
+  {t:"Zikreden kul, yalnızken bile yalnız değildir.",s:"Söz"},
+  {t:"En kısa dua da en uzun dua da tek kapıya açılır.",s:"Söz"},
+  {t:"Bir sözü seversen, onu tekrar etmekte fayda vardır.",s:"Söz"}
 ];
+const PRESETS=["Sübhanallah","Elhamdülillah","Allahu Ekber","Lâ ilâhe illallah","Esteğfirullah","Sübhânallâhi ve bihamdihî","Lâ havle velâ kuvvete illâ billâh","Salavat","Hasbünallâhü ve ni'mel vekîl","Allâhümme salli alâ seyyidinâ Muhammed"];
+const DAY=86400000, LS='zikirmatik_v1';
+const MN=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+const DN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
 
-let S = load();
-let activeZikId = localStorage.getItem("zk_active") || null;
-let statsPeriod = localStorage.getItem("zk_period") || "gun";
-let statsAnchor = new Date();
-let editingId = null;
+let timer={id:null,endAt:0,remaining:0,int:null,done:false};
+let session={id:null,startTs:null};
+let timerTickBound=false;
 
-function dstr(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(n){return n.toLocaleString('tr-TR')}
+function newDhikr(name,o){o=o||{};return{id:uid(),name,goal:o.goal||null,timer:o.timer||null,base:o.base||0,logs:[],created:Date.now()}}
+function seed(){
+  const d=[newDhikr("Sübhanallah",{goal:33}),newDhikr("Elhamdülillah",{goal:33}),newDhikr("Allahu Ekber",{goal:34})];
+  return{dhikrs:d,activeId:d[0].id,sortMode:'manual',quoteOffset:0,tab:'list',
+    stat:{mode:'day',offset:0,scope:'all',from:'',to:''}};
 }
-const today = () => dstr(new Date());
-
-function load() {
-  try {
-    const raw = JSON.parse(localStorage.getItem("zk_data_v2"));
-    if (raw && Array.isArray(raw.ziks) && raw.ziks.length) return raw;
-  } catch (e) {}
-  const ziks = DEFAULTS.map((z, i) => ({
-    id: "z" + Date.now() + i,
-    name: z.name, target: z.target, deadline: null,
-    count: 0, rounds: 0, total: 0, order: i, created: today(),
-  }));
-  return { ziks, daily: {}, undated: {}, settings: { sound: true, vibrate: true } };
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(LS));
+    if(s&&Array.isArray(s.dhikrs)){s.stat=Object.assign({mode:'day',offset:0,scope:'all',from:'',to:''},s.stat);return s;}
+  }catch(e){}
+  return seed();
 }
-function save() { localStorage.setItem("zk_data_v2", JSON.stringify(S)); }
-function saveActive() { localStorage.setItem("zk_active", activeZikId); }
+let state=load();
+function save(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
 
-function activeZik() { return S.ziks.find(z => z.id === activeZikId) || S.ziks[0] || null; }
-function zikById(id) { return S.ziks.find(z => z.id === id); }
-function sortedZiks() { return [...S.ziks].sort((a, b) => a.order - b.order); }
+function activeDhikr(){return state.dhikrs.find(d=>d.id===state.activeId)||null}
+function countOf(d){return Math.max(0,d.base+d.logs.reduce((a,l)=>a+l.a,0))}
+function sumLogs(d,f){return d.logs.reduce((a,l)=>f(l)?a+l.a:a,0)}
+function todayCount(d){const t=startOfDay(new Date()).getTime();return Math.max(0,sumLogs(d,l=>l.t>=t))}
+function rangeCount(d,from,to){return Math.max(0,sumLogs(d,l=>l.t>=from&&l.t<=to))}
+function startOfDay(x){const d=new Date(x);d.setHours(0,0,0,0);return d}
+function endOfDay(x){const d=startOfDay(x);d.setHours(23,59,59,999);return d}
+function addDays(x,n){const d=new Date(x);d.setDate(d.getDate()+n);return d}
+function startOfWeek(x){const d=startOfDay(x);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function parseDateInput(v){if(!v)return null;const p=v.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function fmtDate(x){return x.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'})}
+function dKey(x){const d=startOfDay(x);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
 
-function bump(zikId, amount, date) {
-  const z = zikById(zikId);
-  if (!z) return;
-  z.total += amount;
-  if (date) {
-    if (!S.daily[date]) S.daily[date] = {};
-    S.daily[date][zikId] = (S.daily[date][zikId] || 0) + amount;
-  } else {
-    S.undated[zikId] = (S.undated[zikId] || 0) + amount;
-  }
-  if (z.target > 0) {
-    z.count += amount;
-    while (z.count >= z.target) {
-      z.count -= z.target;
-      z.rounds++;
-      return { completed: true, rounds: z.rounds };
-    }
-  }
-  return null;
+function periodRange(mode,offset,st){
+  const now=new Date();
+  if(mode==='day'){const s=addDays(startOfDay(now),offset);return[s,endOfDay(s)]}
+  if(mode==='week'){const s=addDays(startOfWeek(now),offset*7);return[s,endOfDay(addDays(s,6))]}
+  if(mode==='month'){const s=new Date(now.getFullYear(),now.getMonth()+offset,1);
+    return[s,endOfDay(new Date(s.getFullYear(),s.getMonth()+1,0))]}
+  if(mode==='year'){const y=now.getFullYear()+offset;return[new Date(y,0,1),endOfDay(new Date(y,11,31))]}
+  const f=parseDateInput(st.from),t=parseDateInput(st.to);
+  if(!f||!t)return[null,null];
+  return[startOfDay(f),endOfDay(t)];
 }
-function unbump(zikId, amount, date) {
-  const z = zikById(zikId);
-  if (!z) return;
-  z.total = Math.max(0, z.total - amount);
-  if (date && S.daily[date]) {
-    S.daily[date][zikId] = Math.max(0, (S.daily[date][zikId] || 0) - amount);
-  } else if (!date) {
-    S.undated[zikId] = Math.max(0, (S.undated[zikId] || 0) - amount);
-  }
-  if (z.target > 0) {
-    if (z.count >= amount) z.count -= amount;
-    else if (z.rounds > 0) { z.rounds--; z.count = z.target - (amount - z.count); }
-    else z.count = 0;
-  }
+function periodLabel(mode,rg){
+  if(!rg[0])return"Başlangıç ve bitiş seçin";
+  const a=rg[0],b=rg[1];
+  if(mode==='day')return fmtDate(a);
+  if(mode==='week')return fmtDate(a)+" – "+fmtDate(b);
+  if(mode==='month')return a.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+  if(mode==='year')return String(a.getFullYear());
+  return fmtDate(a)+" – "+fmtDate(b);
 }
-
-/* ========= GÜNÜN SÖZÜ ========= */
-const QUOTES = [
-  ["Kalbi temiz olanın zikri güzel olur.", "Hadis-i Şerif"],
-  ["Amel en sevaplı olarak hangisidir? diye sorulduğunda: Uzun olsa bile devamlı olanıdır, buyuruldu.", "Hadis-i Şerif"],
-  ["Dilliğin derttir, susmak afiyettir.", "Söz"],
-  ["Sabır acıdır ama meyvesi tatlıdır.", "Söz"],
-  ["Bir hurma tanesiyle de olsa cehennemden korunun; ona güç yetiremezseniz iyi bir sözle korunun.", "Hadis-i Şerif"],
-  ["İnsanların en hayırlısı, insanlara faydalı olandır.", "Hadis-i Şerif"],
-  ["Zikredenin kalbi rahatlar.", "Kur'an-ı Kerim, Ra'd 28"],
-  ["Niyet ettin mi yolunu aç, tevekkül et, çalış.", "Söz"],
-  ["Küçük günahlardan sakın; onlar birikince büyük olur.", "Söz"],
-  ["Dua ile kader arasında friendship yok, ama umutla hayat vardır.", "Söz"],
-  ["Teessüf etme, Allah ile beraber olanlardan ol.", "Kur'an-ı Kerim meali"],
-  ["Bugün ektiğin tohum, yarının gölgesidir.", "Söz"],
-  ["En kıymetli nimet sıhhattir, en büyük zenginlik kanaattir.", "Söz"],
-  ["Affetmek güçlülerin işidir.", "Söz"],
-];
-
-/* ========= RENKLER ========= */
-function pctColor(p) {
-  if (p >= 100) return "#1f9e4a";
-  if (p >= 80) return "#2e9e5b";
-  if (p >= 60) return "#8fd16a";
-  if (p >= 40) return "#f2d43d";
-  if (p >= 20) return "#f2983d";
-  return "#ff5f4f";
+function stageColor(p){
+  if(p<20)return{c:'var(--red)',n:'kırmızı'};
+  if(p<40)return{c:'var(--orange)',n:'turuncu'};
+  if(p<60)return{c:'var(--yellow)',n:'sarı'};
+  if(p<80)return{c:'var(--lgreen)',n:'açık yeşil'};
+  return{c:'var(--dgreen)',n:'koyu yeşil'};
+}
+function stageColorHex(p){return p<20?'#ef5350':p<40?'#fb8c00':p<60?'#fdd835':p<80?'#9ccc65':'#43a047'}
+function progressBar(pct){
+  const p=Math.max(0,Math.min(100,pct||0)),st=stageColor(p);
+  let dots='<div class="dots">';
+  for(let i=0;i<5;i++)dots+='<i style="'+(Math.floor(p/20)>i||p>=100?'background:'+stageColorHex((i+1)*20):'')+'"></i>';
+  dots+='</div>';
+  return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+st.c+'"></div></div>'
+    +dots+'<div class="mut" style="text-align:center;margin-top:5px">%'+Math.round(p)+' · '+st.n+'</div>';
 }
 
-/* ========= SES ========= */
-let audioCtx = null;
-function ensureAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  return audioCtx;
-}
-function tone(freq, dur, type, vol, delay = 0) {
-  if (!S.settings.sound) return;
-  try {
-    const ac = ensureAudio();
-    const t0 = ac.currentTime + delay;
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type || "sine"; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol || 0.05, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(ac.destination);
-    o.start(t0); o.stop(t0 + dur);
-  } catch (e) {}
-}
-function chime() {
-  [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, "triangle", 0.07, i * 0.14));
-}
-function vibrate(p) { if (S.settings.vibrate && navigator.vibrate) navigator.vibrate(p); }
-
-/* ========= SAYIM SAYFASI ========= */
-const ring = document.getElementById("ring");
-const tapBtn = document.getElementById("tapBtn");
-const countEl = document.getElementById("count");
-const targetLabelEl = document.getElementById("targetLabel");
-const roundsLabelEl = document.getElementById("roundsLabel");
-const activeNameEl = document.getElementById("activeName");
-const activeMetaEl = document.getElementById("activeMeta");
-
-function drawRing() {
-  const size = Math.min(window.innerWidth * 0.72, 310);
-  const stroke = 14;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const z = activeZik();
-  const pct = z && z.target > 0 ? Math.min(1, z.count / z.target) : 0;
-  ring.setAttribute("width", size); ring.setAttribute("height", size);
-  ring.innerHTML = `
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="${stroke}"/>
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none"
-      stroke="url(#zkgrad)" stroke-width="${stroke}" stroke-linecap="round"
-      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}"
-      transform="rotate(-90 ${size / 2} ${size / 2})"
-      style="transition: stroke-dashoffset 0.18s ease; filter: drop-shadow(0 0 10px rgba(123,255,143,0.5));"/>
-    <defs><linearGradient id="zkgrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7bff8f"/><stop offset="100%" stop-color="#ffd25f"/>
-    </linearGradient></defs>`;
-  tapBtn.style.width = size + "px";
-  tapBtn.style.height = size + "px";
+function sortedDhikrs(){
+  const arr=state.dhikrs.slice();
+  if(state.sortMode==='name')arr.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  else if(state.sortMode==='count')arr.sort((a,b)=>countOf(b)-countOf(a));
+  else if(state.sortMode==='new')arr.sort((a,b)=>b.created-a.created);
+  return arr;
 }
 
-function renderCounter() {
-  const z = activeZik();
-  if (!z) {
-    activeNameEl.textContent = "Zikir yok";
-    activeMetaEl.textContent = "Zikirler sekmesinden ekleyin";
-    countEl.textContent = "0"; targetLabelEl.textContent = ""; roundsLabelEl.textContent = "";
-    drawRing(); return;
-  }
-  activeNameEl.textContent = z.name;
-  const parts = [];
-  if (z.target > 0) parts.push(`Hedef ${z.target}`);
-  else parts.push("Süresiz");
-  if (z.deadline) {
-    const days = Math.ceil((new Date(z.deadline) - new Date(today())) / 86400000);
-    parts.push(days >= 0 ? `${days} gün kaldı` : "Süre doldu");
-  }
-  activeMetaEl.textContent = parts.join(" · ");
-  countEl.textContent = z.target > 0 ? z.count : z.total;
-  targetLabelEl.textContent = z.target > 0 ? `HEDEF ${z.target}` : `TOPLAM ${z.total}`;
-  roundsLabelEl.textContent = z.rounds > 0 ? `${z.rounds} tur tamamlandı` : "";
-  drawRing();
+function render(){
+  const q=QUOTES[((new Date(startOfDay(new Date())).getTime()/DAY)+state.quoteOffset)%QUOTES.length];
+  document.getElementById('quoteText').textContent='“'+q.t+'”';
+  document.getElementById('quoteSrc').textContent='— '+q.s;
+  document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===state.tab));
+  const v=document.getElementById('view-'+state.tab);
+  if(v){v.classList.add('active');renderTab(state.tab);}
+}
+function renderTab(tab){
+  if(tab==='list')renderList();
+  else if(tab==='counter')renderCounter();
+  else if(tab==='add')renderAdd();
+  else if(tab==='stats')renderStats();
 }
 
-function cycleZikir(dir) {
-  const list = sortedZiks();
-  if (!list.length) return;
-  const idx = list.findIndex(z => z.id === activeZikId);
-  const next = list[(((idx >= 0 ? idx : 0) + dir) % list.length + list.length) % list.length];
-  activeZikId = next.id;
-  saveActive(); renderCounter();
-}
-
-tapBtn.addEventListener("click", () => {
-  const z = activeZik();
-  if (!z) return;
-  const res = bump(z.id, 1, today());
-  tone(620 + (z.total % 5) * 12, 0.09, "sine", 0.05);
-  vibrate(18);
-  if (res && res.completed) {
-    chime();
-    vibrate([60, 60, 60, 60, 120]);
-    const cel = document.getElementById("celebrate");
-    document.getElementById("celebrateSub").textContent = `${z.name} · ${z.target} tamamlandı · ${res.rounds}. tur`;
-    cel.classList.add("show");
-    setTimeout(() => cel.classList.remove("show"), 2200);
-  }
-  save(); renderCounter();
-});
-
-document.getElementById("prevZik").addEventListener("click", () => cycleZikir(-1));
-document.getElementById("nextZik").addEventListener("click", () => cycleZikir(1));
-
-document.getElementById("undoBtn").addEventListener("click", () => {
-  const z = activeZik();
-  if (!z) return;
-  unbump(z.id, 1, today());
-  save(); renderCounter(); renderList();
-});
-
-document.getElementById("resetBtn").addEventListener("click", () => {
-  const z = activeZik();
-  if (!z) return;
-  if (z.count === 0 || confirm("Bu turun sayacı sıfırlansın mı? (Toplamdan düşülmez)")) {
-    z.count = 0;
-    save(); renderCounter(); renderList();
-  }
-});
-
-document.getElementById("addAmountBtn").addEventListener("click", () => {
-  const z = activeZik();
-  if (!z) return;
-  const amt = parseInt(document.getElementById("manualAmount").value, 10);
-  if (!amt || amt <= 0) { alert("Lütfen geçerli bir miktar girin."); return; }
-  const date = document.getElementById("manualDate").value || "";
-  if (date && date > today()) { alert("Gelecek tarih seçilemez."); return; }
-  const res = bump(z.id, amt, date || null);
-  document.getElementById("manualAmount").value = "";
-  save(); renderCounter(); renderList(); renderStats();
-  if (res && res.completed) chime();
-});
-
-document.getElementById("soundBtn").addEventListener("click", e => {
-  S.settings.sound = !S.settings.sound;
-  e.target.classList.toggle("off", !S.settings.sound);
-  save();
-});
-document.getElementById("vibeBtn").addEventListener("click", e => {
-  S.settings.vibrate = !S.settings.vibrate;
-  e.target.classList.toggle("off", !S.settings.vibrate);
-  vibrate(30);
-  save();
-});
-
-/* ========= LİSTE SAYFASI ========= */
-const zikirListEl = document.getElementById("zikirList");
-
-function progressInfo(z) {
-  if (z.target > 0) {
-    const pct = Math.min(100, Math.round(z.count / z.target * 100));
-    return { pct, label: `${z.count} / ${z.target} (%${pct})` };
-  }
-  return { pct: 0, label: `Toplam ${z.total} · süresiz` };
-}
-
-function deadlineBadge(z) {
-  if (!z.deadline) return "";
-  const days = Math.ceil((new Date(z.deadline) - new Date(today())) / 86400000);
-  if (days < 0) return `<span class="zBadge deadline">⏰ Süre doldu</span>`;
-  if (days <= 3) return `<span class="zBadge deadline">⏰ ${days} gün</span>`;
-  return `<span class="zBadge target">📅 ${z.deadline}</span>`;
-}
-
-function renderList() {
-  const list = sortedZiks();
-  document.getElementById("listEmpty").style.display = list.length ? "none" : "block";
-  zikirListEl.innerHTML = "";
-  for (const z of list) {
-    const { pct, label } = progressInfo(z);
-    const color = z.target > 0 ? pctColor(pct) : "#2e7d51";
-    const card = document.createElement("div");
-    card.className = "zCard";
-    card.innerHTML = `
-      <div class="zTop">
-        <div class="zName">${escapeHtml(z.name)}</div>
-        ${z.target > 0 ? `<span class="zBadge target">🎯 ${z.rounds} tur</span>` : ""}
-        ${deadlineBadge(z)}
-      </div>
-      <div class="zNums">${label} · Tarih toplamı: ${zikDatedTotal(z.id)}</div>
-      <div class="barBg"><div class="barFill" style="width:${z.target > 0 ? pct : 100}%; background:${color};"></div></div>
-      <div class="zBtns">
-        <button class="mini" data-act="up" data-id="${z.id}">▲</button>
-        <button class="mini" data-act="down" data-id="${z.id}">▼</button>
-        <button class="mini green" data-act="edit" data-id="${z.id}">✎ Düzenle</button>
-        <button class="mini" data-act="backload" data-id="${z.id}">📜 Geçmiş Ekle</button>
-        <button class="mini red" data-act="del" data-id="${z.id}">🗑 Sil</button>
-      </div>`;
-    zikirListEl.appendChild(card);
-  }
-}
-
-function zikDatedTotal(id) {
-  let n = 0;
-  for (const d of Object.keys(S.daily)) n += S.daily[d][id] || 0;
-  return n + (S.undated[id] || 0);
-}
-
-zikirListEl.addEventListener("click", e => {
-  const btn = e.target.closest("button[data-act]");
-  if (!btn) return;
-  const id = btn.dataset.id;
-  const z = zikById(id);
-  if (!z) return;
-  const act = btn.dataset.act;
-  const list = sortedZiks();
-  const idx = list.findIndex(x => x.id === id);
-  if (act === "up" && idx > 0) {
-    [list[idx - 1].order, list[idx].order] = [list[idx].order, list[idx - 1].order];
-    save(); renderList(); renderCounter();
-  } else if (act === "down" && idx < list.length - 1) {
-    [list[idx + 1].order, list[idx].order] = [list[idx].order, list[idx + 1].order];
-    save(); renderList(); renderCounter();
-  } else if (act === "edit") {
-    openModal(z);
-  } else if (act === "del") {
-    if (confirm(`"${z.name}" silinsin mi? (Geçmiş kayıtları da silinir)`)) {
-      S.ziks = S.ziks.filter(x => x.id !== id);
-      for (const d of Object.keys(S.daily)) delete S.daily[d][id];
-      delete S.undated[id];
-      if (activeZikId === id) { activeZikId = sortedZiks()[0]?.id || null; saveActive(); }
-      save(); renderList(); renderCounter(); renderStats();
-    }
-  } else if (act === "backload") {
-    openBackload(z);
-  }
-});
-
-function openBackload(z) {
-  const inp = prompt(`"${z.name}" için geçmiş (tarihsiz) miktar:\nDaha önce okuduğun ama tarihi belli olmayan zikir sayısını gir:`, "100");
-  if (inp === null) return;
-  const amt = parseInt(inp, 10);
-  if (!amt || amt <= 0) { alert("Geçersiz miktar."); return; }
-  bump(z.id, amt, null);
-  save(); renderList(); renderCounter(); renderStats();
-}
-
-/* ========= MODAL ========= */
-const modalBg = document.getElementById("modalBg");
-function openModal(z) {
-  editingId = z ? z.id : null;
-  document.getElementById("modalTitle").textContent = z ? "Zikri Düzenle" : "Yeni Zikir";
-  document.getElementById("fName").value = z ? z.name : "";
-  document.getElementById("fTarget").value = z && z.target ? z.target : "";
-  document.getElementById("fDeadline").value = z ? (z.deadline || "") : "";
-  modalBg.classList.add("show");
-  document.getElementById("fName").focus();
-}
-function closeModal() { modalBg.classList.remove("show"); editingId = null; }
-document.getElementById("modalCancel").addEventListener("click", closeModal);
-document.getElementById("fabBtn").addEventListener("click", () => openModal(null));
-modalBg.addEventListener("click", e => { if (e.target === modalBg) closeModal(); });
-document.getElementById("modalSave").addEventListener("click", () => {
-  const name = document.getElementById("fName").value.trim();
-  if (!name) { alert("Zikir adı gerekli."); return; }
-  const target = parseInt(document.getElementById("fTarget").value, 10) || 0;
-  const deadline = document.getElementById("fDeadline").value || null;
-  if (editingId) {
-    const z = zikById(editingId);
-    z.name = name; z.target = target; z.deadline = deadline;
-    if (z.target > 0) z.count = z.count % z.target;
-  } else {
-    const maxOrder = Math.max(-1, ...S.ziks.map(x => x.order));
-    S.ziks.push({
-      id: "z" + Date.now() + Math.floor(Math.random() * 999),
-      name, target, deadline,
-      count: 0, rounds: 0, total: 0, order: maxOrder + 1, created: today(),
-    });
-    activeZikId = activeZikId || S.ziks[S.ziks.length - 1].id;
-    saveActive();
-  }
-  save(); closeModal(); renderList(); renderCounter();
-});
-
-/* ========= İSTATİSTİK ========= */
-const PERIODS = [
-  { id: "gun", label: "Gün" },
-  { id: "hafta", label: "Hafta" },
-  { id: "ay", label: "Ay" },
-  { id: "yil", label: "Yıl" },
-  { id: "donem", label: "Dönem (Tümü)" },
-];
-
-function periodRange() {
-  const d = new Date(statsAnchor);
-  if (statsPeriod === "gun") {
-    return { from: dstr(d), to: dstr(d) };
-  }
-  if (statsPeriod === "hafta") {
-    const end = new Date(d);
-    const start = new Date(d);
-    start.setDate(end.getDate() - 6);
-    return { from: dstr(start), to: dstr(end) };
-  }
-  if (statsPeriod === "ay") {
-    const start = new Date(d.getFullYear(), d.getMonth(), 1);
-    const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-    return { from: dstr(start), to: dstr(end) };
-  }
-  if (statsPeriod === "yil") {
-    return { from: `${d.getFullYear()}-01-01`, to: `${d.getFullYear()}-12-31` };
-  }
-  return { from: "0000-01-01", to: "9999-12-31" };
-}
-
-function sumRange(from, to) {
-  const perZik = {};
-  const perDay = {};
-  let sum = 0, days = 0;
-  for (const date of Object.keys(S.daily)) {
-    if (date < from || date > to) continue;
-    let daySum = 0;
-    for (const [id, n] of Object.entries(S.daily[date])) {
-      perZik[id] = (perZik[id] || 0) + n;
-      daySum += n;
-    }
-    if (daySum > 0) { perDay[date] = daySum; sum += daySum; days++; }
-  }
-  if (statsPeriod === "donem") {
-    for (const [id, n] of Object.entries(S.undated)) {
-      perZik[id] = (perZik[id] || 0) + n;
-      sum += n;
-    }
-  }
-  let allTime = 0;
-  for (const d of Object.keys(S.daily)) for (const n of Object.values(S.daily[d])) allTime += n;
-  for (const n of Object.values(S.undated)) allTime += n;
-  return { perZik, perDay, sum, days, allTime };
-}
-
-function shiftPeriod(dir) {
-  const d = new Date(statsAnchor);
-  if (statsPeriod === "gun") d.setDate(d.getDate() + dir);
-  else if (statsPeriod === "hafta") d.setDate(d.getDate() + dir * 7);
-  else if (statsPeriod === "ay") d.setMonth(d.getMonth() + dir);
-  else if (statsPeriod === "yil") d.setFullYear(d.getFullYear() + dir);
-  statsAnchor = d;
-  renderStats();
-}
-
-function periodLabel() {
-  const d = statsAnchor;
-  const aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-  const gunler = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
-  if (statsPeriod === "gun") return `${d.getDate()} ${aylar[d.getMonth()]} ${d.getFullYear()}`;
-  if (statsPeriod === "hafta") {
-    const s = new Date(d); s.setDate(d.getDate() - 6);
-    return `${s.getDate()} ${aylar[s.getMonth()]} - ${d.getDate()} ${aylar[d.getMonth()]}`;
-  }
-  if (statsPeriod === "ay") return `${aylar[d.getMonth()]} ${d.getFullYear()}`;
-  if (statsPeriod === "yil") return String(d.getFullYear());
-  return "Tüm Zamanlar";
-}
-
-function renderStats() {
-  const { from, to } = periodRange();
-  const data = sumRange(from, to);
-  document.getElementById("stSum").textContent = data.sum;
-  document.getElementById("stAll").textContent = data.allTime;
-  document.getElementById("stDays").textContent = data.days;
-  document.getElementById("periodLabel").textContent = periodLabel();
-
-  const chart = document.getElementById("chart");
-  const breakdown = document.getElementById("breakdown");
-  chart.innerHTML = "";
-  breakdown.innerHTML = "";
-
-  let cols = [];
-  if (statsPeriod === "hafta") {
-    const gunler = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
-    for (let i = 6; i >= 0; i--) {
-      const dd = new Date(statsAnchor); dd.setDate(dd.getDate() - i);
-      cols.push({ lbl: gunler[(dd.getDay() + 6) % 7], val: data.perDay[dstr(dd)] || 0 });
-    }
-  } else if (statsPeriod === "ay") {
-    const last = new Date(statsAnchor.getFullYear(), statsAnchor.getMonth() + 1, 0).getDate();
-    for (let i = 1; i <= last; i++) {
-      const key = dstr(new Date(statsAnchor.getFullYear(), statsAnchor.getMonth(), i));
-      cols.push({ lbl: String(i), val: data.perDay[key] || 0 });
-    }
-  } else if (statsPeriod === "yil") {
-    const aylar = ["O", "Ş", "M", "N", "M", "H", "T", "A", "E", "E", "K", "A"];
-    for (let m = 0; m < 12; m++) {
-      let s = 0;
-      const last = new Date(statsAnchor.getFullYear(), m + 1, 0).getDate();
-      for (let i = 1; i <= last; i++) {
-        const key = dstr(new Date(statsAnchor.getFullYear(), m, i));
-        s += data.perDay[key] || 0;
-      }
-      cols.push({ lbl: aylar[m], val: s });
-    }
-  } else if (statsPeriod === "donem") {
-    const years = {};
-    for (const [date, n] of Object.entries(data.perDay)) {
-      const y = date.slice(0, 4);
-      years[y] = (years[y] || 0) + n;
-    }
-    for (const [id, n] of Object.entries(S.undated)) {
-      const z = zikById(id);
-      years["tarihsiz"] = (years["tarihsiz"] || 0) + n;
-    }
-    cols = Object.entries(years).sort().map(([y, v]) => ({ lbl: y, val: v }));
-  } else {
-    for (const [id, n] of Object.entries(data.perZik)) {
-      const z = zikById(id);
-      cols.push({ lbl: z ? z.name.slice(0, 6) : "?", val: n });
-    }
-  }
-
-  const maxV = Math.max(1, ...cols.map(c => c.val));
-  const maxCols = statsPeriod === "ay" ? 31 : 20;
-  const shown = cols.slice(-maxCols);
-  for (const col of shown) {
-    const el = document.createElement("div");
-    el.className = "col";
-    el.innerHTML = `<div class="bar" style="height:${Math.max(2, col.val / maxV * 100)}%;"></div><div class="lbl">${col.lbl}</div>`;
-    chart.appendChild(el);
-  }
-  if (!shown.length) chart.innerHTML = `<div class="empty" style="margin:auto;">Bu dönemde kayıt yok</div>`;
-
-  const entries = Object.entries(data.perZik).sort((a, b) => b[1] - a[1]);
-  if (!entries.length) {
-    breakdown.innerHTML = `<div class="empty">Bu dönemde zikir kaydı yok</div>`;
-  } else {
-    const maxZ = Math.max(...entries.map(e => e[1]));
-    for (const [id, n] of entries) {
-      const z = zikById(id);
-      const pct = Math.round(n / maxZ * 100);
-      const el = document.createElement("div");
-      el.className = "bRow";
-      el.innerHTML = `
-        <div class="bName"><b>${escapeHtml(z ? z.name : "Silinmiş zikir")}</b><span>${n}</span></div>
-        <div class="barBg"><div class="barFill" style="width:${pct}%; background:${pctColor(pct)};"></div></div>`;
-      breakdown.appendChild(el);
-    }
-  }
-}
-
-/* ========= NAV / SEKMELER ========= */
-const chipsWrap = document.getElementById("periodChips");
-for (const p of PERIODS) {
-  const b = document.createElement("button");
-  b.className = "chip";
-  b.textContent = p.label;
-  b.dataset.p = p.id;
-  b.addEventListener("click", () => {
-    statsPeriod = p.id;
-    localStorage.setItem("zk_period", p.id);
-    renderPeriodChips(); renderStats();
+function renderList(){
+  const el=document.getElementById('view-list');
+  const manual=state.sortMode==='manual';
+  let h='<div class="card"><div class="row" style="align-items:center">'
+    +'<label style="margin:0;flex:1">Sıralama</label>'
+    +'<select id="sortSel" style="flex:2" data-change="sort">'
+    +'<option value="manual"'+(manual?' selected':'')+'>Elle (keyfine göre)</option>'
+    +'<option value="name"'+(state.sortMode==='name'?' selected':'')+'>İsme göre (A-Z)</option>'
+    +'<option value="count"'+(state.sortMode==='count'?' selected':'')+'>Sayıya göre (çok→az)</option>'
+    +'<option value="new"'+(state.sortMode==='new'?' selected':'')+'>Son eklenen</option>'
+    +'</select></div></div>';
+  const arr=sortedDhikrs();
+  if(!arr.length){h+='<div class="empty">Henüz zikir yok.<br>“Ekle” sekmesinden zikir ekleyebilirsiniz.</div>';}
+  arr.forEach(d=>{
+    const c=countOf(d),sel=d.id===state.activeId;
+    const sub=d.goal?('Hedef: '+fmt(d.goal)+' · %'+Math.round(Math.min(100,c/d.goal*100))):(d.base?'Tarihsiz geçmiş: '+fmt(d.base):'');
+    h+='<div class="dhikr-item'+(sel?' sel':'')+'" data-act="pick" data-id="'+d.id+'">'
+      +'<div class="info"><div class="nm">'+esc(d.name)+'</div><div class="ct">'+fmt(c)+' zikir · '+esc(sub)+'</div>'
+      +(d.goal?progressBar(c/d.goal*100):'')
+      +'</div>'
+      +(manual?'<button class="icon-btn" data-act="up" data-id="'+d.id+'">▲</button><button class="icon-btn" data-act="down" data-id="'+d.id+'">▼</button>':'')
+      +'<button class="icon-btn del" data-act="del" data-id="'+d.id+'">🗑</button></div>';
   });
-  chipsWrap.appendChild(b);
-}
-function renderPeriodChips() {
-  chipsWrap.querySelectorAll(".chip").forEach(el =>
-    el.classList.toggle("active", el.dataset.p === statsPeriod));
-}
-document.getElementById("prevPeriod").addEventListener("click", () => shiftPeriod(-1));
-document.getElementById("nextPeriod").addEventListener("click", () => shiftPeriod(1));
-
-document.querySelectorAll("nav button").forEach(b => {
-  b.addEventListener("click", () => {
-    document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x === b));
-    document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + b.dataset.page));
-    if (b.dataset.page === "stats") renderStats();
-    if (b.dataset.page === "list") renderList();
-  });
-});
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  h+='<button class="btn gold wide" data-act="tab" data-tab="add">➕ Yeni Zikir Ekle</button>';
+  el.innerHTML=h;
 }
 
-/* ========= BAŞLAT ========= */
-(function init() {
-  if (!activeZikId || !zikById(activeZikId)) activeZikId = sortedZiks()[0]?.id || null;
-  const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-  document.getElementById("quoteBox").innerHTML =
-    `“${escapeHtml(q[0])}”<span class="src">— ${escapeHtml(q[1])}</span>`;
-  document.getElementById("soundBtn").classList.toggle("off", !S.settings.sound);
-  document.getElementById("vibeBtn").classList.toggle("off", !S.settings.vibrate);
-  document.getElementById("manualDate").value = "";
-  renderPeriodChips();
-  renderCounter();
-  renderList();
-  renderStats();
-  save();
-})();
+function renderCounter(){
+  const el=document.getElementById('view-counter');
+  const d=activeDhikr();
+  if(!d){el.innerHTML='<div class="empty">Seçili zikir yok.<br>“Zikirler” sekmesinden bir zikir seçin.</div>';return}
+  if(session.id!==d.id)session={id:d.id,startTs:null};
+  const c=countOf(d),td=todayCount(d);
+  const sessN=session.startTs?Math.max(0,sumLogs(d,l=>l.t>=session.startTs)):0;
+  let h='<div class="card"><div style="display:flex;align-items:center;gap:8px">'
+    +'<h2 style="flex:1;margin:0">'+esc(d.name)+'</h2>'
+    +'<button class="icon-btn" data-act="edit-goal" data-id="'+d.id+'" title="Hedef">🎯</button>'
+    +(d.timer!==null?'<button class="icon-btn" data-act="edit-timer" data-id="'+d.id+'" title="Süre">⏱</button>':'')
+    +'</div>';
+  h+='<div class="kpi"><div><b>'+fmt(c)+'</b><span>Toplam</span></div><div><b>'+fmt(td)+'</b><span>Bugün</span></div>'
+    +(d.timer?'<div><b>'+fmt(sessN)+'</b><span>Bu tur</span></div>':'')
+    +(d.base?'<div><b>'+fmt(d.base)+'</b><span>Tarihsiz geçmiş</span></div>':'')+'</div>';
+  if(d.goal)h+=progressBar(c/d.goal*100);
+  if(d.timer){
+    h+='<div class="timer-box"><div class="t" id="timerText">--:--</div><div class="s" id="timerMsg"></div>'
+      +'<div class="row" style="margin-top:8px">'
+      +'<button class="btn wide" data-act="timer-start">Başlat</button>'
+      +'<button class="btn ghost wide" data-act="timer-pause">Duraklat</button>'
+      +'<button class="btn ghost wide" data-act="timer-reset">Sıfırla</button></div></div>';
+  }
+  h+='<button class="count-big" data-act="tap" data-id="'+d.id+'">'+fmt(c)+'<span class="lbl">dokun +1</span></button>'
+    +'<div class="row"><button class="btn ghost wide" data-act="minus" data-id="'+d.id+'">−1</button>'
+    +'<button class="btn ghost wide" data-act="goto-list">Zikirler</button></div>'
+    +'<label>Dilediğin miktar</label><div class="row">'
+    +'<input type="number" id="amtInput" min="1" value="33">'
+    +'<button class="btn wide" data-act="amt-add">Ekle</button>'
+    +'<button class="btn ghost wide" data-act="amt-remove">Sil</button></div>'
+    +'<label>Tarihsiz geçmiş okuma yükle</label><div class="row">'
+    +'<input type="number" id="baseInput" min="1" placeholder="miktar">'
+    +'<button class="btn gold wide" data-act="base-add">Yükle</button></div>'
+    +'<div class="mut" style="margin-top:8px">Tarihsiz yüklenen okumalar toplam ve yüzdeye dahildir; tarihli istatistik ve grafiklere dahil edilmez.</div>'
+    +'</div>';
+  el.innerHTML=h;
+  if(d.timer)updateTimerUI(d);
+}
 
-window.addEventListener("resize", drawRing);
-window.addEventListener("keydown", e => {
-  if (document.querySelector(".modalBg.show")) return;
-  const active = document.querySelector(".page.active");
-  if (active && active.id === "page-say" && (e.code === "Space" || e.code === "Enter")) {
+function renderAdd(){
+  const el=document.getElementById('view-add');
+  let chips='';PRESETS.forEach(p=>chips+='<button class="chip" data-act="preset" data-name="'+esc(p)+'">'+esc(p)+'</button>');
+  el.innerHTML='<div class="card"><h2>Yeni Zikir</h2><form id="addForm">'
+    +'<label>Zikir adı</label><input type="text" id="fName" required maxlength="60" placeholder="örn. Sübhanallah">'
+    +'<div class="chips">'+chips+'</div>'
+    +'<label>Hedef (isteğe bağlı)</label><input type="number" id="fGoal" min="1" placeholder="örn. 99">'
+    +'<label>Süre — dakika (isteğe bağlı, boş = süresiz)</label><input type="number" id="fTimer" min="1" placeholder="örn. 5">'
+    +'<label>Tarihsiz geçmiş okuma (isteğe bağlı)</label><input type="number" id="fBase" min="0" placeholder="örn. 500">'
+    +'<div style="margin-top:14px"><button class="btn gold wide" type="submit">Zikri Ekle</button></div></form>'
+    +'<div class="mut" style="margin-top:10px">Hedef ve süre sonradan da ayarlanabilir; boş bırakılan alanlar hedefsiz/süresiz kaydeder.</div></div>';
+  const f=document.getElementById('addForm');
+  f.addEventListener('submit',e=>{
     e.preventDefault();
-    tapBtn.click();
+    const name=document.getElementById('fName').value.trim();
+    if(!name)return;
+    const g=parseInt(document.getElementById('fGoal').value,10);
+    const t=parseInt(document.getElementById('fTimer').value,10);
+    const b=parseInt(document.getElementById('fBase').value,10);
+    const d=newDhikr(name,{goal:isNaN(g)?null:g,timer:isNaN(t)?null:t,base:isNaN(b)?0:b});
+    state.dhikrs.push(d);state.activeId=d.id;state.tab='counter';save();render();
+  });
+}
+
+function chartItems(mode,rg,st,dhikrs){
+  const items=[];
+  if(!rg[0])return items;
+  if(mode==='day'){for(let i=6;i>=0;i--){const day=addDays(rg[0],-i),k=dKey(day);
+    items.push({label:DN[(day.getDay()+6)%7],value:dhikrs.reduce((a,d)=>a+rangeCount(d,day.getTime(),endOfDay(day).getTime()),0)});}}
+  else if(mode==='week'){for(let i=0;i<7;i++){const day=addDays(rg[0],i);
+    items.push({label:DN[(day.getDay()+6)%7],value:dhikrs.reduce((a,d)=>a+rangeCount(d,day.getTime(),endOfDay(day).getTime()),0)});}}
+  else if(mode==='month'){const end=new Date(rg[1]);
+    for(let i=1;i<=end.getDate();i++){const day=new Date(rg[0].getFullYear(),rg[0].getMonth(),i);
+      items.push({label:String(i),value:dhikrs.reduce((a,d)=>a+rangeCount(d,day.getTime(),endOfDay(day).getTime()),0)});}}
+  else if(mode==='year'){for(let m=0;m<12;m++){const s=new Date(rg[0].getFullYear(),m,1),
+    e=new Date(rg[0].getFullYear(),m+1,0);
+    items.push({label:MN[m],value:dhikrs.reduce((a,d)=>a+rangeCount(d,s.getTime(),endOfDay(e).getTime()),0)});}}
+  else{const days=Math.round((rg[1]-rg[0])/DAY)+1;
+    if(days<=62){for(let i=0;i<days;i++){const day=addDays(rg[0],i);
+      items.push({label:day.getDate()+' '+MN[day.getMonth()],value:dhikrs.reduce((a,d)=>a+rangeCount(d,day.getTime(),endOfDay(day).getTime()),0)});}}
+    else{let cur=new Date(rg[0].getFullYear(),rg[0].getMonth(),1);
+      while(cur<=rg[1]){const e=new Date(cur.getFullYear(),cur.getMonth()+1,0);
+        items.push({label:MN[cur.getMonth()]+' '+String(cur.getFullYear()).slice(2),value:dhikrs.reduce((a,d)=>a+rangeCount(d,cur.getTime(),endOfDay(e).getTime()),0)});
+        cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);}}}
+  return items;
+}
+
+function renderStats(){
+  const el=document.getElementById('view-stats');
+  const st=state.stat;
+  let opts='<option value="all">Tüm zikirler</option>';
+  state.dhikrs.forEach(d=>opts+='<option value="'+d.id+'"'+(st.scope===d.id?' selected':'')+'>'+esc(d.name)+'</option>');
+  const modes=[['day','Günlük'],['week','Haftalık'],['month','Aylık'],['year','Yıllık'],['custom','Dönemsel']];
+  let mt='';modes.forEach(m=>mt+='<button data-act="stat-mode" data-mode="'+m[0]+'" class="'+(st.mode===m[0]?'on':'')+'">'+m[1]+'</button>');
+  const rg=periodRange(st.mode,st.offset,st);
+  const dhikrs=st.scope==='all'?state.dhikrs:state.dhikrs.filter(d=>d.id===st.scope);
+  const total=rg[0]?dhikrs.reduce((a,d)=>a+rangeCount(d,rg[0].getTime(),rg[1].getTime()),0):0;
+  const td=dhikrs.reduce((a,d)=>a+todayCount(d),0);
+  const baseSum=dhikrs.reduce((a,d)=>a+(d.base||0),0);
+  let h='<div class="card"><label>Kapsam</label><select data-change="scope">'+opts+'</select>'
+    +'<div class="stat-tabs" style="margin-top:12px">'+mt+'</div>';
+  if(st.mode==='custom'){
+    h+='<div class="row"><div><label>Başlangıç</label><input type="date" id="fromD" value="'+st.from+'" data-change="from"></div>'
+      +'<div><label>Bitiş</label><input type="date" id="toD" value="'+st.to+'" data-change="to"></div></div>';
   }
+  h+='<div class="period-nav"><button class="arrow-btn" data-act="stat-prev">‹</button>'
+    +'<div class="lbl">'+periodLabel(st.mode,rg)+'</div>'
+    +'<button class="arrow-btn" data-act="stat-next">›</button></div>'
+    +'<div class="kpi"><div><b>'+fmt(total)+'</b><span>Dönem toplamı</span></div><div><b>'+fmt(td)+'</b><span>Bugün</span></div>'
+    +(baseSum?'<div><b>'+fmt(baseSum)+'</b><span>Tarihsiz</span></div>':'')+'</div>'
+    +'<canvas id="chart"></canvas>';
+  if(!rg[0])h+='<div class="mut" style="text-align:center">Dönemsel istatistik için tarih seçin.</div>';
+  else{
+    const items=chartItems(st.mode,rg,st,dhikrs);
+    if(items.every(i=>!i.value))h+='<div class="mut" style="text-align:center;margin-top:6px">Bu dönemde kayıt yok.</div>';
+  }
+  if(baseSum)h+='<div class="mut" style="margin-top:6px">Not: Tarihsiz yüklenen geçmiş okumalar dönem grafiklerine dahil değildir.</div>';
+  h+='</div>';
+  if(rg[0]){
+    const br=dhikrs.map(d=>({n:d.name,v:rangeCount(d,rg[0].getTime(),rg[1].getTime())}))
+      .filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+    if(br.length>1){
+      h+='<div class="card"><h2>Zikirlere göre</h2>';
+      br.forEach(x=>h+='<div class="br-item"><span>'+esc(x.n)+'</span><b>'+fmt(x.v)+'</b></div>');
+      h+='</div>';
+    }
+  }
+  el.innerHTML=h;
+  const items=rg[0]?chartItems(st.mode,rg,st,dhikrs):[];
+  requestAnimationFrame(()=>drawChart(document.getElementById('chart'),items));
+}
+
+function drawChart(cv,items){
+  if(!cv)return;
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth||320,H=190;
+  cv.width=W*dpr;cv.height=H*dpr;
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(!items.length)return;
+  const max=Math.max.apply(null,items.map(i=>i.value).concat([1]));
+  const pad={l:4,r:4,t:20,b:18},iw=(W-pad.l-pad.r)/items.length,bw=Math.min(iw*0.72,44);
+  const every=Math.ceil(items.length/9);
+  items.forEach((it,i)=>{
+    const bh=(H-pad.t-pad.b)*(it.value/max);
+    const x=pad.l+i*iw+(iw-bw)/2,y=H-pad.b-bh;
+    ctx.fillStyle=it.value?stageColorHex(it.value/max*100):'rgba(255,255,255,.08)';
+    if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,bw,bh,[4,4,0,0]);ctx.fill();}
+    else ctx.fillRect(x,y,bw,bh);
+    ctx.textAlign='center';ctx.font='10px system-ui';
+    if(it.value){ctx.fillStyle='#efeaf9';ctx.fillText(fmt(it.value),x+bw/2,Math.max(y-4,10));}
+    if(i%every===0){ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillText(it.label,pad.l+i*iw+iw/2,H-5);}
+  });
+}
+
+function updateTimerUI(d){
+  const t=document.getElementById('timerText'),m=document.getElementById('timerMsg');
+  if(!t)return;
+  let rem=timer.done?0:(timer.running?Math.max(0,timer.endAt-Date.now()):(timer.id===d.id?timer.remaining:d.timer*60000));
+  if(timer.id!==d.id&&!timer.running&&!timer.done)rem=d.timer*60000;
+  const mm=Math.floor(rem/60000),ss=Math.floor(rem%60000/1000);
+  t.textContent=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
+  if(timer.done)m.textContent='⏰ Süre doldu! Bu turda '+fmt(session.startTs?Math.max(0,sumLogs(d,l=>l.t>=session.startTs)):0)+' zikir.';
+  else if(timer.running)m.textContent='Zikir saymaya devam edin…';
+  else if(timer.id===d.id&&timer.remaining<d.timer*60000)m.textContent='Duraklatıldı';
+  else m.textContent=d.timer+' dakikalık tur';
+}
+function startTimer(d){
+  if(timer.id!==d.id||timer.done){timer={id:d.id,remaining:d.timer*60000,endAt:0,int:null,running:false,done:false};}
+  if(!session.startTs)session={id:d.id,startTs:Date.now()};
+  timer.running=true;timer.done=false;timer.endAt=Date.now()+timer.remaining;
+  if(!timerTickBound){timerTickBound=true;setInterval(timerTick,250);}
+  updateTimerUI(d);
+}
+function timerTick(){
+  if(!timer.running)return;
+  const d=state.dhikrs.find(x=>x.id===timer.id);
+  if(!d)return;
+  if(Date.now()>=timer.endAt){
+    timer.running=false;timer.done=true;timer.remaining=0;
+    renderCounter();
+    return;
+  }
+  const t=document.getElementById('timerText');
+  if(t){const rem=timer.endAt-Date.now(),mm=Math.floor(rem/60000),ss=Math.floor(rem%60000/1000);
+    t.textContent=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;}
+}
+function increment(d,n){
+  d.logs.push({t:Date.now(),a:n});
+  save();
+  const big=document.querySelector('.count-big');
+  if(big){big.classList.remove('pulse');void big.offsetWidth;big.classList.add('pulse');}
+  renderCounter();
+}
+
+document.addEventListener('click',function(e){
+  const el=e.target.closest('[data-act]');
+  if(!el)return;
+  const act=el.dataset.act,id=el.dataset.id;
+  const d=id?state.dhikrs.find(x=>x.id===id):null;
+  if(act==='tab'){state.tab=el.dataset.tab;save();render();}
+  else if(act==='quote-prev'){state.quoteOffset--;save();render();}
+  else if(act==='quote-next'){state.quoteOffset++;save();render();}
+  else if(act==='goto-list'){state.tab='list';save();render();}
+  else if(act==='pick'){state.activeId=id;state.tab='counter';save();render();}
+  else if(act==='del'){
+    if(!d)return;
+    if(confirm('"'+d.name+'" zikri ve tüm kayıtları silinsin mi?')){
+      state.dhikrs=state.dhikrs.filter(x=>x.id!==id);
+      if(state.activeId===id)state.activeId=state.dhikrs[0]?state.dhikrs[0].id:null;
+      save();render();
+    }
+  }
+  else if(act==='up'||act==='down'){
+    const i=state.dhikrs.findIndex(x=>x.id===id),j=act==='up'?i-1:i+1;
+    if(i>-1&&j>=0&&j<state.dhikrs.length){
+      const tmp=state.dhikrs[i];state.dhikrs[i]=state.dhikrs[j];state.dhikrs[j]=tmp;
+      save();renderList();
+    }
+  }
+  else if(act==='tap'&&d){increment(d,1);}
+  else if(act==='minus'&&d){
+    if(countOf(d)>0){
+      if(session.startTs===null)session={id:d.id,startTs:Date.now()};
+      d.logs.push({t:Date.now(),a:-1});save();renderCounter();
+    }
+  }
+  else if(act==='amt-add'&&d){
+    const n=parseInt(document.getElementById('amtInput').value,10);
+    if(n>0)increment(d,n);
+  }
+  else if(act==='amt-remove'&&d){
+    const n=parseInt(document.getElementById('amtInput').value,10);
+    if(n>0){
+      if(session.startTs===null)session={id:d.id,startTs:Date.now()};
+      d.logs.push({t:Date.now(),a:-n});save();renderCounter();
+    }
+  }
+  else if(act==='base-add'&&d){
+    const n=parseInt(document.getElementById('baseInput').value,10);
+    if(n>0){d.base=(d.base||0)+n;save();renderCounter();}
+  }
+  else if(act==='edit-goal'&&d){
+    const v=prompt('Hedef miktar (boş/sıfır = hedefsiz):',d.goal||'');
+    if(v!==null){const g=parseInt(v,10);d.goal=isNaN(g)||g<=0?null:g;save();renderCounter();renderList();}
+  }
+  else if(act==='edit-timer'&&d){
+    const v=prompt('Tur süresi (dakika, boş/sıfır = süresiz):',d.timer||'');
+    if(v!==null){const t=parseInt(v,10);d.timer=isNaN(t)||t<=0?null:t;save();renderCounter();}
+  }
+  else if(act==='preset'){document.getElementById('fName').value=el.dataset.name;document.getElementById('fName').focus();}
+  else if(act==='timer-start'&&d)startTimer(d);
+  else if(act==='timer-pause'&&d){
+    if(timer.running&&timer.id===d.id){timer.remaining=Math.max(0,timer.endAt-Date.now());timer.running=false;updateTimerUI(d);}
+  }
+  else if(act==='timer-reset'&&d){
+    timer={id:d.id,remaining:d.timer*60000,endAt:0,int:null,running:false,done:false};
+    session={id:d.id,startTs:null};updateTimerUI(d);
+  }
+  else if(act==='stat-mode'){state.stat.mode=el.dataset.mode;state.stat.offset=0;save();renderStats();}
+  else if(act==='stat-prev'){state.stat.offset--;save();renderStats();}
+  else if(act==='stat-next'){state.stat.offset++;save();renderStats();}
 });
 
-})();
+document.addEventListener('change',function(e){
+  const el=e.target,dc=el.dataset.change;
+  if(!dc)return;
+  if(dc==='sort'){state.sortMode=el.value;save();renderList();}
+  else if(dc==='scope'){state.stat.scope=el.value;save();renderStats();}
+  else if(dc==='from'){state.stat.from=el.value;if(state.stat.to&&el.value)renderStats();}
+  else if(dc==='to'){state.stat.to=el.value;if(state.stat.from&&el.value)renderStats();}
+});
+
+render();
 </script>
 </body>
 </html>
