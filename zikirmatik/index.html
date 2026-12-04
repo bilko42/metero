@@ -247,7 +247,8 @@ function sortedDhikrs(){
 }
 
 function render(){
-  const q=QUOTES[((new Date(startOfDay(new Date())).getTime()/DAY)+state.quoteOffset)%QUOTES.length];
+  const qIdx=Math.floor(startOfDay(new Date()).getTime()/DAY)+state.quoteOffset;
+  const q=QUOTES[((qIdx%QUOTES.length)+QUOTES.length)%QUOTES.length];
   document.getElementById('quoteText').textContent='“'+q.t+'”';
   document.getElementById('quoteSrc').textContent='— '+q.s;
   document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
