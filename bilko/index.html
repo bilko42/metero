@@ -23,8 +23,11 @@ header h1{text-align:center;font-size:21px;letter-spacing:1px;color:var(--gold);
 .qcard{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1d2740,#243252);
   border:1px solid var(--line);border-radius:16px;padding:10px 8px;margin-bottom:14px}
 .qcard .qtxt{flex:1;text-align:center;min-width:0}
-.qcard .qtxt p{font-size:13.5px;line-height:1.5;font-style:italic}
-.qcard .qtxt span{display:block;margin-top:4px;font-size:11px;color:var(--gold)}
+.qday{font-size:11px;color:var(--mut);margin-bottom:6px}
+.qlist{max-height:230px;overflow-y:auto;text-align:left}
+.qi{padding:7px 4px;border-bottom:1px solid var(--line);font-size:12.5px;font-style:italic;line-height:1.5}
+.qi:last-child{border-bottom:none}
+.qi span{display:block;font-style:normal;color:var(--gold);font-size:10.5px;margin-top:2px}
 .arrow{background:var(--card2);color:var(--gold);border:1px solid var(--line);border-radius:10px;
   width:34px;height:44px;font-size:20px;cursor:pointer;flex-shrink:0}
 .arrow:active{transform:scale(.93)}
@@ -98,9 +101,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 <header>
   <h1>📿 Bilko Zikirmatik</h1>
   <div class="qcard">
-    <button class="arrow" data-act="qprev" type="button">‹</button>
-    <div class="qtxt"><p id="qText"></p><span id="qSrc"></span></div>
-    <button class="arrow" data-act="qnext" type="button">›</button>
+    <button class="arrow" data-act="qprev" type="button" title="Önceki gün">‹</button>
+    <div class="qtxt"><div class="qday" id="qDay"></div><div class="qlist" id="qList"></div></div>
+    <button class="arrow" data-act="qnext" type="button" title="Sonraki gün">›</button>
   </div>
 </header>
 
@@ -150,7 +153,45 @@ var QUOTES=[
   {t:"Bu hayat-ı dünyeviye bir misafirhaneye benzer; herkes bir misafirdir.",s:"Risale-i Nur · Sözler"},
   {t:"Zikir, kalbe hayat veren bir nûrdur.",s:"Risale-i Nur"},
   {t:"Kalb, ancak zikr-i İlâhî ile huzur bulur.",s:"Risale-i Nur"},
-  {t:"Tevekkül, her şeyi Allah'tan bilmek ve O'na bırakmaktır.",s:"Risale-i Nur"}
+  {t:"Tevekkül, her şeyi Allah'tan bilmek ve O'na bırakmaktır.",s:"Risale-i Nur"},
+  {t:"Bana dua edin, size karşılık vereyim.",s:"Bakara Sûresi 186"},
+  {t:"Rabbinize yalvara yakara ve gizlice dua edin.",s:"A'râf Sûresi 55"},
+  {t:"Onlar, ayakta, otururken ve yanları üzerine yatarken Allah'ı anarlar.",s:"Âl-i İmrân Sûresi 191"},
+  {t:"Allah'ı zikredenle etmeyenin misali, diri ile ölü gibidir.",s:"Buhârî"},
+  {t:"Vallahi ben günde Allah'tan bağışlanma diler ve O'na tevbe ederim; yüz defadan fazla.",s:"Buhârî"},
+  {t:"Namaz bitince 33 kez Sübhânallâh, 33 kez Elhamdülillâh, 33 kez Allâhu Ekber deyin.",s:"Müslim"},
+  {t:"Dua, ibadetin kendisidir.",s:"Tirmizî"},
+  {t:"En sevimli amel, az olsa da devamlı olandır.",s:"Buhârî"},
+  {t:"Kim istiğfara devam ederse, Allah ona her sıkıntıdan bir çıkış ve her gamdan bir ferahlık verir.",s:"Ebû Dâvûd"},
+  {t:"Cennete bedava cihaz verir; fakat pahalı şeylerle alır: istememek, şikâyet etmemek ve şükretmektir.",s:"Risale-i Nur"},
+  {t:"Zikir ve fikir, kalbin iki kanadıdır.",s:"Risale-i Nur"},
+  {t:"Dünya, âhiretin tarlasıdır.",s:"Risale-i Nur"},
+  {t:"Az söz, çok hikmet; çok söz, çok hesap.",s:"Söz"},
+  {t:"Dilin ıslahı, kalbin ıslahındandır.",s:"Söz"},
+  {t:"Her nefes bir tespih tanesidir; onu boşa geçirme.",s:"Söz"},
+  {t:"Zikir, ruhun gıdasıdır.",s:"Söz"},
+  {t:"Kalbi Allah ile dolu olan, dünyanın sıkıntısına daralmaz.",s:"Söz"},
+  {t:"Bugün okunan zikir, yarının nurudur.",s:"Söz"},
+  {t:"Sabırla dilediğine, şükürle elindekiye yet.",s:"Söz"},
+  {t:"Sayı gönle görünmez; ama hiçbir zikir kayıtsız kalmaz.",s:"Söz"},
+  {t:"Her adımını Allah'ı anarak atan, hiç yalnız kalmaz.",s:"Söz"},
+  {t:"En zengin insan, kalbi zikirle dolu olandır.",s:"Söz"},
+  {t:"Dua, kalpten dille yükselince kabul olur.",s:"Söz"},
+  {t:"Bir zikir bile, dilin değerini kalbine katar.",s:"Söz"},
+  {t:"Gönül huzuru, namazın secdesinde gizlidir.",s:"Söz"},
+  {t:"Zikirsiz geçen gün, kaybedilen gündür.",s:"Söz"},
+  {t:"Allah'ı anan dil, gülistanda bir çiçektir.",s:"Söz"},
+  {t:"Kimin kalbi tespihle dolarsa, gönlü gamla dolmaz.",s:"Söz"},
+  {t:"Sıkıntı anında söylenen 'Lâ ilâhe illallah', bin tespihten ağırdır.",s:"Söz"},
+  {t:"İstiğfar, kapıları açan anahtardır.",s:"Söz"},
+  {t:"Salavat, dua ile dua arasında köprüdür.",s:"Söz"},
+  {t:"Secde eden alnı toprakta, kalbi arştadır.",s:"Söz"},
+  {t:"Az zikir de olsa ihlâsla oku; Allah kalbe bakar.",s:"Söz"},
+  {t:"Kul zikrettikçe, yolu nura döner.",s:"Söz"},
+  {t:"Her gün biraz, her gün yeniden.",s:"Söz"},
+  {t:"Dua et; cevap, en uygun zamanda gelir.",s:"Söz"},
+  {t:"Tespih biter, dua bitmez.",s:"Söz"},
+  {t:"Gönlünü Allah'la meşgul eden, dünyayla meşgul olmaz.",s:"Söz"}
 ];
 var PRESETS=['Sübhanallah','Elhamdülillah','Allahu Ekber','Lâ ilâhe illallah','Esteğfirullah','Sübhânallâhi ve bihamdihî','Lâ havle velâ kuvvete illâ billâh','Salavat','Hasbünallâhü ve ni\'mel vekîl','Allâhümme salli alâ seyyidinâ Muhammed'];
 
@@ -280,10 +321,14 @@ function drawChart(cv,data){
 function addLog(z,n){z.logs.push([Date.now(),n]);save();}
 
 function renderQuote(){
-  var idx=Math.floor(Date.now()/DAYMS)+state.quoteOff;
-  idx=((idx%QUOTES.length)+QUOTES.length)%QUOTES.length;
-  $('qText').textContent='“'+QUOTES[idx].t+'”';
-  $('qSrc').textContent='— '+QUOTES[idx].s;
+  var n=QUOTES.length,base=(Math.floor(Date.now()/DAYMS)+state.quoteOff)*10,h='';
+  for(var i=0;i<10;i++){
+    var q=QUOTES[((base+i)%n+n)%n];
+    h+='<div class="qi">“'+esc(q.t)+'”<span>— '+esc(q.s)+'</span></div>';
+  }
+  var d=new Date(Date.now()+state.quoteOff*DAYMS);
+  $('qDay').textContent='Günün Sözleri ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  $('qList').innerHTML=h;
 }
 function render(){
   renderQuote();
