@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f1420">
+<title>Bilko Zikirmatik</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f1420;--card:#18202f;--card2:#222c40;--line:rgba(255,255,255,.1);
+  --tx:#eef2fb;--mut:#8d99b5;--gold:#e8c46a;--acc:#2fb59a;
+  --red:#ef5350;--orange:#fb8c00;--yellow:#fdd835;--lgreen:#9ccc65;--dgreen:#43a047;
+}
+html,body{height:100%}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(170deg,#0f1420 0%,#131a2b 55%,#17203a 100%);
+  color:var(--tx);min-height:100vh;max-width:520px;margin:0 auto;
+  padding:14px 14px 96px;touch-action:manipulation;
+}
+header h1{text-align:center;font-size:21px;letter-spacing:1px;color:var(--gold);margin-bottom:10px}
+.qcard{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1d2740,#243252);
+  border:1px solid var(--line);border-radius:16px;padding:10px 8px;margin-bottom:14px}
+.qcard .qtxt{flex:1;text-align:center;min-width:0}
+.qcard .qtxt p{font-size:13.5px;line-height:1.5;font-style:italic}
+.qcard .qtxt span{display:block;margin-top:4px;font-size:11px;color:var(--gold)}
+.arrow{background:var(--card2);color:var(--gold);border:1px solid var(--line);border-radius:10px;
+  width:34px;height:44px;font-size:20px;cursor:pointer;flex-shrink:0}
+.arrow:active{transform:scale(.93)}
+section{display:none}
+section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;color:var(--gold);margin-bottom:10px}
+.mut{color:var(--mut);font-size:12px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  color:var(--tx);padding:10px 12px;font-size:14px;outline:none}
+textarea{height:130px;font-size:12px;resize:vertical;font-family:ui-monospace,monospace}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{display:inline-block;background:var(--acc);color:#06231d;border:none;border-radius:12px;
+  padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--gold);color:#2b2109}
+.btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:500}
+.btn.wide{width:100%}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.item.sel{border-color:var(--gold);background:linear-gradient(135deg,#1d2740,#223252)}
+.item .info{flex:1;min-width:0}
+.item .nm{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .ct{font-size:12px;color:var(--mut);margin-top:2px}
+.ib{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
+  width:30px;height:30px;font-size:13px;cursor:pointer;flex-shrink:0}
+.ib.del{color:var(--red)}
+.pbar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
+.pfill{height:100%;border-radius:999px}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.dots i{width:22px;height:5px;border-radius:99px;background:rgba(255,255,255,.12)}
+.big{width:210px;height:210px;margin:14px auto;border-radius:50%;border:none;cursor:pointer;
+  font-size:44px;font-weight:700;color:#06231d;display:block;
+  background:radial-gradient(circle at 32% 28%,#4dd8b8,#22a386 62%,#177a63);
+  box-shadow:0 10px 34px rgba(47,181,154,.4),inset 0 -6px 16px rgba(0,0,0,.25)}
+.big:active{transform:scale(.94)}
+.big .lbl{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:6px}
+.tbox{text-align:center;padding:12px;border:1px dashed var(--line);border-radius:14px;margin:12px 0}
+.tbox .t{font-size:30px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.tbox .s{font-size:12px;color:var(--mut);margin-top:4px;min-height:16px}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}
+.stabs button{flex:1;min-width:62px;background:var(--card2);border:1px solid var(--line);color:var(--mut);
+  border-radius:10px;padding:9px 6px;font-size:12.5px;cursor:pointer}
+.stabs button.on{background:var(--acc);color:#06231d;border-color:transparent;font-weight:700}
+.pnav{display:flex;align-items:center;gap:8px;margin:10px 0}
+.pnav .lbl{flex:1;text-align:center;font-weight:600;font-size:14px}
+.kpi{display:flex;gap:8px;margin:10px 0}
+.kpi>div{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:19px;color:var(--gold);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--mut)}
+#chart{width:100%;height:190px;display:block}
+.br{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.br:last-child{border-bottom:none}
+.br b{color:var(--gold);font-variant-numeric:tabular-nums}
+#tbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:492px;
+  display:flex;background:#1a2337;border:1px solid var(--line);border-radius:16px;padding:6px;gap:4px;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:9}
+#tbar button{flex:1;background:transparent;border:none;color:var(--mut);font-size:11px;padding:8px 2px;
+  border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tbar button .ic{font-size:18px}
+#tbar button.on{color:var(--gold);background:var(--card2)}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:13.5px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📿 Bilko Zikirmatik</h1>
+  <div class="qcard">
+    <button class="arrow" data-act="qprev" type="button">‹</button>
+    <div class="qtxt"><p id="qText"></p><span id="qSrc"></span></div>
+    <button class="arrow" data-act="qnext" type="button">›</button>
+  </div>
+</header>
+
+<main>
+  <section id="s-list"></section>
+  <section id="s-sayac"></section>
+  <section id="s-ekle"></section>
+  <section id="s-istat"></section>
+  <section id="s-yedek"></section>
+</main>
+
+<nav id="tbar">
+  <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
+  <button data-act="tab" data-tab="sayac" type="button"><span class="ic">👆</span>Sayaç</button>
+  <button data-act="tab" data-tab="ekle" type="button"><span class="ic">➕</span>Ekle</button>
+  <button data-act="tab" data-tab="istat" type="button"><span class="ic">📊</span>İstatistik</button>
+  <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
+</nav>
+
+<script>
+(function(){
+'use strict';
+
+var LS='bilko_zikirmatik_v1';
+var DAYMS=86400000;
+var MN=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+var DN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+var QUOTES=[
+  {t:"Kalpler ancak Allah'ı anmakla huzura erer.",s:"Ra'd Sûresi 28"},
+  {t:"Beni anın ki ben de sizi anayım.",s:"Bakara Sûresi 152"},
+  {t:"Ey iman edenler! Allah'ı çokça zikredin.",s:"Ahzâb Sûresi 41"},
+  {t:"Dilde hafif, mizanda ağır iki kelime: Sübhânallâhi ve bihamdihî, Sübhânallâhil azîm.",s:"Buhârî"},
+  {t:"Kim günde yüz defa 'Sübhânallâhi ve bihamdihî' derse, deniz köpüğü kadar da olsa günahları bağışlanır.",s:"Buhârî"},
+  {t:"Bana en sevgili sözler şunlardır: Sübhânallâh, Elhamdülillâh, Lâ ilâhe illallâh, Allâhu Ekber.",s:"Müslim"},
+  {t:"Lâ havle velâ kuvvete illâ billâh, cennet hazinelerinden bir hazinedir.",s:"Buhârî"},
+  {t:"Allâh görünüşünüze değil, kalplerinize bakar.",s:"Müslim"},
+  {t:"Zikir, gönül aynasının tozunu silen bezdir.",s:"Söz"},
+  {t:"Her tespih tanesi bir nefestir; her nefes bir lütuftur.",s:"Söz"},
+  {t:"Dille gelen zikir alışkanlıkla, kalpten gelen zikir muhabbetle olur.",s:"Söz"},
+  {t:"Zikreden kul, yalnızken bile yalnız değildir.",s:"Söz"},
+  {t:"En kısa dua da en uzun dua da tek kapıya açılır.",s:"Söz"},
+  {t:"Bir sözü seversen, onu tekrar etmekte fayda vardır.",s:"Söz"}
+];
+var PRESETS=['Sübhanallah','Elhamdülillah','Allahu Ekber','Lâ ilâhe illallah','Esteğfirullah','Sübhânallâhi ve bihamdihî','Lâ havle velâ kuvvete illâ billâh','Salavat','Hasbünallâhü ve ni\'mel vekîl','Allâhümme salli alâ seyyidinâ Muhammed'];
+
+var state=null;
+var tmr={id:null,running:false,endAt:0,remaining:0,done:false};
+var sess={id:null,startTs:0};
+var tickH=null;
+
+function $(id){return document.getElementById(id);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n){return n.toLocaleString('tr-TR');}
+function pad2(n){return(n<10?'0':'')+n;}
+
+function dnum(y,m,d){return Math.floor(Date.UTC(y,m,d,12)/DAYMS);}
+function dnumOfTs(t){var x=new Date(t);return dnum(x.getFullYear(),x.getMonth(),x.getDate());}
+function dnumToday(){return dnumOfTs(Date.now());}
+function numToDate(n){var u=new Date(n*DAYMS);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate());}
+function fmtDay(n){return numToDate(n).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});}
+function fmtDayY(n){return numToDate(n).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});}
+function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==3)return null;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d||m<1||m>12||d<1||d>31)return null;return dnum(y,m-1,d);}
+
+function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
+function seed(){
+  var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
+  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',stat:{mode:'gun',shift:0,scope:'all',from:'',to:''}};
+}
+function normState(s){
+  if(!s||!Array.isArray(s.ziks))return seed();
+  var z=[];
+  for(var i=0;i<s.ziks.length;i++){
+    var d=s.ziks[i];
+    if(!d||!d.name)continue;
+    z.push({
+      id:String(d.id||uid()),name:String(d.name).slice(0,80),
+      goal:Math.max(0,+d.goal||0),timer:Math.max(0,+d.timer||0),base:Math.max(0,+d.base||0),
+      logs:Array.isArray(d.logs)?d.logs.filter(function(l){return l&&isFinite(+l[0])&&isFinite(+l[1]);}).map(function(l){return[+l[0],+l[1]];}) : [],
+      created:+d.created||Date.now()
+    });
+  }
+  if(!z.length)z=[newZik('Sübhanallah',{goal:33})];
+  var modes={gun:1,hafta:1,ay:1,yil:1,donem:1};
+  var st=s.stat||{};
+  return{
+    ziks:z,
+    active:zikExists(s,z)?String(s.active):z[0].id,
+    sort:['manual','name','count','new'].indexOf(s.sort)>-1?s.sort:'manual',
+    quoteOff:Math.floor(+s.quoteOff||0),
+    tab:['list','sayac','ekle','istat','yedek'].indexOf(s.tab)>-1?s.tab:'list',
+    stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),scope:String(st.scope||'all'),from:String(st.from||''),to:String(st.to||'')}
+  };
+}
+function zikExists(s,z){if(!s.active)return false;for(var i=0;i<z.length;i++)if(z[i].id===s.active)return true;return false;}
+function load(){
+  try{var raw=JSON.parse(localStorage.getItem(LS));if(raw)return normState(raw);}catch(e){}
+  return seed();
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+
+function zikById(id){for(var i=0;i<state.ziks.length;i++)if(state.ziks[i].id===id)return state.ziks[i];return null;}
+function active(){return zikById(state.active)||state.ziks[0]||null;}
+function count(z){var s=z.base||0;for(var i=0;i<z.logs.length;i++)s+=z.logs[i][1];return Math.max(0,s);}
+function todayCount(z){var n=dnumToday(),s=0;for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])===n)s+=z.logs[i][1];return Math.max(0,s);}
+function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
+function logCount(z){return z.logs.length;}
+function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var i=0;i<z.logs.length;i++)if(z.logs[i][0]>=sess.startTs)s+=z.logs[i][1];return Math.max(0,s);}
+function scopeZiks(){if(state.stat.scope==='all')return state.ziks;var z=zikById(state.stat.scope);return z?[z]:state.ziks;}
+
+function stageColor(p){if(p<20)return{c:'#ef5350',n:'kırmızı'};if(p<40)return{c:'#fb8c00',n:'turuncu'};if(p<60)return{c:'#fdd835',n:'sarı'};if(p<80)return{c:'#9ccc65',n:'açık yeşil'};return{c:'#43a047',n:'koyu yeşil'};}
+function progressBar(pct){
+  var p=Math.max(0,Math.min(100,pct||0)),st=stageColor(p),dots='<div class="dots">',i;
+  for(i=0;i<5;i++)dots+='<i style="'+(Math.floor(p/20)>i||p>=100?'background:'+st.c:'')+'"></i>';
+  dots+='</div>';
+  return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+st.c+'"></div></div>'+dots
+    +'<div class="mut" style="text-align:center;margin-top:5px">%'+Math.round(p)+' · '+st.n+'</div>';
+}
+
+function periodInfo(){
+  var m=state.stat.mode,sh=state.stat.shift,t=dnumToday();
+  if(m==='gun'){var n=t+sh;return{from:n,to:n,label:fmtDayY(n)};}
+  if(m==='hafta'){var dow=(numToDate(t).getDay()+6)%7,ws=t-dow+sh*7;return{from:ws,to:ws+6,label:fmtDay(ws)+' – '+fmtDay(ws+6)};}
+  if(m==='ay'){var d0=numToDate(t),y=d0.getFullYear(),mo=d0.getMonth()+sh,ny=y+Math.floor(mo/12),nm=((mo%12)+12)%12,s=dnum(ny,nm,1),len=new Date(ny,nm+1,0).getDate();return{from:s,to:s+len-1,label:MN[nm]+' '+ny};}
+  if(m==='yil'){var y2=numToDate(t).getFullYear()+sh,s2=dnum(y2,0,1),len2=(y2%4===0&&(y2%100!==0||y2%400===0))?366:365;return{from:s2,to:s2+len2-1,label:String(y2)};}
+  var f=parseYmd(state.stat.from),tt=parseYmd(state.stat.to);
+  if(f===null||tt===null||tt<f)return null;
+  return{from:f,to:tt,label:fmtDayY(f)+' – '+fmtDayY(tt)};
+}
+function chartData(rg){
+  var out=[],i,a,b,d,len;
+  var m=state.stat.mode;
+  if(m==='gun'){for(i=6;i>=0;i--){d=rg.to-i;out.push({label:DN[(numToDate(d).getDay()+6)%7],v:scopeSum(d,d)});}return out;}
+  if(m==='hafta'){for(i=0;i<7;i++){d=rg.from+i;out.push({label:DN[(numToDate(d).getDay()+6)%7],v:scopeSum(d,d)});}return out;}
+  if(m==='ay'){for(d=rg.from;d<=rg.to;d++)out.push({label:String(numToDate(d).getDate()),v:scopeSum(d,d)});return out;}
+  if(m==='yil'){var y=numToDate(rg.from).getFullYear();
+    for(i=0;i<12;i++){a=dnum(y,i,1);b=dnum(y,i+1,1)-1;out.push({label:MN[i],v:scopeSum(a,b)});}return out;}
+  var days=rg.to-rg.from+1;
+  if(days<=62){for(d=rg.from;d<=rg.to;d++)out.push({label:fmtDay(d),v:scopeSum(d,d)});return out;}
+  var d0=numToDate(rg.from),cur=new Date(d0.getFullYear(),d0.getMonth(),1);
+  while(true){a=dnum(cur.getFullYear(),cur.getMonth(),1);b=dnum(cur.getFullYear(),cur.getMonth()+1,1)-1;
+    out.push({label:MN[cur.getMonth()]+' '+String(cur.getFullYear()).slice(2),v:scopeSum(a,b)});
+    if(b>=rg.to)break;
+    cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);}
+  return out;
+}
+function scopeSum(a,b){var z=scopeZiks(),s=0;for(var i=0;i<z.length;i++)s+=sumDayRange(z[i],a,b);return s;}
+
+function drawChart(cv,data){
+  if(!cv)return;
+  var dpr=window.devicePixelRatio||1,W=cv.clientWidth||320,H=190;
+  cv.width=W*dpr;cv.height=H*dpr;
+  var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(!data.length)return;
+  var max=1;for(var i=0;i<data.length;i++)if(data[i].v>max)max=data[i].v;
+  var padL=4,padR=4,padT=20,padB=18,iw=(W-padL-padR)/data.length,bw=Math.min(iw*0.72,44);
+  var every=Math.ceil(data.length/9);
+  for(i=0;i<data.length;i++){
+    var it=data[i],bh=(H-padT-padB)*(it.v/max),x=padL+i*iw+(iw-bw)/2,y=H-padB-bh;
+    ctx.fillStyle=it.v>0?stageColor(it.v/max*100).c:'rgba(255,255,255,.08)';
+    ctx.fillRect(x,y,bw,Math.max(bh,2));
+    ctx.textAlign='center';ctx.font='10px system-ui';
+    if(it.v>0){ctx.fillStyle='#eef2fb';ctx.fillText(fmt(it.v),x+bw/2,Math.max(y-4,10));}
+    if(i%every===0){ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillText(it.label,padL+i*iw+iw/2,H-5);}
+  }
+  if(!data.some(function(d){return d.v>0;})){ctx.fillStyle='rgba(255,255,255,.45)';ctx.textAlign='center';ctx.fillText('Bu dönemde kayıt yok',W/2,H/2);}
+}
+
+function addLog(z,n){z.logs.push([Date.now(),n]);save();}
+
+function renderQuote(){
+  var idx=Math.floor(Date.now()/DAYMS)+state.quoteOff;
+  idx=((idx%QUOTES.length)+QUOTES.length)%QUOTES.length;
+  $('qText').textContent='“'+QUOTES[idx].t+'”';
+  $('qSrc').textContent='— '+QUOTES[idx].s;
+}
+function render(){
+  renderQuote();
+  var tabs=document.querySelectorAll('#tbar button');
+  for(var i=0;i<tabs.length;i++)tabs[i].className=(tabs[i].getAttribute('data-tab')===state.tab?'on':'');
+  var secs=document.querySelectorAll('main section');
+  for(var j=0;j<secs.length;j++)secs[j].className='';
+  var sec=$('s-'+state.tab);
+  if(sec)sec.className='active';
+  if(state.tab==='list')renderList();
+  else if(state.tab==='sayac')renderSayac();
+  else if(state.tab==='ekle')renderEkle();
+  else if(state.tab==='istat')renderIstat();
+  else if(state.tab==='yedek')renderYedek();
+}
+
+function sortedZiks(){
+  var a=state.ziks.slice();
+  if(state.sort==='name')a.sort(function(x,y){return x.name.localeCompare(y.name,'tr');});
+  else if(state.sort==='count')a.sort(function(x,y){return count(y)-count(x);});
+  else if(state.sort==='new')a.sort(function(x,y){return y.created-x.created;});
+  return a;
+}
+function renderList(){
+  var h='<div class="card"><label style="margin:0">Sıralama</label><div class="row" style="margin-top:6px">'
+    +'<select id="sortSel" data-ch="sort">'
+    +'<option value="manual"'+(state.sort==='manual'?' selected':'')+'>Elle (keyfine göre ▲▼)</option>'
+    +'<option value="name"'+(state.sort==='name'?' selected':'')+'>İsme göre (A-Z)</option>'
+    +'<option value="count"'+(state.sort==='count'?' selected':'')+'>Sayıya göre (çok→az)</option>'
+    +'<option value="new"'+(state.sort==='new'?' selected':'')+'>Son eklenen</option>'
+    +'</select></div></div>';
+  var arr=sortedZiks();
+  if(!arr.length)h+='<div class="empty">Henüz zikir yok.<br>“Ekle” sekmesinden ekleyebilirsiniz.</div>';
+  for(var i=0;i<arr.length;i++){
+    var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)+' · %'+Math.round(Math.min(100,c/z.goal*100))):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
+    h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
+      +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' zikir'+(sub?' · '+esc(sub):'')+'</div>'
+      +(z.goal>0?progressBar(c/z.goal*100):'')
+      +'</div>'
+      +(state.sort==='manual'?'<button class="ib" data-act="up" data-id="'+z.id+'" type="button">▲</button><button class="ib" data-act="down" data-id="'+z.id+'" type="button">▼</button>':'')
+      +'<button class="ib del" data-act="del" data-id="'+z.id+'" type="button">🗑</button></div>';
+  }
+  h+='<button class="btn gold wide" data-act="tab" data-tab="ekle" type="button">➕ Yeni Zikir Ekle</button>';
+  $('s-list').innerHTML=h;
+}
+
+function timerRemain(z){
+  if(tmr.id!==z.id)return z.timer*60000;
+  if(tmr.done)return 0;
+  if(tmr.running)return Math.max(0,tmr.endAt-Date.now());
+  return tmr.remaining;
+}
+function renderSayac(){
+  var z=active();
+  if(!z){$('s-sayac').innerHTML='<div class="empty">Seçili zikir yok.<br>“Zikirler” sekmesinden bir zikir seçin.</div>';return;}
+  var c=count(z),td=todayCount(z);
+  var h='<div class="card"><div style="display:flex;align-items:center;gap:8px">'
+    +'<h2 style="flex:1;margin:0">'+esc(z.name)+'</h2>'
+    +'<button class="ib" data-act="goal" data-id="'+z.id+'" type="button" title="Hedef">🎯</button>'
+    +'<button class="ib" data-act="tedit" data-id="'+z.id+'" type="button" title="Süre">⏱</button></div>';
+  h+='<div class="kpi"><div><b>'+fmt(c)+'</b><span>Toplam</span></div><div><b>'+fmt(td)+'</b><span>Bugün</span></div>'
+    +(z.timer>0?'<div><b>'+fmt(sessCount(z))+'</b><span>Bu tur</span></div>':'')
+    +(z.base>0?'<div><b>'+fmt(z.base)+'</b><span>Tarihsiz</span></div>':'')+'</div>';
+  if(z.goal>0)h+=progressBar(c/z.goal*100);
+  if(z.timer>0){
+    h+='<div class="tbox"><div class="t" id="timerText"></div><div class="s" id="timerMsg"></div>'
+      +'<div class="row" style="margin-top:8px">'
+      +'<button class="btn wide" data-act="tstart" data-id="'+z.id+'" type="button">Başlat</button>'
+      +'<button class="btn ghost wide" data-act="tpause" data-id="'+z.id+'" type="button">Duraklat</button>'
+      +'<button class="btn ghost wide" data-act="treset" data-id="'+z.id+'" type="button">Sıfırla</button></div></div>';
+  }
+  h+='<button class="big" data-act="tap" type="button">'+fmt(c)+'<span class="lbl">dokun +1</span></button>'
+    +'<div class="row"><button class="btn ghost wide" data-act="minus" type="button">−1</button>'
+    +'<button class="btn ghost wide" data-act="tab" data-tab="list" type="button">Zikirler</button></div>'
+    +'<label>Dilediğin miktar ekle / sil</label><div class="row">'
+    +'<input type="number" id="amtIn" min="1" value="33">'
+    +'<button class="btn wide" data-act="amtadd" type="button">Ekle</button>'
+    +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
+    +'<label>Tarihsiz geçmiş okuma yükle</label><div class="row">'
+    +'<input type="number" id="baseIn" min="1" placeholder="miktar">'
+    +'<button class="btn gold wide" data-act="baseadd" type="button">Yükle</button></div>'
+    +'<div class="mut" style="margin-top:8px">Tarihsiz yüklenen okumalar toplam ve yüzdeye dahildir; tarihli istatistik ve grafiklere dahil edilmez.</div>'
+    +'</div>';
+  $('s-sayac').innerHTML=h;
+  if(z.timer>0)updateTimerUI(z);
+}
+function updateTimerUI(z){
+  var t=$('timerText');if(!t)return;
+  var r=timerRemain(z),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);
+  t.textContent=pad2(m)+':'+pad2(s);
+  var msg=$('timerMsg');
+  if(tmr.done&&tmr.id===z.id)msg.textContent='⏰ Süre doldu! Bu turda '+fmt(sessCount(z))+' zikir.';
+  else if(tmr.running&&tmr.id===z.id)msg.textContent='Zikir saymaya devam edin…';
+  else if(tmr.id===z.id&&tmr.remaining<z.timer*60000&&!tmr.done)msg.textContent='Duraklatıldı';
+  else msg.textContent=z.timer+' dakikalık tur';
+}
+function startTimer(z){
+  if(tmr.id!==z.id||tmr.done)tmr={id:z.id,running:false,endAt:0,remaining:z.timer*60000,done:false};
+  tmr.running=true;tmr.done=false;tmr.endAt=Date.now()+tmr.remaining;
+  if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+  if(tickH===null)tickH=setInterval(onTick,250);
+  renderSayac();
+}
+function onTick(){
+  if(!tmr.running)return;
+  var z=zikById(tmr.id);
+  if(!z)return;
+  if(Date.now()>=tmr.endAt){tmr.running=false;tmr.done=true;tmr.remaining=0;renderSayac();return;}
+  var t=$('timerText');
+  if(t){var r=tmr.endAt-Date.now();t.textContent=pad2(Math.floor(r/60000))+':'+pad2(Math.floor(r%60000/1000));}
+}
+function tapZik(){
+  var z=active();if(!z)return;
+  if(z.timer>0&&tmr.id!==z.id)tmr={id:z.id,running:false,endAt:0,remaining:z.timer*60000,done:false};
+  if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+  addLog(z,1);
+  renderSayac();
+}
+function minusOne(){
+  var z=active();if(!z||count(z)<=0)return;
+  if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+  addLog(z,-1);renderSayac();
+}
+function amtChange(sign){
+  var z=active();if(!z)return;
+  var n=parseInt($('amtIn').value,10);
+  if(!n||n<=0){alert('Lütfen 1 veya daha büyük bir miktar girin.');return;}
+  if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+  addLog(z,sign*n);renderSayac();
+}
+function baseAdd(){
+  var z=active();if(!z)return;
+  var n=parseInt($('baseIn').value,10);
+  if(!n||n<=0){alert('Lütfen 1 veya daha büyük bir miktar girin.');return;}
+  z.base+=n;save();renderSayac();
+}
+
+function renderEkle(){
+  var chips='';
+  for(var i=0;i<PRESETS.length;i++)chips+='<button class="chip" data-act="preset" data-name="'+esc(PRESETS[i])+'" type="button">'+esc(PRESETS[i])+'</button>';
+  $('s-ekle').innerHTML='<div class="card"><h2>Yeni Zikir</h2><form id="addForm">'
+    +'<label>Zikir adı</label><input type="text" id="fName" required maxlength="60" placeholder="örn. Sübhanallah">'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'
+    +'<style>.chip{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer}.chip:active{background:var(--acc)}</style>'
+    +chips+'</div>'
+    +'<label>Hedef (isteğe bağlı)</label><input type="number" id="fGoal" min="1" placeholder="örn. 99">'
+    +'<label>Süre — dakika (isteğe bağlı, boş = süresiz)</label><input type="number" id="fTimer" min="1" placeholder="örn. 5">'
+    +'<label>Tarihsiz geçmiş okuma (isteğe bağlı)</label><input type="number" id="fBase" min="0" placeholder="örn. 500">'
+    +'<div style="margin-top:14px"><button class="btn gold wide" type="submit">Zikri Ekle</button></div></form>'
+    +'<div class="mut" style="margin-top:10px">Hedef ve süre sonradan Sayaç sekmesinden de ayarlanabilir.</div></div>';
+  $('addForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=$('fName').value.replace(/^\s+|\s+$/g,'');
+    if(!name)return;
+    var g=parseInt($('fGoal').value,10),t=parseInt($('fTimer').value,10),b=parseInt($('fBase').value,10);
+    var z=newZik(name,{goal:isNaN(g)?0:g,timer:isNaN(t)?0:t,base:isNaN(b)?0:b});
+    state.ziks.push(z);state.active=z.id;state.tab='sayac';save();render();
+  });
+}
+
+function renderIstat(){
+  var st=state.stat;
+  var opts='<option value="all">Tüm zikirler</option>';
+  for(var i=0;i<state.ziks.length;i++)opts+='<option value="'+state.ziks[i].id+'"'+(st.scope===state.ziks[i].id?' selected':'')+'>'+esc(state.ziks[i].name)+'</option>';
+  var modes=[['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık'],['yil','Yıllık'],['donem','Dönemsel']],mt='';
+  for(i=0;i<modes.length;i++)mt+='<button data-act="smode" data-mode="'+modes[i][0]+'" type="button" class="'+(st.mode===modes[i][0]?'on':'')+'">'+modes[i][1]+'</button>';
+  var rg=periodInfo(),h='<div class="card"><label>Kapsam</label><select data-ch="scope">'+opts+'</select>'
+    +'<div class="stabs">'+mt+'</div>';
+  if(st.mode==='donem'){
+    h+='<div class="row"><div><label>Başlangıç</label><input type="date" id="fromD" value="'+st.from+'" data-ch="from"></div>'
+      +'<div><label>Bitiş</label><input type="date" id="toD" value="'+st.to+'" data-ch="to"></div></div>';
+  }
+  h+='<div class="pnav"><button class="arrow" data-act="sprev" type="button">‹</button>'
+    +'<div class="lbl">'+(rg?rg.label:'Tarih seçin')+'</div>'
+    +'<button class="arrow" data-act="snext" type="button">›</button></div>';
+  if(rg){
+    var zs=scopeZiks(),total=0,td=0,baseSum=0;
+    for(i=0;i<zs.length;i++){total+=sumDayRange(zs[i],rg.from,rg.to);td+=todayCount(zs[i]);baseSum+=zs[i].base;}
+    h+='<div class="kpi"><div><b>'+fmt(Math.max(0,total))+'</b><span>Dönem toplamı</span></div><div><b>'+fmt(td)+'</b><span>Bugün</span></div>'
+      +(baseSum>0?'<div><b>'+fmt(baseSum)+'</b><span>Tarihsiz</span></div>':'')+'</div>'
+      +'<canvas id="chart"></canvas>';
+    if(baseSum>0)h+='<div class="mut" style="margin-top:6px">Not: Tarihsiz yüklenen geçmiş okumalar dönem grafiklerine dahil değildir.</div>';
+  }else{
+    h+='<div class="mut" style="text-align:center">Dönemsel istatistik için başlangıç ve bitiş tarihi seçin.</div>';
+  }
+  h+='</div>';
+  if(rg){
+    var zs2=scopeZiks(),br=[];
+    for(i=0;i<zs2.length;i++){var v=sumDayRange(zs2[i],rg.from,rg.to);if(v>0)br.push({n:zs2[i].name,v:v});}
+    br.sort(function(a,b){return b.v-a.v;});
+    if(br.length>1){
+      h+='<div class="card"><h2>Zikirlere göre</h2>';
+      for(i=0;i<br.length;i++)h+='<div class="br"><span>'+esc(br[i].n)+'</span><b>'+fmt(br[i].v)+'</b></div>';
+      h+='</div>';
+    }
+  }
+  $('s-istat').innerHTML=h;
+  requestAnimationFrame(function(){drawChart($('chart'),rg?chartData(rg):[]);});
+}
+
+function makeBackup(){
+  return 'BILKO ZIKIRMATIK YEDEK v1\n'+JSON.stringify({app:'bilko-zikirmatik',v:1,date:new Date().toISOString(),state:state});
+}
+function restoreFromText(txt,srcName){
+  var s=String(txt),i=s.indexOf('{'),j=s.lastIndexOf('}');
+  if(i<0||j<=i){alert('Yedek bulunamadı. Lütfen "BILKO ZIKIRMATIK YEDEK" metnini tam olarak yapıştırın.');return;}
+  var obj=null;
+  try{obj=JSON.parse(s.slice(i,j+1));}catch(e){alert('Yedek okunamadı: metnin bozulmamış olduğundan emin olun.');return;}
+  var raw=obj&&obj.state?obj.state:obj;
+  if(!raw||!Array.isArray(raw.ziks)||!raw.ziks.length){alert('Geçersiz yedek: içinde zikir bulunamadı.');return;}
+  var ns=normState(raw);
+  var nLog=0;for(var k=0;k<ns.ziks.length;k++)nLog+=ns.ziks[k].logs.length;
+  if(!confirm((srcName?srcName+': ':'')+ns.ziks.length+' zikir ve '+nLog+' okuma kaydı yüklenecek.\nMevcut tüm veriler silinecek. Onaylıyor musunuz?'))return;
+  ns.tab=state.tab;
+  state=ns;tmr={id:null,running:false,endAt:0,remaining:0,done:false};sess={id:null,startTs:0};
+  save();render();alert('Yedek başarıyla geri yüklendi ✅');
+}
+function copyText(t,okMsg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){alert(okMsg);},function(){legacyCopy(t,okMsg);});}
+  else legacyCopy(t,okMsg);
+}
+function legacyCopy(t,okMsg){
+  var ta=document.createElement('textarea');ta.value=t;
+  document.body.appendChild(ta);ta.select();
+  var ok=false;
+  try{ok=document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+  if(ok)alert(okMsg);else prompt('Kopyalayın:',t);
+}
+function renderYedek(){
+  var nLog=0;for(var i=0;i<state.ziks.length;i++)nLog+=logCount(state.ziks[i]);
+  $('s-yedek').innerHTML='<div class="card"><h2>Yedek Al</h2>'
+    +'<div class="kpi"><div><b>'+fmt(state.ziks.length)+'</b><span>Zikir</span></div><div><b>'+fmt(nLog)+'</b><span>Okuma kaydı</span></div></div>'
+    +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
+    +'<button class="btn gold wide" data-act="bkshare" type="button">📲 WhatsApp ile Paylaş</button>'
+    +'<button class="btn ghost wide" data-act="bkcopy" type="button">📋 Kopyala</button>'
+    +'<button class="btn ghost wide" data-act="bkdl" type="button">💾 Dosya İndir (.json)</button></div>'
+    +'<div class="mut" style="margin-top:10px">Paylaş menüsünden WhatsApp\'ı seçin. En kolay yol: WhatsApp\'ta kendi numaranıza sohbet açıp yedeği oraya göndermek (Kayıtlı mesajlar). Telefon değişiminde aynı metni aşağıya yapıştırarak geri yüklersiniz.</div></div>'
+    +'<div class="card"><h2>Geri Yükle</h2>'
+    +'<div class="mut">WhatsApp\'tan kaydettiğiniz yedek metnini aşağıya yapıştırın veya yedek dosyasını seçin. Mevcut verilerin yerine geçer (onay sorulur).</div>'
+    +'<textarea id="bkText" style="margin-top:8px" placeholder="BILKO ZIKIRMATIK YEDEK v1 { ... }"></textarea>'
+    +'<div class="row" style="margin-top:8px">'
+    +'<button class="btn wide" data-act="bkrestore" type="button">Geri Yükle</button>'
+    +'<label class="btn ghost wide" style="text-align:center" for="bkFile">📁 Dosya Seç</label>'
+    +'<input type="file" id="bkFile" accept=".json,.txt" data-ch="bkfile" style="display:none"></div></div>';
+}
+
+function handleClick(e){
+  var el=e.target;
+  while(el&&el!==document.body){
+    if(el.getAttribute&&el.getAttribute('data-act')){doAct(el);return;}
+    el=el.parentNode;
+  }
+}
+function doAct(el){
+  var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
+  if(act==='tab'){state.tab=el.getAttribute('data-tab');save();render();}
+  else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
+  else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
+  else if(act==='pick'){state.active=id;state.tab='sayac';save();render();}
+  else if(act==='del'){
+    if(!z)return;
+    if(confirm('"'+z.name+'" zikri ve tüm kayıtları silinsin mi?')){
+      var arr=[];for(var i=0;i<state.ziks.length;i++)if(state.ziks[i].id!==id)arr.push(state.ziks[i]);
+      state.ziks=arr;
+      if(state.active===id)state.active=arr[0]?arr[0].id:null;
+      if(tmr.id===id)tmr={id:null,running:false,endAt:0,remaining:0,done:false};
+      if(sess.id===id)sess={id:null,startTs:0};
+      save();render();
+    }
+  }
+  else if(act==='up'||act==='down'){
+    var idx=-1;for(var j=0;j<state.ziks.length;j++)if(state.ziks[j].id===id)idx=j;
+    var k=act==='up'?idx-1:idx+1;
+    if(idx>-1&&k>=0&&k<state.ziks.length){
+      var tmp=state.ziks[idx];state.ziks[idx]=state.ziks[k];state.ziks[k]=tmp;
+      save();renderList();
+    }
+  }
+  else if(act==='tap')tapZik();
+  else if(act==='minus')minusOne();
+  else if(act==='amtadd')amtChange(1);
+  else if(act==='amtdel')amtChange(-1);
+  else if(act==='baseadd')baseAdd();
+  else if(act==='goal'&&z){
+    var v=prompt('Hedef miktar (boş veya 0 = hedefsiz):',z.goal>0?z.goal:'');
+    if(v!==null){var g=parseInt(v,10);z.goal=isNaN(g)||g<=0?0:g;save();renderSayac();renderList();}
+  }
+  else if(act==='tedit'&&z){
+    var v2=prompt('Tur süresi (dakika, boş veya 0 = süresiz):',z.timer>0?z.timer:'');
+    if(v2!==null){var t2=parseInt(v2,10);z.timer=isNaN(t2)||t2<=0?0:t2;tmr={id:null,running:false,endAt:0,remaining:0,done:false};save();renderSayac();}
+  }
+  else if(act==='preset'){$('fName').value=el.getAttribute('data-name');$('fName').focus();}
+  else if(act==='tstart'&&z)startTimer(z);
+  else if(act==='tpause'&&z){if(tmr.id===z.id&&tmr.running){tmr.remaining=Math.max(0,tmr.endAt-Date.now());tmr.running=false;renderSayac();}}
+  else if(act==='treset'&&z){tmr={id:z.id,running:false,endAt:0,remaining:z.timer*60000,done:false};sess={id:z.id,startTs:0};renderSayac();}
+  else if(act==='smode'){state.stat.mode=el.getAttribute('data-mode');state.stat.shift=0;save();renderIstat();}
+  else if(act==='sprev'){state.stat.shift--;save();renderIstat();}
+  else if(act==='snext'){state.stat.shift++;save();renderIstat();}
+  else if(act==='bkshare'){
+    var s=makeBackup();
+    if(navigator.share)navigator.share({title:'Bilko Zikirmatik Yedeği',text:s})['catch'](function(){});
+    else copyText(s,'Yedek kopyalandı. WhatsApp\'ı açıp kendi sohbetinize (kayıtlı mesajlar) yapıştırın.');
+  }
+  else if(act==='bkcopy')copyText(makeBackup(),'Yedek kopyalandı. WhatsApp\'ta kendinize gönderip saklayabilirsiniz.');
+  else if(act==='bkdl'){
+    try{
+      var blob=new Blob([makeBackup()],{type:'application/json'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='bilko-zikirmatik-yedek-'+new Date().toISOString().slice(0,10)+'.json';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    }catch(e){alert('İndirme başlatılamadı; Kopyala seçeneğini kullanın.');}
+  }
+  else if(act==='bkrestore'){
+    var ta=$('bkText');
+    if(ta&&ta.value.replace(/^\s+|\s+$/g,''))restoreFromText(ta.value);
+    else alert('Önce yedek metnini yapıştırın veya dosya seçin.');
+  }
+}
+function handleChange(e){
+  var el=e.target,ch=el.getAttribute&&el.getAttribute('data-ch');
+  if(!ch)return;
+  if(ch==='sort'){state.sort=el.value;save();renderList();}
+  else if(ch==='scope'){state.stat.scope=el.value;save();renderIstat();}
+  else if(ch==='from'){state.stat.from=el.value;if(state.stat.to)renderIstat();}
+  else if(ch==='to'){state.stat.to=el.value;if(state.stat.from)renderIstat();}
+  else if(ch==='bkfile'){
+    var f=el.files&&el.files[0];
+    if(f){var r=new FileReader();r.onload=function(){restoreFromText(String(r.result),f.name);};r.readAsText(f);el.value='';}
+  }
+}
+
+function init(){
+  state=load();
+  if(document.addEventListener){
+    document.addEventListener('click',handleClick);
+    document.addEventListener('change',handleChange);
+    window.addEventListener('resize',function(){if(state.tab==='istat')renderIstat();});
+  }
+  render();
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
