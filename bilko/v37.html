@@ -150,7 +150,6 @@ html.light .pbar{background:rgba(0,0,0,.1)}
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
     <button data-act="tab" data-tab="sayac" type="button"><span class="ic">👆</span>Sayaç</button>
     <button data-act="tab" data-tab="ekle" type="button"><span class="ic">➕</span>Ekle</button>
-    <button data-act="tab" data-tab="istat" type="button"><span class="ic">📊</span>İstatistik</button>
     <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
     <button data-act="theme" type="button"><span class="ic">🌓</span>Tema</button>
   </div>
@@ -173,11 +172,10 @@ html.light .pbar{background:rgba(0,0,0,.1)}
   <section id="s-list"></section>
   <section id="s-sayac"></section>
   <section id="s-ekle"></section>
-  <section id="s-istat"></section>
   <section id="s-yedek"></section>
 </main>
 
-<div class="ver">Bilko v4.2</div>
+<div class="ver">Bilko v4.3</div>
 
 <script>
 (function(){
@@ -367,7 +365,7 @@ function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',stat:{mode:'gun',shift:0,scope:'all',from:'',to:''}};
+  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',stat:{mode:'gun',shift:0,from:'',to:''}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -390,11 +388,11 @@ function normState(s){
     active:zikExists(s,z)?String(s.active):z[0].id,
     sort:'manual',
     quoteOff:Math.floor(+s.quoteOff||0),
-    tab:['list','sayac','ekle','istat','yedek'].indexOf(s.tab)>-1?s.tab:'list',
+    tab:['list','sayac','ekle','yedek'].indexOf(s.tab)>-1?s.tab:'list',
     fs:(function(){var f=parseInt(s.fs,10);if(isNaN(f))f=3;if(!s.fsv2)f+=2;return Math.min(8,Math.max(0,f));})(),
     fsv2:true,
     theme:s.theme==='acik'?'acik':'koyu',
-    stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),scope:String(st.scope||'all'),from:String(st.from||''),to:String(st.to||'')}
+    stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),from:String(st.from||''),to:String(st.to||'')}
   };
 }
 function zikExists(s,z){if(!s.active)return false;for(var i=0;i<z.length;i++)if(z[i].id===s.active)return true;return false;}
@@ -411,14 +409,13 @@ function todayCount(z){var n=dnumToday(),s=0;for(var i=0;i<z.logs.length;i++)if(
 function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
 function logCount(z){return z.logs.length;}
 function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var i=0;i<z.logs.length;i++)if(z.logs[i][0]>=sess.startTs)s+=z.logs[i][1];return Math.max(0,s);}
-function scopeZiks(){if(state.stat.scope==='all')return state.ziks;var z=zikById(state.stat.scope);return z?[z]:state.ziks;}
 
 function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
 function progressBar(pct){
   var p=Math.max(0,Math.min(100,pct||0));
   return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+stageColor(p)+'"></div></div>';
 }
-var FSTEPS=[10,12,14,16,18,20,22,24,26],gmMode='siz';
+var FSTEPS=[10,12,14,16,18,20,22,24,26];
 function applyFont(){document.documentElement.style.fontSize=FSTEPS[state.fs]+'px';}
 function renderFsDots(){
   var h='';
@@ -429,21 +426,34 @@ function spreadLogs(z,amount,a,b){
   var days=b-a+1,per=Math.floor(amount/days),rem=amount-per*days;
   for(var d=0;d<days;d++){
     var n=per+(d===days-1?rem:0);
-    if(n>0){var ts=numToDate(a+d);ts.setHours(12,0,0,0);z.logs.push([ts.getTime(),n]);}
+    if(n){var ts=numToDate(a+d);ts.setHours(12,0,0,0);z.logs.push([ts.getTime(),n]);}
   }
-}
-function gmFieldsHtml(){
-  if(gmMode==='tarih')return'<div class="row"><input type="number" id="gmAmt" min="1" placeholder="miktar"></div>'
-    +'<div class="row" style="margin-top:8px"><input type="date" id="gmFrom"><input type="date" id="gmTo"></div>'
-    +'<button class="btn gold wide" style="margin-top:8px" data-act="datedadd" type="button">Yükle</button>';
-  return'<div class="row"><input type="number" id="baseIn" min="1" placeholder="miktar">'
-    +'<button class="btn gold wide" data-act="baseadd" type="button">Yükle</button></div>';
 }
 function futureConfirm(b){
   if(b<=dnumToday())return true;
   return confirm('Bitiş tarihi bugünden sonra. Gelecek günlere dağıtılan okumalar o gün geldiğinde istatistikte görünür. Devam edilsin mi?');
 }
 
+var addOpen=false,addKind=null;
+function addFlowHtml(){
+  if(!addOpen)return'';
+  if(!addKind)return'<div class="tbox" style="margin:10px 0 0"><div class="mut" style="margin-bottom:8px">Okuma tarihli mi, tarihsiz mi?</div>'
+    +'<div class="row"><button class="btn gold wide" data-act="addkind" data-kind="siz" type="button">Tarihsiz</button>'
+    +'<button class="btn wide" data-act="addkind" data-kind="tarih" type="button">Tarihli</button></div>'
+    +'<button class="dellink" data-act="addclose" type="button" style="color:var(--mut)">Vazgeç</button></div>';
+  if(addKind==='siz')return'<div class="tbox" style="margin:10px 0 0"><div class="mut" style="margin-bottom:8px">Tarihsiz: toplama eklenir, grafiğe girmez.</div>'
+    +'<div class="row"><input type="number" id="amtIn" min="1" value="33">'
+    +'<button class="btn wide" data-act="amtadd" type="button">Ekle</button>'
+    +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
+    +'<button class="dellink" data-act="addclose" type="button" style="color:var(--mut)">Vazgeç</button></div>';
+  return'<div class="tbox" style="margin:10px 0 0"><div class="mut" style="margin-bottom:8px">Tarihli: istatistiğe ve grafiğe dahil edilir.</div>'
+    +'<div class="row"><div style="flex:1"><label style="margin:0 0 4px">Başlangıç</label><input type="date" id="addFrom"></div>'
+    +'<div style="flex:1"><label style="margin:0 0 4px">Bitiş</label><input type="date" id="addTo"></div></div>'
+    +'<div class="row" style="margin-top:8px"><input type="number" id="amtIn" min="1" value="33">'
+    +'<button class="btn wide" data-act="amtadd" type="button">Ekle</button>'
+    +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
+    +'<button class="dellink" data-act="addclose" type="button" style="color:var(--mut)">Vazgeç</button></div>';
+}
 function periodInfo(){
   var m=state.stat.mode,sh=state.stat.shift,t=dnumToday();
   if(m==='gun'){var n=t+sh;return{from:n,to:n,label:fmtDayY(n)};}
@@ -471,7 +481,7 @@ function chartData(rg){
     cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);}
   return out;
 }
-function scopeSum(a,b){var z=scopeZiks(),s=0;for(var i=0;i<z.length;i++)s+=sumDayRange(z[i],a,b);return s;}
+function scopeSum(a,b){var z=active();return z?sumDayRange(z,a,b):0;}
 
 function chartInk(a){
   var rgb='255,255,255';
@@ -536,7 +546,6 @@ function render(){
   if(state.tab==='list')renderList();
   else if(state.tab==='sayac')renderSayac();
   else if(state.tab==='ekle')renderEkle();
-  else if(state.tab==='istat')renderIstat();
   else if(state.tab==='yedek')renderYedek();
 }
 
@@ -593,18 +602,39 @@ function renderSayac(){
   h+='<button class="big" data-act="tap" type="button">'+fmt(c)+'<span class="lbl">dokun +1</span></button>'
     +'<div class="row"><button class="btn ghost wide" data-act="minus" type="button">−1</button>'
     +'<button class="btn ghost wide" data-act="tab" data-tab="list" type="button">Zikirler</button></div>'
-    +'<label>Dilediğin miktar ekle / sil</label><div class="row">'
-    +'<input type="number" id="amtIn" min="1" value="33">'
-    +'<button class="btn wide" data-act="amtadd" type="button">Ekle</button>'
-    +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
-    +'<label>Geçmiş okuma yükle</label>'
-    +'<div class="row"><select id="gmType" data-ch="gmtype"><option value="siz"'+(gmMode==='siz'?' selected':'')+'>Tarihsiz (toplama eklenir)</option><option value="tarih"'+(gmMode==='tarih'?' selected':'')+'>Tarih aralıklı (istatistiğe dahil)</option></select></div>'
-    +'<div id="gmFields" style="margin-top:8px">'+gmFieldsHtml()+'</div>'
-    +'<div class="mut" style="margin-top:6px">Tarihsiz okumalar grafiğe girmez; tarih aralıklı okumalar girer.</div>'
+    +'<label>Okuma ekle</label>'
+    +'<button class="btn gold wide" data-act="addopen" type="button">Ekle</button>'
+    +'<div id="addFlow" style="margin-top:8px">'+addFlowHtml()+'</div>'
     +'</div>'
+    +sayacStatHtml()
     +'<div class="delrow"><button class="dellink" data-act="del" data-id="'+z.id+'" type="button">Zikiri Sil</button></div>';
   $('s-sayac').innerHTML=h;
+  var rg=periodInfo();
+  if(rg)requestAnimationFrame(function(){drawChart($('chart'),chartData(rg));});
   if(z.timer>0)updateTimerUI(z);
+}
+function sayacStatHtml(){
+  var st=state.stat;
+  var modes=[['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık'],['yil','Yıllık'],['donem','Dönem']],mt='';
+  for(var i=0;i<modes.length;i++)mt+='<button data-act="smode" data-mode="'+modes[i][0]+'" type="button" class="'+(st.mode===modes[i][0]?'on':'')+'">'+modes[i][1]+'</button>';
+  var rg=periodInfo();
+  var h='<div class="card"><h2>İstatistik</h2><div class="stabs">'+mt+'</div>';
+  if(st.mode==='donem'){
+    h+='<div class="row"><div><label>Başlangıç</label><input type="date" id="fromD" value="'+st.from+'" data-ch="from"></div>'
+      +'<div><label>Bitiş</label><input type="date" id="toD" value="'+st.to+'" data-ch="to"></div></div>';
+  }
+  h+='<div class="pnav"><button class="arrow" data-act="sprev" type="button">‹</button>'
+    +'<div class="lbl">'+(rg?rg.label:'Tarih seçin')+'</div>'
+    +'<button class="arrow" data-act="snext" type="button">›</button></div>';
+  if(rg){
+    var z=active(),total=sumDayRange(z,rg.from,rg.to);
+    h+='<div class="kpi"><div><b>'+fmt(Math.max(0,total))+'</b><span>Dönem toplamı</span></div><div><b>'+fmt(todayCount(z))+'</b><span>Bugün</span></div>'
+      +(z.base>0?'<div><b>'+fmt(z.base)+'</b><span>Tarihsiz</span></div>':'')+'</div>'
+      +'<canvas id="chart"></canvas>';
+  }else{
+    h+='<div class="mut" style="text-align:center">Dönem istatistiği için başlangıç ve bitiş tarihi seçin.</div>';
+  }
+  return h+'</div>';
 }
 function updateTimerUI(z){
   var t=$('timerText');if(!t)return;
@@ -647,14 +677,17 @@ function amtChange(sign){
   var z=active();if(!z)return;
   var n=parseInt($('amtIn').value,10);
   if(!n||n<=0){alert('Lütfen 1 veya daha büyük bir miktar girin.');return;}
-  if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
-  addLog(z,sign*n);renderSayac();
-}
-function baseAdd(){
-  var z=active();if(!z)return;
-  var n=parseInt($('baseIn').value,10);
-  if(!n||n<=0){alert('Lütfen 1 veya daha büyük bir miktar girin.');return;}
-  z.base+=n;save();renderSayac();
+  if(addKind==='tarih'){
+    var a=parseYmd($('addFrom').value),b=$('addTo').value?parseYmd($('addTo').value):a;
+    if(a===null){alert('Başlangıç tarihini seçin.');return;}
+    if(b===null||b<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
+    if(sign>0&&!futureConfirm(b))return;
+    spreadLogs(z,sign*n,a,b);
+  }else{
+    z.base=Math.max(0,z.base+sign*n);
+  }
+  addOpen=false;addKind=null;
+  save();renderSayac();
 }
 
 function renderEkle(){
@@ -700,46 +733,6 @@ function renderEkle(){
     }
     state.ziks.push(z);state.active=z.id;state.tab='sayac';save();render();
   });
-}
-
-function renderIstat(){
-  var st=state.stat;
-  var opts='<option value="all">Tüm zikirler</option>';
-  for(var i=0;i<state.ziks.length;i++)opts+='<option value="'+state.ziks[i].id+'"'+(st.scope===state.ziks[i].id?' selected':'')+'>'+esc(state.ziks[i].name)+'</option>';
-  var modes=[['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık'],['yil','Yıllık'],['donem','Dönemsel']],mt='';
-  for(i=0;i<modes.length;i++)mt+='<button data-act="smode" data-mode="'+modes[i][0]+'" type="button" class="'+(st.mode===modes[i][0]?'on':'')+'">'+modes[i][1]+'</button>';
-  var rg=periodInfo(),h='<div class="card"><label>Kapsam</label><select data-ch="scope">'+opts+'</select>'
-    +'<div class="stabs">'+mt+'</div>';
-  if(st.mode==='donem'){
-    h+='<div class="row"><div><label>Başlangıç</label><input type="date" id="fromD" value="'+st.from+'" data-ch="from"></div>'
-      +'<div><label>Bitiş</label><input type="date" id="toD" value="'+st.to+'" data-ch="to"></div></div>';
-  }
-  h+='<div class="pnav"><button class="arrow" data-act="sprev" type="button">‹</button>'
-    +'<div class="lbl">'+(rg?rg.label:'Tarih seçin')+'</div>'
-    +'<button class="arrow" data-act="snext" type="button">›</button></div>';
-  if(rg){
-    var zs=scopeZiks(),total=0,td=0,baseSum=0;
-    for(i=0;i<zs.length;i++){total+=sumDayRange(zs[i],rg.from,rg.to);td+=todayCount(zs[i]);baseSum+=zs[i].base;}
-    h+='<div class="kpi"><div><b>'+fmt(Math.max(0,total))+'</b><span>Dönem toplamı</span></div><div><b>'+fmt(td)+'</b><span>Bugün</span></div>'
-      +(baseSum>0?'<div><b>'+fmt(baseSum)+'</b><span>Tarihsiz</span></div>':'')+'</div>'
-      +'<canvas id="chart"></canvas>';
-    if(baseSum>0)h+='<div class="mut" style="margin-top:6px">Not: Tarihsiz yüklenen geçmiş okumalar dönem grafiklerine dahil değildir.</div>';
-  }else{
-    h+='<div class="mut" style="text-align:center">Dönemsel istatistik için başlangıç ve bitiş tarihi seçin.</div>';
-  }
-  h+='</div>';
-  if(rg){
-    var zs2=scopeZiks(),br=[];
-    for(i=0;i<zs2.length;i++){var v=sumDayRange(zs2[i],rg.from,rg.to);if(v>0)br.push({n:zs2[i].name,v:v});}
-    br.sort(function(a,b){return b.v-a.v;});
-    if(br.length>1){
-      h+='<div class="card"><h2>Zikirlere göre</h2>';
-      for(i=0;i<br.length;i++)h+='<div class="br"><span>'+esc(br[i].n)+'</span><b>'+fmt(br[i].v)+'</b></div>';
-      h+='</div>';
-    }
-  }
-  $('s-istat').innerHTML=h;
-  requestAnimationFrame(function(){drawChart($('chart'),rg?chartData(rg):[]);});
 }
 
 function makeBackup(){
@@ -849,7 +842,7 @@ function handleClick(e){
 }
 function doAct(el){
   var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
-  if(act==='tab'){state.tab=el.getAttribute('data-tab');mOpen=false;pushHist();save();render();}
+  if(act==='tab'){state.tab=el.getAttribute('data-tab');mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
   else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
   else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
   else if(act==='qtoggle'){qOpen=!qOpen;renderQuote();}
@@ -857,7 +850,7 @@ function doAct(el){
   else if(act==='mtoggle'){mOpen=!mOpen;renderMenu();}
   else if(act==='rplus'&&z){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,1);render();}
   else if(act==='rminus'&&z){if(count(z)>0){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
-  else if(act==='pick'){state.active=id;state.tab='sayac';mOpen=false;pushHist();save();render();}
+  else if(act==='pick'){state.active=id;state.tab='sayac';mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
   else if(act==='hback'){if(hp>0){hp--;applyView();}}
   else if(act==='hfwd'){if(hp<hist.length-1){hp++;applyView();}}
   else if(act==='zprev'){stepZik(-1);}
@@ -876,8 +869,10 @@ function doAct(el){
   else if(act==='tap')tapZik();
   else if(act==='minus')minusOne();
   else if(act==='amtadd')amtChange(1);
+  else if(act==='addopen'){addOpen=true;addKind=null;renderSayac();}
+  else if(act==='addkind'){addOpen=true;addKind=el.getAttribute('data-kind')==='tarih'?'tarih':'siz';renderSayac();}
+  else if(act==='addclose'){addOpen=false;addKind=null;renderSayac();}
   else if(act==='amtdel')amtChange(-1);
-  else if(act==='baseadd')baseAdd();
   else if(act==='goal'&&z){
     var v=prompt('Hedef miktar (boş veya 0 = hedefsiz):',z.goal>0?z.goal:'');
     if(v!==null){var g=parseInt(v,10);z.goal=isNaN(g)||g<=0?0:g;save();renderSayac();renderList();}
@@ -890,21 +885,11 @@ function doAct(el){
   else if(act==='tstart'&&z)startTimer(z);
   else if(act==='tpause'&&z){if(tmr.id===z.id&&tmr.running){tmr.remaining=Math.max(0,tmr.endAt-Date.now());tmr.running=false;renderSayac();}}
   else if(act==='treset'&&z){tmr={id:z.id,running:false,endAt:0,remaining:z.timer*60000,done:false};sess={id:z.id,startTs:0};renderSayac();}
-  else if(act==='smode'){state.stat.mode=el.getAttribute('data-mode');state.stat.shift=0;save();renderIstat();}
-  else if(act==='sprev'){state.stat.shift--;save();renderIstat();}
-  else if(act==='snext'){state.stat.shift++;save();renderIstat();}
+  else if(act==='smode'){state.stat.mode=el.getAttribute('data-mode');state.stat.shift=0;save();renderSayac();}
+  else if(act==='sprev'){state.stat.shift--;save();renderSayac();}
+  else if(act==='snext'){state.stat.shift++;save();renderSayac();}
   else if(act==='fsminus'){state.fs=Math.max(0,state.fs-1);applyFont();save();renderFsDots();}
   else if(act==='fsplus'){state.fs=Math.min(FSTEPS.length-1,state.fs+1);applyFont();save();renderFsDots();}
-  else if(act==='datedadd'){
-    var z2=active();if(!z2)return;
-    var n=parseInt($('gmAmt').value,10);
-    if(!n||n<=0){alert('Lütfen 1 veya daha büyük bir miktar girin.');return;}
-    var a=parseYmd($('gmFrom').value),b=$('gmTo').value?parseYmd($('gmTo').value):a;
-    if(a===null){alert('Başlangıç tarihini seçin.');return;}
-    if(b===null||b<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
-    if(!futureConfirm(b))return;
-    spreadLogs(z2,n,a,b);save();renderSayac();
-  }
   else if(act==='bkshare'){
     var s=makeBackup();
     if(navigator.share)navigator.share({title:'Bilko Zikirmatik Yedeği',text:s})['catch'](function(){});
@@ -930,10 +915,8 @@ function doAct(el){
 function handleChange(e){
   var el=e.target,ch=el.getAttribute&&el.getAttribute('data-ch');
   if(!ch)return;
-  else if(ch==='scope'){state.stat.scope=el.value;save();renderIstat();}
-  else if(ch==='from'){state.stat.from=el.value;if(state.stat.to)renderIstat();}
-  else if(ch==='to'){state.stat.to=el.value;if(state.stat.from)renderIstat();}
-  else if(ch==='gmtype'){gmMode=el.value;$('gmFields').innerHTML=gmFieldsHtml();}
+  else if(ch==='from'){state.stat.from=el.value;if(state.stat.to)renderSayac();}
+  else if(ch==='to'){state.stat.to=el.value;if(state.stat.from)renderSayac();}
   else if(ch==='bkfile'){
     var f=el.files&&el.files[0];
     if(f){var r=new FileReader();r.onload=function(){restoreFromText(String(r.result),f.name);};r.readAsText(f);el.value='';}
@@ -949,7 +932,7 @@ function init(){
   if(document.addEventListener){
     document.addEventListener('click',handleClick);
     document.addEventListener('change',handleChange);
-    window.addEventListener('resize',function(){if(state.tab==='istat')renderIstat();});
+    window.addEventListener('resize',function(){if(state.tab==='sayac')renderSayac();});
     var sl=$('s-list');
     sl.addEventListener('touchstart',dragStart,{passive:true});
     document.addEventListener('touchmove',dragMove,{passive:false});
