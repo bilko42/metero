@@ -461,7 +461,7 @@ function renderList(){
   var arr=sortedZiks();
   if(!arr.length)h+='<div class="empty">Henüz zikir yok.<br>“Ekle” sekmesinden ekleyebilirsiniz.</div>';
   for(var i=0;i<arr.length;i++){
-    var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)+' · %'+Math.round(Math.min(100,c/z.goal*100))):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
+    var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
       +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' zikir'+(sub?' · '+esc(sub):'')+'</div>'
       +(z.goal>0?progressBar(c/z.goal*100):'')
