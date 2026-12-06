@@ -29,7 +29,7 @@ body{
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   background:var(--bg);
   color:var(--tx);min-height:100vh;max-width:520px;margin:0 auto;
-  padding:14px 14px 24px;touch-action:manipulation;
+  padding:14px 14px 78px;touch-action:manipulation;
 }
 header h1{font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin:0}
 .trow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -131,6 +131,10 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .delrow{text-align:center;margin-top:14px}
 .dellink{background:none;border:none;color:var(--red);font-size:.75rem;cursor:pointer;
   text-decoration:underline;padding:6px 10px}
+.sbtn.zplus{color:var(--gold);border-color:var(--gold)}
+.bnav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;justify-content:space-between;pointer-events:none;z-index:9}
+.bnav .sbtn{pointer-events:auto;width:44px;height:44px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .ver{text-align:center;color:var(--mut);font-size:.65rem;opacity:.75;padding:8px 0 2px}
 </style>
 </head>
@@ -140,8 +144,7 @@ html.light .pbar{background:rgba(0,0,0,.1)}
   <div class="trow">
     <h1>📿 Bilko Zikirmatik</h1>
     <div class="tbtns">
-      <button class="sbtn dim" id="hBack" data-act="hback" type="button">‹</button>
-      <button class="sbtn dim" id="hFwd" data-act="hfwd" type="button">›</button>
+      <button class="sbtn zplus" data-act="tab" data-tab="ekle" type="button">Z+</button>
       <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
       <button class="sbtn" id="mBtn" data-act="mtoggle" type="button" title="Menü">M</button>
     </div>
@@ -175,7 +178,12 @@ html.light .pbar{background:rgba(0,0,0,.1)}
   <section id="s-yedek"></section>
 </main>
 
-<div class="ver">Bilko v4.3</div>
+<div class="bnav">
+  <button class="sbtn" id="hBack" data-act="hback" type="button">‹</button>
+  <button class="sbtn" id="hFwd" data-act="hfwd" type="button">›</button>
+</div>
+
+<div class="ver">Bilko v4.4</div>
 
 <script>
 (function(){
