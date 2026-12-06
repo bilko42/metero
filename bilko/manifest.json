@@ -1,6 +1,6 @@
 {
-  "name": "Bilko Zikirmatik",
-  "short_name": "Bilko",
+  "name": "Zikirmatik",
+  "short_name": "Zikirmatik",
   "description": "Hedefli zikirmatik: g\u00fcnl\u00fck say\u0131m, istatistik, grafik ve g\u00fcncel s\u00f6zler",
   "start_url": "./index.html",
   "scope": "./",
