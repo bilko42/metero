@@ -29,9 +29,11 @@ header h1{font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin:0}
 .fsb{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
   padding:3px 12px;font-size:.75rem;cursor:pointer}
 .fsdots i{display:inline-block;width:10px;height:5px;border-radius:99px;margin:0 2px;background:rgba(255,255,255,.15)}
-.qcard{display:flex;align-items:center;gap:6px;background:var(--card);
-  border:1px solid var(--line);border-radius:16px;padding:10px 8px;margin-bottom:14px}
-.qcard .qtxt{flex:1;text-align:center;min-width:0}
+.qcard{background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;margin-bottom:14px}
+.qcard .qtxt{text-align:center;min-width:0}
+.qnav{display:flex;gap:8px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.qnav .fsb{flex:1;padding:8px 10px;font-size:.8rem;color:var(--gold);cursor:pointer}
 .qday{font-size:.7rem;color:var(--mut);margin-bottom:6px}
 .qlist{max-height:230px;overflow-y:auto;text-align:left}
 .qi{padding:7px 4px;border-bottom:1px solid var(--line);font-size:.8rem;font-style:italic;line-height:1.5}
@@ -124,9 +126,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 </nav>
 
 <div class="qcard" id="qcard" style="display:none">
-  <button class="arrow" data-act="qprev" type="button" title="Önceki gün">‹</button>
   <div class="qtxt"><div class="qday" id="qDay"></div><div class="qlist" id="qList"></div></div>
-  <button class="arrow" data-act="qnext" type="button" title="Sonraki gün">›</button>
+  <div class="qnav">
+    <button class="fsb" data-act="qprev" type="button">‹ Geri</button>
+    <button class="fsb" data-act="qnext" type="button">İleri ›</button>
+  </div>
 </div>
 <div class="fsz">
   <button class="fsb" data-act="fsminus" type="button">A−</button>
@@ -432,17 +436,15 @@ function addLog(z,n){z.logs.push([Date.now(),n]);save();}
 
 function renderQuote(){
   var qc=$('qcard');
-  qc.style.display=qOpen?'flex':'none';
+  qc.style.display=qOpen?'block':'none';
   var sb=$('sBtn');if(sb)sb.className='sbtn'+(qOpen?' on':'');
   if(!qOpen)return;
-  var n=QUOTES.length,base=(Math.floor(Date.now()/DAYMS)+state.quoteOff)*10,h='';
-  for(var i=0;i<10;i++){
-    var q=QUOTES[((base+i)%n+n)%n];
-    h+='<div class="qi">“'+esc(q.t)+'”<span>— '+esc(q.s)+'</span></div>';
-  }
+  var n=QUOTES.length;
+  var base=Math.floor(Date.now()/DAYMS)+state.quoteOff;
+  var q=QUOTES[((base%n)+n)%n];
   var d=new Date(Date.now()+state.quoteOff*DAYMS);
-  $('qDay').textContent='Günün Sözleri ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
-  $('qList').innerHTML=h;
+  $('qDay').textContent='Günün Sözü ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  $('qList').innerHTML='<div class="qi">“'+esc(q.t)+'”<span>— '+esc(q.s)+'</span></div>';
 }
 function render(){
   renderQuote();
