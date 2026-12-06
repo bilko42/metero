@@ -12,88 +12,92 @@
   --tx:#eef2fb;--mut:#8d99b5;--gold:#e8c46a;--acc:#2fb59a;
   --red:#ef5350;--orange:#fb8c00;--yellow:#fdd835;--lgreen:#9ccc65;--dgreen:#43a047;
 }
+html{font-size:16px}
 html,body{height:100%}
 body{
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:linear-gradient(170deg,#0f1420 0%,#131a2b 55%,#17203a 100%);
+  background:#111827;
   color:var(--tx);min-height:100vh;max-width:520px;margin:0 auto;
   padding:14px 14px 96px;touch-action:manipulation;
 }
-header h1{text-align:center;font-size:21px;letter-spacing:1px;color:var(--gold);margin-bottom:10px}
-.qcard{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1d2740,#243252);
+header h1{text-align:center;font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin-bottom:10px}
+.fsz{display:flex;align-items:center;justify-content:center;gap:8px;margin:-2px 0 12px}
+.fsb{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
+  padding:3px 12px;font-size:.75rem;cursor:pointer}
+.fsdots i{display:inline-block;width:10px;height:5px;border-radius:99px;margin:0 2px;background:rgba(255,255,255,.15)}
+.qcard{display:flex;align-items:center;gap:6px;background:var(--card);
   border:1px solid var(--line);border-radius:16px;padding:10px 8px;margin-bottom:14px}
 .qcard .qtxt{flex:1;text-align:center;min-width:0}
-.qday{font-size:11px;color:var(--mut);margin-bottom:6px}
+.qday{font-size:.7rem;color:var(--mut);margin-bottom:6px}
 .qlist{max-height:230px;overflow-y:auto;text-align:left}
-.qi{padding:7px 4px;border-bottom:1px solid var(--line);font-size:12.5px;font-style:italic;line-height:1.5}
+.qi{padding:7px 4px;border-bottom:1px solid var(--line);font-size:.8rem;font-style:italic;line-height:1.5}
 .qi:last-child{border-bottom:none}
-.qi span{display:block;font-style:normal;color:var(--gold);font-size:10.5px;margin-top:2px}
+.qi span{display:block;font-style:normal;color:var(--gold);font-size:.66rem;margin-top:2px}
 .arrow{background:var(--card2);color:var(--gold);border:1px solid var(--line);border-radius:10px;
-  width:34px;height:44px;font-size:20px;cursor:pointer;flex-shrink:0}
+  width:34px;height:44px;font-size:1.25rem;cursor:pointer;flex-shrink:0}
 .arrow:active{transform:scale(.93)}
 section{display:none}
 section.active{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-h2{font-size:15px;color:var(--gold);margin-bottom:10px}
-.mut{color:var(--mut);font-size:12px}
-label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+h2{font-size:.95rem;color:var(--gold);margin-bottom:10px}
+.mut{color:var(--mut);font-size:.75rem}
+label{display:block;font-size:.75rem;color:var(--mut);margin:10px 0 4px}
 input[type=text],input[type=number],input[type=date],select,textarea{
   width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
-  color:var(--tx);padding:10px 12px;font-size:14px;outline:none}
-textarea{height:130px;font-size:12px;resize:vertical;font-family:ui-monospace,monospace}
+  color:var(--tx);padding:10px 12px;font-size:.875rem;outline:none}
+input[type=radio]{width:auto;flex:none;box-shadow:none}
+textarea{height:130px;font-size:.75rem;resize:vertical;font-family:ui-monospace,monospace}
 input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
 .btn{display:inline-block;background:var(--acc);color:#06231d;border:none;border-radius:12px;
-  padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer}
+  padding:11px 16px;font-size:.875rem;font-weight:700;cursor:pointer}
 .btn:active{transform:scale(.97)}
 .btn.gold{background:var(--gold);color:#2b2109}
 .btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:500}
 .btn.wide{width:100%}
 .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
   border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
-.item.sel{border-color:var(--gold);background:linear-gradient(135deg,#1d2740,#223252)}
+.item.sel{border-color:var(--gold);background:var(--card2)}
 .item .info{flex:1;min-width:0}
-.item .nm{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .ct{font-size:12px;color:var(--mut);margin-top:2px}
+.item .nm{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .ct{font-size:.75rem;color:var(--mut);margin-top:2px}
 .ib{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
-  width:30px;height:30px;font-size:13px;cursor:pointer;flex-shrink:0}
+  width:30px;height:30px;font-size:.8rem;cursor:pointer;flex-shrink:0}
 .ib.del{color:var(--red)}
 .pbar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
 .pfill{height:100%;border-radius:999px}
-.dots{display:flex;gap:5px;justify-content:center;margin-top:8px}
-.dots i{width:22px;height:5px;border-radius:99px;background:rgba(255,255,255,.12)}
 .big{width:210px;height:210px;margin:14px auto;border-radius:50%;border:none;cursor:pointer;
-  font-size:44px;font-weight:700;color:#06231d;display:block;
+  font-size:2.75rem;font-weight:700;color:#06231d;display:block;
   background:radial-gradient(circle at 32% 28%,#4dd8b8,#22a386 62%,#177a63);
   box-shadow:0 10px 34px rgba(47,181,154,.4),inset 0 -6px 16px rgba(0,0,0,.25)}
 .big:active{transform:scale(.94)}
-.big .lbl{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:6px}
+.big .lbl{display:block;font-size:.75rem;font-weight:500;opacity:.8;margin-top:6px}
 .tbox{text-align:center;padding:12px;border:1px dashed var(--line);border-radius:14px;margin:12px 0}
-.tbox .t{font-size:30px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
-.tbox .s{font-size:12px;color:var(--mut);margin-top:4px;min-height:16px}
+.tbox .t{font-size:1.875rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.tbox .s{font-size:.75rem;color:var(--mut);margin-top:4px;min-height:16px}
 .stabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}
 .stabs button{flex:1;min-width:62px;background:var(--card2);border:1px solid var(--line);color:var(--mut);
-  border-radius:10px;padding:9px 6px;font-size:12.5px;cursor:pointer}
+  border-radius:10px;padding:9px 6px;font-size:.8rem;cursor:pointer}
 .stabs button.on{background:var(--acc);color:#06231d;border-color:transparent;font-weight:700}
 .pnav{display:flex;align-items:center;gap:8px;margin:10px 0}
-.pnav .lbl{flex:1;text-align:center;font-weight:600;font-size:14px}
+.pnav .lbl{flex:1;text-align:center;font-weight:600;font-size:.875rem}
 .kpi{display:flex;gap:8px;margin:10px 0}
-.kpi>div{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.kpi b{display:block;font-size:19px;color:var(--gold);font-variant-numeric:tabular-nums}
-.kpi span{font-size:11px;color:var(--mut)}
+.kpi>div{flex:1;text-align:center;padding:6px 2px}
+.kpi b{display:block;font-size:1.2rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.kpi span{font-size:.7rem;color:var(--mut)}
 #chart{width:100%;height:190px;display:block}
-.br{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.br{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--line);font-size:.8rem}
 .br:last-child{border-bottom:none}
 .br b{color:var(--gold);font-variant-numeric:tabular-nums}
 #tbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:492px;
   display:flex;background:#1a2337;border:1px solid var(--line);border-radius:16px;padding:6px;gap:4px;
   box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:9}
-#tbar button{flex:1;background:transparent;border:none;color:var(--mut);font-size:11px;padding:8px 2px;
+#tbar button{flex:1;background:transparent;border:none;color:var(--mut);font-size:.7rem;padding:8px 2px;
   border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
-#tbar button .ic{font-size:18px}
+#tbar button .ic{font-size:1.1rem}
 #tbar button.on{color:var(--gold);background:var(--card2)}
-.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:13.5px;line-height:1.6}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:.85rem;line-height:1.6}
 </style>
 </head>
 <body>
@@ -104,6 +108,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
     <button class="arrow" data-act="qprev" type="button" title="Önceki gün">‹</button>
     <div class="qtxt"><div class="qday" id="qDay"></div><div class="qlist" id="qList"></div></div>
     <button class="arrow" data-act="qnext" type="button" title="Sonraki gün">›</button>
+  </div>
+  <div class="fsz">
+    <button class="fsb" data-act="fsminus" type="button">A−</button>
+    <span class="fsdots" id="fsDots"></span>
+    <button class="fsb" data-act="fsplus" type="button">A+</button>
   </div>
 </header>
 
@@ -283,7 +292,7 @@ function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',stat:{mode:'gun',shift:0,scope:'all',from:'',to:''}};
+  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',fs:1,stat:{mode:'gun',shift:0,scope:'all',from:'',to:''}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -307,6 +316,7 @@ function normState(s){
     sort:['manual','name','count','new'].indexOf(s.sort)>-1?s.sort:'manual',
     quoteOff:Math.floor(+s.quoteOff||0),
     tab:['list','sayac','ekle','istat','yedek'].indexOf(s.tab)>-1?s.tab:'list',
+    fs:Math.min(4,Math.max(0,isNaN(parseInt(s.fs,10))?1:parseInt(s.fs,10))),
     stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),scope:String(st.scope||'all'),from:String(st.from||''),to:String(st.to||'')}
   };
 }
@@ -326,13 +336,35 @@ function logCount(z){return z.logs.length;}
 function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var i=0;i<z.logs.length;i++)if(z.logs[i][0]>=sess.startTs)s+=z.logs[i][1];return Math.max(0,s);}
 function scopeZiks(){if(state.stat.scope==='all')return state.ziks;var z=zikById(state.stat.scope);return z?[z]:state.ziks;}
 
-function stageColor(p){if(p<20)return{c:'#ef5350',n:'kırmızı'};if(p<40)return{c:'#fb8c00',n:'turuncu'};if(p<60)return{c:'#fdd835',n:'sarı'};if(p<80)return{c:'#9ccc65',n:'açık yeşil'};return{c:'#43a047',n:'koyu yeşil'};}
+function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
 function progressBar(pct){
-  var p=Math.max(0,Math.min(100,pct||0)),st=stageColor(p),dots='<div class="dots">',i;
-  for(i=0;i<5;i++)dots+='<i style="'+(Math.floor(p/20)>i||p>=100?'background:'+st.c:'')+'"></i>';
-  dots+='</div>';
-  return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+st.c+'"></div></div>'+dots
-    +'<div class="mut" style="text-align:center;margin-top:5px">%'+Math.round(p)+' · '+st.n+'</div>';
+  var p=Math.max(0,Math.min(100,pct||0));
+  return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+stageColor(p)+'"></div></div>';
+}
+var FSTEPS=[14,16,18,20,22],gmMode='siz';
+function applyFont(){document.documentElement.style.fontSize=FSTEPS[state.fs]+'px';}
+function renderFsDots(){
+  var h='';
+  for(var i=0;i<FSTEPS.length;i++)h+='<i style="'+(i<=state.fs?'background:var(--gold)':'')+'"></i>';
+  $('fsDots').innerHTML=h;
+}
+function spreadLogs(z,amount,a,b){
+  var days=b-a+1,per=Math.floor(amount/days),rem=amount-per*days;
+  for(var d=0;d<days;d++){
+    var n=per+(d===days-1?rem:0);
+    if(n>0){var ts=numToDate(a+d);ts.setHours(12,0,0,0);z.logs.push([ts.getTime(),n]);}
+  }
+}
+function gmFieldsHtml(){
+  if(gmMode==='tarih')return'<div class="row"><input type="number" id="gmAmt" min="1" placeholder="miktar"></div>'
+    +'<div class="row" style="margin-top:8px"><input type="date" id="gmFrom"><input type="date" id="gmTo"></div>'
+    +'<button class="btn gold wide" style="margin-top:8px" data-act="datedadd" type="button">Yükle</button>';
+  return'<div class="row"><input type="number" id="baseIn" min="1" placeholder="miktar">'
+    +'<button class="btn gold wide" data-act="baseadd" type="button">Yükle</button></div>';
+}
+function futureConfirm(b){
+  if(b<=dnumToday())return true;
+  return confirm('Bitiş tarihi bugünden sonra. Gelecek günlere dağıtılan okumalar o gün geldiğinde istatistikte görünür. Devam edilsin mi?');
 }
 
 function periodInfo(){
@@ -375,7 +407,7 @@ function drawChart(cv,data){
   var every=Math.ceil(data.length/9);
   for(i=0;i<data.length;i++){
     var it=data[i],bh=(H-padT-padB)*(it.v/max),x=padL+i*iw+(iw-bw)/2,y=H-padB-bh;
-    ctx.fillStyle=it.v>0?stageColor(it.v/max*100).c:'rgba(255,255,255,.08)';
+    ctx.fillStyle=it.v>0?stageColor(it.v/max*100):'rgba(255,255,255,.08)';
     ctx.fillRect(x,y,bw,Math.max(bh,2));
     ctx.textAlign='center';ctx.font='10px system-ui';
     if(it.v>0){ctx.fillStyle='#eef2fb';ctx.fillText(fmt(it.v),x+bw/2,Math.max(y-4,10));}
@@ -451,10 +483,10 @@ function renderSayac(){
   var z=active();
   if(!z){$('s-sayac').innerHTML='<div class="empty">Seçili zikir yok.<br>“Zikirler” sekmesinden bir zikir seçin.</div>';return;}
   var c=count(z),td=todayCount(z);
-  var h='<div class="card"><div style="display:flex;align-items:center;gap:8px">'
-    +'<h2 style="flex:1;margin:0">'+esc(z.name)+'</h2>'
-    +'<button class="ib" data-act="goal" data-id="'+z.id+'" type="button" title="Hedef">🎯</button>'
-    +'<button class="ib" data-act="tedit" data-id="'+z.id+'" type="button" title="Süre">⏱</button></div>';
+  var h='<div class="card"><h2 style="margin:0">'+esc(z.name)+'</h2>'
+    +'<div class="mut" style="margin-top:4px">Hedef '+(z.goal>0?fmt(z.goal):'yok')+' · Süre '+(z.timer>0?z.timer+' dk':'yok')
+    +'  <button class="ib" data-act="goal" data-id="'+z.id+'" type="button" title="Hedefi düzenle">🎯</button>'
+    +' <button class="ib" data-act="tedit" data-id="'+z.id+'" type="button" title="Süreyi düzenle">⏱</button></div>';
   h+='<div class="kpi"><div><b>'+fmt(c)+'</b><span>Toplam</span></div><div><b>'+fmt(td)+'</b><span>Bugün</span></div>'
     +(z.timer>0?'<div><b>'+fmt(sessCount(z))+'</b><span>Bu tur</span></div>':'')
     +(z.base>0?'<div><b>'+fmt(z.base)+'</b><span>Tarihsiz</span></div>':'')+'</div>';
@@ -473,10 +505,10 @@ function renderSayac(){
     +'<input type="number" id="amtIn" min="1" value="33">'
     +'<button class="btn wide" data-act="amtadd" type="button">Ekle</button>'
     +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
-    +'<label>Tarihsiz geçmiş okuma yükle</label><div class="row">'
-    +'<input type="number" id="baseIn" min="1" placeholder="miktar">'
-    +'<button class="btn gold wide" data-act="baseadd" type="button">Yükle</button></div>'
-    +'<div class="mut" style="margin-top:8px">Tarihsiz yüklenen okumalar toplam ve yüzdeye dahildir; tarihli istatistik ve grafiklere dahil edilmez.</div>'
+    +'<label>Geçmiş okuma yükle</label>'
+    +'<div class="row"><select id="gmType" data-ch="gmtype"><option value="siz"'+(gmMode==='siz'?' selected':'')+'>Tarihsiz (toplama eklenir)</option><option value="tarih"'+(gmMode==='tarih'?' selected':'')+'>Tarih aralıklı (istatistiğe dahil)</option></select></div>'
+    +'<div id="gmFields" style="margin-top:8px">'+gmFieldsHtml()+'</div>'
+    +'<div class="mut" style="margin-top:6px">Tarihsiz okumalar grafiğe girmez; tarih aralıklı okumalar girer.</div>'
     +'</div>';
   $('s-sayac').innerHTML=h;
   if(z.timer>0)updateTimerUI(z);
@@ -542,15 +574,37 @@ function renderEkle(){
     +chips+'</div>'
     +'<label>Hedef (isteğe bağlı)</label><input type="number" id="fGoal" min="1" placeholder="örn. 99">'
     +'<label>Süre — dakika (isteğe bağlı, boş = süresiz)</label><input type="number" id="fTimer" min="1" placeholder="örn. 5">'
-    +'<label>Tarihsiz geçmiş okuma (isteğe bağlı)</label><input type="number" id="fBase" min="0" placeholder="örn. 500">'
+    +'<label>Geçmiş okuma yükle (isteğe bağlı)</label>'
+    +'<div class="row"><label style="margin:0;display:flex;align-items:center;gap:6px;flex:1"><input type="radio" name="gm" value="siz" checked>Tarihsiz</label>'
+    +'<label style="margin:0;display:flex;align-items:center;gap:6px;flex:1"><input type="radio" name="gm" value="tarih">Tarih aralıklı</label></div>'
+    +'<div id="fGmFields" style="margin-top:8px"><input type="number" id="fBase" min="0" placeholder="Tarihsiz miktar, örn. 500"></div>'
     +'<div style="margin-top:14px"><button class="btn gold wide" type="submit">Zikri Ekle</button></div></form>'
     +'<div class="mut" style="margin-top:10px">Hedef ve süre sonradan Sayaç sekmesinden de ayarlanabilir.</div></div>';
+  var radios=document.querySelectorAll('input[name=gm]');
+  for(var i=0;i<radios.length;i++)radios[i].addEventListener('change',function(e){
+    $('fGmFields').innerHTML=e.target.value==='tarih'
+      ?'<div class="row"><input type="number" id="fAmt" min="1" placeholder="miktar, örn. 500"></div>'
+       +'<div class="row" style="margin-top:8px"><input type="date" id="fFrom"><input type="date" id="fTo"></div>'
+      :'<input type="number" id="fBase" min="0" placeholder="Tarihsiz miktar, örn. 500">';
+  });
   $('addForm').addEventListener('submit',function(e){
     e.preventDefault();
     var name=$('fName').value.replace(/^\s+|\s+$/g,'');
     if(!name)return;
-    var g=parseInt($('fGoal').value,10),t=parseInt($('fTimer').value,10),b=parseInt($('fBase').value,10);
-    var z=newZik(name,{goal:isNaN(g)?0:g,timer:isNaN(t)?0:t,base:isNaN(b)?0:b});
+    var g=parseInt($('fGoal').value,10),t=parseInt($('fTimer').value,10);
+    var z=newZik(name,{goal:isNaN(g)?0:g,timer:isNaN(t)?0:t});
+    var r=document.querySelector('input[name=gm]:checked'),mode=r?r.value:'siz';
+    if(mode==='tarih'){
+      var n=parseInt($('fAmt').value,10),a=parseYmd($('fFrom').value),b2=$('fTo').value?parseYmd($('fTo').value):a;
+      if(!n||n<=0){alert('Geçmiş miktarını 1 veya daha büyük girin.');return;}
+      if(a===null){alert('Başlangıç tarihini seçin.');return;}
+      if(b2===null||b2<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
+      if(!futureConfirm(b2))return;
+      spreadLogs(z,n,a,b2);
+    }else{
+      var b=parseInt($('fBase').value,10);
+      if(!isNaN(b)&&b>0)z.base=b;
+    }
     state.ziks.push(z);state.active=z.id;state.tab='sayac';save();render();
   });
 }
@@ -694,6 +748,18 @@ function doAct(el){
   else if(act==='smode'){state.stat.mode=el.getAttribute('data-mode');state.stat.shift=0;save();renderIstat();}
   else if(act==='sprev'){state.stat.shift--;save();renderIstat();}
   else if(act==='snext'){state.stat.shift++;save();renderIstat();}
+  else if(act==='fsminus'){state.fs=Math.max(0,state.fs-1);applyFont();save();renderFsDots();}
+  else if(act==='fsplus'){state.fs=Math.min(FSTEPS.length-1,state.fs+1);applyFont();save();renderFsDots();}
+  else if(act==='datedadd'){
+    var z2=active();if(!z2)return;
+    var n=parseInt($('gmAmt').value,10);
+    if(!n||n<=0){alert('Lütfen 1 veya daha büyük bir miktar girin.');return;}
+    var a=parseYmd($('gmFrom').value),b=$('gmTo').value?parseYmd($('gmTo').value):a;
+    if(a===null){alert('Başlangıç tarihini seçin.');return;}
+    if(b===null||b<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
+    if(!futureConfirm(b))return;
+    spreadLogs(z2,n,a,b);save();renderSayac();
+  }
   else if(act==='bkshare'){
     var s=makeBackup();
     if(navigator.share)navigator.share({title:'Bilko Zikirmatik Yedeği',text:s})['catch'](function(){});
@@ -723,6 +789,7 @@ function handleChange(e){
   else if(ch==='scope'){state.stat.scope=el.value;save();renderIstat();}
   else if(ch==='from'){state.stat.from=el.value;if(state.stat.to)renderIstat();}
   else if(ch==='to'){state.stat.to=el.value;if(state.stat.from)renderIstat();}
+  else if(ch==='gmtype'){gmMode=el.value;$('gmFields').innerHTML=gmFieldsHtml();}
   else if(ch==='bkfile'){
     var f=el.files&&el.files[0];
     if(f){var r=new FileReader();r.onload=function(){restoreFromText(String(r.result),f.name);};r.readAsText(f);el.value='';}
@@ -731,6 +798,8 @@ function handleChange(e){
 
 function init(){
   state=load();
+  applyFont();
+  renderFsDots();
   if(document.addEventListener){
     document.addEventListener('click',handleClick);
     document.addEventListener('change',handleChange);
