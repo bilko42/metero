@@ -65,6 +65,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
   border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .item.dragging{opacity:.92;border-color:var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);transform:scale(1.03);position:relative;z-index:5}
+.grip{color:var(--mut);font-size:1.1rem;padding:8px 8px 8px 2px;cursor:grab;flex-shrink:0;touch-action:none;
+  user-select:none;-webkit-user-select:none;line-height:1}
 .item.sel{border-color:var(--gold);background:var(--card2)}
 .item .info{flex:1;min-width:0}
 .item .nm{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -148,7 +150,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
   <section id="s-yedek"></section>
 </main>
 
-<div class="ver">Bilko v3.7</div>
+<div class="ver">Bilko v3.8</div>
 
 <script>
 (function(){
@@ -485,6 +487,7 @@ function renderList(){
   for(var i=0;i<arr.length;i++){
     var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)+' · %'+Math.round(Math.min(100,c/z.goal*100))):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
+      +(state.sort==='manual'?'<span class="grip" title="Taşımak için sürükle">⠿</span>':'')
       +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' zikir'+(sub?' · '+esc(sub):'')+'</div>'
       +(z.goal>0?progressBar(c/z.goal*100):'')
       +'</div>'
@@ -719,33 +722,29 @@ function renderYedek(){
 }
 
 var drag=null,justDragged=false;
-function findItemRow(n){
-  while(n&&n!==document.body){if(n.classList&&n.classList.contains('item'))return n;n=n.parentNode;}
-  return null;
-}
 function applyOrder(ids){
   var map={};
   for(var i=0;i<ids.length;i++)map[ids[i]]=i;
   state.ziks.sort(function(a,b){return (map[a.id]!==undefined?map[a.id]:9999)-(map[b.id]!==undefined?map[b.id]:9999);});
   save();
 }
-function dragStartList(e){
+function dragStart(e){
   if(state.sort!=='manual'||drag)return;
-  var it=findItemRow(e.target);
-  if(!it||(e.target.closest&&e.target.closest('button')))return;
-  drag={item:it,y0:e.touches?e.touches[0].clientY:e.clientY,active:false,timer:setTimeout(function(){
-    if(!drag)return;
-    drag.active=true;justDragged=true;
-    drag.item.classList.add('dragging');
-    if(navigator.vibrate){try{navigator.vibrate(30);}catch(err){}}
-  },450)};
+  var n=e.target;
+  while(n&&n!==document.body){if(n.classList&&n.classList.contains('grip'))break;n=n.parentNode;}
+  if(!n||n===document.body)return;
+  var it=n.closest?n.closest('.item'):null;
+  if(!it)return;
+  drag={item:it,y0:e.touches?e.touches[0].clientY:e.clientY,active:false};
 }
-function dragMoveList(e){
+function dragMove(e){
   if(!drag)return;
   var y=e.touches?e.touches[0].clientY:e.clientY;
   if(!drag.active){
-    if(Math.abs(y-drag.y0)>10){clearTimeout(drag.timer);drag=null;}
-    return;
+    if(Math.abs(y-drag.y0)<6)return;
+    drag.active=true;justDragged=true;
+    drag.item.classList.add('dragging');
+    if(navigator.vibrate){try{navigator.vibrate(30);}catch(err){}}
   }
   if(e.cancelable)e.preventDefault();
   var all=document.querySelectorAll('#s-list .item'),sib=null;
@@ -759,9 +758,8 @@ function dragMoveList(e){
     sib.parentNode.insertBefore(drag.item,y<(r2.top+r2.height/2)?sib:sib.nextSibling);
   }
 }
-function dragEndList(){
+function dragEnd(){
   if(!drag)return;
-  clearTimeout(drag.timer);
   if(drag.active){
     drag.item.classList.remove('dragging');
     var nodes=document.querySelectorAll('#s-list .item'),ids=[];
@@ -775,6 +773,7 @@ function dragEndList(){
 function handleClick(e){
   if(justDragged)return;
   var el=e.target;
+  if(el.closest&&el.closest('.grip'))return;
   while(el&&el!==document.body){
     if(el.getAttribute&&el.getAttribute('data-act')){doAct(el);return;}
     el=el.parentNode;
@@ -877,13 +876,13 @@ function init(){
     document.addEventListener('change',handleChange);
     window.addEventListener('resize',function(){if(state.tab==='istat')renderIstat();});
     var sl=$('s-list');
-    sl.addEventListener('touchstart',dragStartList,{passive:true});
-    sl.addEventListener('touchmove',dragMoveList,{passive:false});
-    sl.addEventListener('touchend',dragEndList);
-    sl.addEventListener('touchcancel',dragEndList);
-    sl.addEventListener('mousedown',dragStartList);
-    document.addEventListener('mousemove',dragMoveList);
-    document.addEventListener('mouseup',dragEndList);
+    sl.addEventListener('touchstart',dragStart,{passive:true});
+    document.addEventListener('touchmove',dragMove,{passive:false});
+    document.addEventListener('touchend',dragEnd);
+    document.addEventListener('touchcancel',dragEnd);
+    sl.addEventListener('mousedown',dragStart);
+    document.addEventListener('mousemove',dragMove);
+    document.addEventListener('mouseup',dragEnd);
   }
   render();
 }
