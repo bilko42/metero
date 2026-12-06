@@ -63,7 +63,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:500}
 .btn.wide{width:100%}
 .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
-  border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+  border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.item.dragging{opacity:.92;border-color:var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);transform:scale(1.03);position:relative;z-index:5}
 .item.sel{border-color:var(--gold);background:var(--card2)}
 .item .info{flex:1;min-width:0}
 .item .nm{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -474,7 +475,7 @@ function sortedZiks(){
 function renderList(){
   var h='<div class="card"><label style="margin:0">Sıralama</label><div class="row" style="margin-top:6px">'
     +'<select id="sortSel" data-ch="sort">'
-    +'<option value="manual"'+(state.sort==='manual'?' selected':'')+'>Elle (keyfine göre ▲▼)</option>'
+    +'<option value="manual"'+(state.sort==='manual'?' selected':'')+'>Elle (keyfine göre)</option>'
     +'<option value="name"'+(state.sort==='name'?' selected':'')+'>İsme göre (A-Z)</option>'
     +'<option value="count"'+(state.sort==='count'?' selected':'')+'>Sayıya göre (çok→az)</option>'
     +'<option value="new"'+(state.sort==='new'?' selected':'')+'>Son eklenen</option>'
@@ -487,12 +488,10 @@ function renderList(){
       +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' zikir'+(sub?' · '+esc(sub):'')+'</div>'
       +(z.goal>0?progressBar(c/z.goal*100):'')
       +'</div>'
-      +(state.sort==='manual'?'<button class="ib" data-act="up" data-id="'+z.id+'" type="button">▲</button><button class="ib" data-act="down" data-id="'+z.id+'" type="button">▼</button>':'')
       +'<button class="ib qm" data-act="rminus" data-id="'+z.id+'" type="button" title="1 sil">−</button>'
       +'<button class="ib qp" data-act="rplus" data-id="'+z.id+'" type="button" title="1 ekle">+</button>'
       +'<button class="ib del" data-act="del" data-id="'+z.id+'" type="button">🗑</button></div>';
   }
-  h+='<button class="btn gold wide" data-act="tab" data-tab="ekle" type="button">➕ Yeni Zikir Ekle</button>';
   $('s-list').innerHTML=h;
 }
 
@@ -719,7 +718,62 @@ function renderYedek(){
     +'<input type="file" id="bkFile" accept=".json,.txt" data-ch="bkfile" style="display:none"></div></div>';
 }
 
+var drag=null,justDragged=false;
+function findItemRow(n){
+  while(n&&n!==document.body){if(n.classList&&n.classList.contains('item'))return n;n=n.parentNode;}
+  return null;
+}
+function applyOrder(ids){
+  var map={};
+  for(var i=0;i<ids.length;i++)map[ids[i]]=i;
+  state.ziks.sort(function(a,b){return (map[a.id]!==undefined?map[a.id]:9999)-(map[b.id]!==undefined?map[b.id]:9999);});
+  save();
+}
+function dragStartList(e){
+  if(state.sort!=='manual'||drag)return;
+  var it=findItemRow(e.target);
+  if(!it||(e.target.closest&&e.target.closest('button')))return;
+  drag={item:it,y0:e.touches?e.touches[0].clientY:e.clientY,active:false,timer:setTimeout(function(){
+    if(!drag)return;
+    drag.active=true;justDragged=true;
+    drag.item.classList.add('dragging');
+    if(navigator.vibrate){try{navigator.vibrate(30);}catch(err){}}
+  },450)};
+}
+function dragMoveList(e){
+  if(!drag)return;
+  var y=e.touches?e.touches[0].clientY:e.clientY;
+  if(!drag.active){
+    if(Math.abs(y-drag.y0)>10){clearTimeout(drag.timer);drag=null;}
+    return;
+  }
+  if(e.cancelable)e.preventDefault();
+  var all=document.querySelectorAll('#s-list .item'),sib=null;
+  for(var i=0;i<all.length;i++){
+    var o=all[i];if(o===drag.item)continue;
+    var r=o.getBoundingClientRect();
+    if(y>r.top&&y<r.bottom){sib=o;break;}
+  }
+  if(sib){
+    var r2=sib.getBoundingClientRect();
+    sib.parentNode.insertBefore(drag.item,y<(r2.top+r2.height/2)?sib:sib.nextSibling);
+  }
+}
+function dragEndList(){
+  if(!drag)return;
+  clearTimeout(drag.timer);
+  if(drag.active){
+    drag.item.classList.remove('dragging');
+    var nodes=document.querySelectorAll('#s-list .item'),ids=[];
+    for(var i=0;i<nodes.length;i++)ids.push(nodes[i].getAttribute('data-id'));
+    applyOrder(ids);
+    renderList();
+    setTimeout(function(){justDragged=false;},120);
+  }
+  drag=null;
+}
 function handleClick(e){
+  if(justDragged)return;
   var el=e.target;
   while(el&&el!==document.body){
     if(el.getAttribute&&el.getAttribute('data-act')){doAct(el);return;}
@@ -744,14 +798,6 @@ function doAct(el){
       if(tmr.id===id)tmr={id:null,running:false,endAt:0,remaining:0,done:false};
       if(sess.id===id)sess={id:null,startTs:0};
       save();render();
-    }
-  }
-  else if(act==='up'||act==='down'){
-    var idx=-1;for(var j=0;j<state.ziks.length;j++)if(state.ziks[j].id===id)idx=j;
-    var k=act==='up'?idx-1:idx+1;
-    if(idx>-1&&k>=0&&k<state.ziks.length){
-      var tmp=state.ziks[idx];state.ziks[idx]=state.ziks[k];state.ziks[k]=tmp;
-      save();renderList();
     }
   }
   else if(act==='tap')tapZik();
@@ -830,6 +876,14 @@ function init(){
     document.addEventListener('click',handleClick);
     document.addEventListener('change',handleChange);
     window.addEventListener('resize',function(){if(state.tab==='istat')renderIstat();});
+    var sl=$('s-list');
+    sl.addEventListener('touchstart',dragStartList,{passive:true});
+    sl.addEventListener('touchmove',dragMoveList,{passive:false});
+    sl.addEventListener('touchend',dragEndList);
+    sl.addEventListener('touchcancel',dragEndList);
+    sl.addEventListener('mousedown',dragStartList);
+    document.addEventListener('mousemove',dragMoveList);
+    document.addEventListener('mouseup',dragEndList);
   }
   render();
 }
