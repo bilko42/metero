@@ -22,9 +22,18 @@ body{
 }
 header h1{font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin:0}
 .trow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.tbtns{display:flex;gap:8px}
 .sbtn{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;
   width:36px;height:36px;font-size:.95rem;font-weight:700;cursor:pointer;flex-shrink:0}
 .sbtn.on{color:var(--gold);border-color:var(--gold)}
+.mmenu{display:none;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;margin:10px 0 12px;overflow:hidden}
+.mmenu button{display:flex;align-items:center;gap:10px;background:transparent;border:none;
+  border-bottom:1px solid var(--line);color:var(--tx);font-size:.9rem;padding:12px 14px;
+  cursor:pointer;text-align:left}
+.mmenu button:last-child{border-bottom:none}
+.mmenu button.on{color:var(--gold);background:var(--card2)}
+.mmenu .ic{font-size:1.05rem;width:22px;text-align:center}
 .fsz{display:flex;align-items:center;justify-content:center;gap:8px;margin:-2px 0 12px}
 .fsb{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
   padding:3px 12px;font-size:.75rem;cursor:pointer}
@@ -117,7 +126,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 <header>
   <div class="trow">
     <h1>📿 Bilko Zikirmatik</h1>
-    <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
+    <div class="tbtns">
+      <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
+      <button class="sbtn" id="mBtn" data-act="mtoggle" type="button" title="Menü">M</button>
+    </div>
+  </div>
+  <div class="mmenu" id="mmenu" style="display:none">
+    <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
+    <button data-act="tab" data-tab="sayac" type="button"><span class="ic">👆</span>Sayaç</button>
+    <button data-act="tab" data-tab="ekle" type="button"><span class="ic">➕</span>Ekle</button>
+    <button data-act="tab" data-tab="istat" type="button"><span class="ic">📊</span>İstatistik</button>
+    <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
   </div>
 </header>
 
@@ -150,7 +169,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
   <section id="s-yedek"></section>
 </main>
 
-<div class="ver">Bilko v3.8</div>
+<div class="ver">Bilko v3.9</div>
 
 <script>
 (function(){
@@ -293,7 +312,7 @@ var PRESETS=['Sübhanallah','Elhamdülillah','Allahu Ekber','Lâ ilâhe illallah
 var state=null;
 var tmr={id:null,running:false,endAt:0,remaining:0,done:false};
 var sess={id:null,startTs:0};
-var qOpen=false;
+var qOpen=false,mOpen=false;
 var tickH=null;
 
 function $(id){return document.getElementById(id);}
@@ -452,8 +471,16 @@ function renderQuote(){
   $('qDay').textContent='Günün Sözü ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
   $('qList').innerHTML='<div class="qi">“'+esc(q.t)+'”<span>— '+esc(q.s)+'</span></div>';
 }
+function renderMenu(){
+  var mm=$('mmenu');
+  mm.style.display=mOpen?'flex':'none';
+  var mb=$('mBtn');if(mb)mb.className='sbtn'+(mOpen?' on':'');
+  var its=mm.getElementsByTagName('button');
+  for(var i=0;i<its.length;i++)its[i].className=(its[i].getAttribute('data-tab')===state.tab?'on':'');
+}
 function render(){
   renderQuote();
+  renderMenu();
   var tabs=document.querySelectorAll('#tbar button');
   for(var i=0;i<tabs.length;i++)tabs[i].className=(tabs[i].getAttribute('data-tab')===state.tab?'on':'');
   var secs=document.querySelectorAll('main section');
@@ -781,10 +808,11 @@ function handleClick(e){
 }
 function doAct(el){
   var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
-  if(act==='tab'){state.tab=el.getAttribute('data-tab');save();render();}
+  if(act==='tab'){state.tab=el.getAttribute('data-tab');mOpen=false;save();render();}
   else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
   else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
   else if(act==='qtoggle'){qOpen=!qOpen;renderQuote();}
+  else if(act==='mtoggle'){mOpen=!mOpen;renderMenu();}
   else if(act==='rplus'&&z){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,1);render();}
   else if(act==='rminus'&&z){if(count(z)>0){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
   else if(act==='pick'){state.active=id;state.tab='sayac';save();render();}
