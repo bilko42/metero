@@ -14,13 +14,13 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
   --bg:#0f1420;--card:#18202f;--card2:#222c40;--line:rgba(255,255,255,.1);
-  --tx:#eef2fb;--mut:#8d99b5;--gold:#e8c46a;--acc:#2fb59a;
+  --tx:#eef2fb;--mut:#8d99b5;--gold:#4cbf84;--acc:#2f9e5f;
   --red:#ef5350;--orange:#fb8c00;--yellow:#fdd835;--lgreen:#9ccc65;--dgreen:#43a047;
   --ink-rgb:255,255,255;
 }
 html.light{
   --bg:#eef1f6;--card:#ffffff;--card2:#e8edf4;--line:rgba(0,0,0,.12);
-  --tx:#1c2333;--mut:#5b6b85;
+  --tx:#1c2333;--mut:#5b6b85;--gold:#2e7d46;--acc:#2f9e5f;
   --ink-rgb:28,35,51;
 }
 html{font-size:16px}
@@ -80,7 +80,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .btn{display:inline-block;background:var(--acc);color:#06231d;border:none;border-radius:12px;
   padding:11px 16px;font-size:.875rem;font-weight:700;cursor:pointer}
 .btn:active{transform:scale(.97)}
-.btn.gold{background:var(--gold);color:#2b2109}
+.btn.gold{background:var(--gold);color:#06231d}
 .btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:500}
 .btn.wide{width:100%}
 .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
@@ -103,8 +103,8 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .pfill{height:100%;border-radius:999px}
 .big{width:210px;height:210px;margin:14px auto;border-radius:50%;border:none;cursor:pointer;
   font-size:2.75rem;font-weight:700;color:#06231d;display:block;
-  background:radial-gradient(circle at 32% 28%,#4dd8b8,#22a386 62%,#177a63);
-  box-shadow:0 10px 34px rgba(47,181,154,.4),inset 0 -6px 16px rgba(0,0,0,.25)}
+  background:radial-gradient(circle at 32% 28%,#5fd394,#2fae64 62%,#1d7a44);
+  box-shadow:0 10px 34px rgba(47,158,95,.4),inset 0 -6px 16px rgba(0,0,0,.25)}
 .big:active{transform:scale(.94)}
 .big .lbl{display:block;font-size:.75rem;font-weight:500;opacity:.8;margin-top:6px}
 .tbox{text-align:center;padding:12px;border:1px dashed var(--line);border-radius:14px;margin:12px 0}
@@ -136,14 +136,15 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .bmid{display:flex;gap:8px;pointer-events:auto}
 .bnav .sbtn{pointer-events:auto;width:44px;height:44px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
-.ver{text-align:center;color:var(--mut);font-size:.65rem;opacity:.75;padding:8px 0 2px}
+.hlogo{width:26px;height:26px;vertical-align:-7px;margin-right:6px;border-radius:6px}
+.ver{color:var(--mut);font-size:.72rem;font-weight:400;margin-left:6px;letter-spacing:0}
 </style>
 </head>
 <body>
 
 <header>
   <div class="trow">
-    <h1>📿 Zikirmatik</h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.6</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -184,7 +185,6 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
   <button class="sbtn" id="hFwd" data-act="hfwd" type="button">›</button>
 </div>
 
-<div class="ver">Zikirmatik v4.5</div>
 
 <script>
 (function(){
