@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f1420">
+<title>Bilko Zikirmatik</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f1420;--card:#18202f;--card2:#222c40;--line:rgba(255,255,255,.1);
+  --tx:#eef2fb;--mut:#8d99b5;--gold:#e8c46a;--acc:#2fb59a;
+  --red:#ef5350;--orange:#fb8c00;--yellow:#fdd835;--lgreen:#9ccc65;--dgreen:#43a047;
+}
+html{font-size:16px}
+html,body{height:100%}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:#111827;
+  color:var(--tx);min-height:100vh;max-width:520px;margin:0 auto;
+  padding:14px 14px 24px;touch-action:manipulation;
+}
+header h1{font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin:0}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sbtn{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;
+  width:36px;height:36px;font-size:.95rem;font-weight:700;cursor:pointer;flex-shrink:0}
+.sbtn.on{color:var(--gold);border-color:var(--gold)}
+.fsz{display:flex;align-items:center;justify-content:center;gap:8px;margin:-2px 0 12px}
+.fsb{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
+  padding:3px 12px;font-size:.75rem;cursor:pointer}
+.fsdots i{display:inline-block;width:10px;height:5px;border-radius:99px;margin:0 2px;background:rgba(255,255,255,.15)}
+.qcard{background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;margin-bottom:14px}
+.qcard .qtxt{text-align:center;min-width:0}
+.qnav{display:flex;gap:8px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.qnav .fsb{flex:1;padding:8px 10px;font-size:.8rem;color:var(--gold);cursor:pointer}
+.qday{font-size:.7rem;color:var(--mut);margin-bottom:6px}
+.qlist{max-height:230px;overflow-y:auto;text-align:left}
+.qi{padding:7px 4px;border-bottom:1px solid var(--line);font-size:.8rem;font-style:italic;line-height:1.5}
+.qi:last-child{border-bottom:none}
+.qi span{display:block;font-style:normal;color:var(--gold);font-size:.66rem;margin-top:2px}
+.arrow{background:var(--card2);color:var(--gold);border:1px solid var(--line);border-radius:10px;
+  width:34px;height:44px;font-size:1.25rem;cursor:pointer;flex-shrink:0}
+.arrow:active{transform:scale(.93)}
+section{display:none}
+section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:.95rem;color:var(--gold);margin-bottom:10px}
+.mut{color:var(--mut);font-size:.75rem}
+label{display:block;font-size:.75rem;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  color:var(--tx);padding:10px 12px;font-size:.875rem;outline:none}
+input[type=radio]{width:auto;flex:none;box-shadow:none}
+textarea{height:130px;font-size:.75rem;resize:vertical;font-family:ui-monospace,monospace}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{display:inline-block;background:var(--acc);color:#06231d;border:none;border-radius:12px;
+  padding:11px 16px;font-size:.875rem;font-weight:700;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--gold);color:#2b2109}
+.btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:500}
+.btn.wide{width:100%}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.item.sel{border-color:var(--gold);background:var(--card2)}
+.item .info{flex:1;min-width:0}
+.item .nm{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .ct{font-size:.75rem;color:var(--mut);margin-top:2px}
+.ib{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
+  width:30px;height:30px;font-size:.8rem;cursor:pointer;flex-shrink:0}
+.ib.del{color:var(--red)}
+.ib.qm{color:var(--tx)}
+.ib.qp{color:#43a047;font-weight:700}
+.pbar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
+.pfill{height:100%;border-radius:999px}
+.big{width:210px;height:210px;margin:14px auto;border-radius:50%;border:none;cursor:pointer;
+  font-size:2.75rem;font-weight:700;color:#06231d;display:block;
+  background:radial-gradient(circle at 32% 28%,#4dd8b8,#22a386 62%,#177a63);
+  box-shadow:0 10px 34px rgba(47,181,154,.4),inset 0 -6px 16px rgba(0,0,0,.25)}
+.big:active{transform:scale(.94)}
+.big .lbl{display:block;font-size:.75rem;font-weight:500;opacity:.8;margin-top:6px}
+.tbox{text-align:center;padding:12px;border:1px dashed var(--line);border-radius:14px;margin:12px 0}
+.tbox .t{font-size:1.875rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.tbox .s{font-size:.75rem;color:var(--mut);margin-top:4px;min-height:16px}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}
+.stabs button{flex:1;min-width:62px;background:var(--card2);border:1px solid var(--line);color:var(--mut);
+  border-radius:10px;padding:9px 6px;font-size:.8rem;cursor:pointer}
+.stabs button.on{background:var(--acc);color:#06231d;border-color:transparent;font-weight:700}
+.pnav{display:flex;align-items:center;gap:8px;margin:10px 0}
+.pnav .lbl{flex:1;text-align:center;font-weight:600;font-size:.875rem}
+.kpi{display:flex;gap:8px;margin:10px 0}
+.kpi>div{flex:1;text-align:center;padding:6px 2px}
+.kpi b{display:block;font-size:1.2rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.kpi span{font-size:.7rem;color:var(--mut)}
+#chart{width:100%;height:190px;display:block}
+.br{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--line);font-size:.8rem}
+.br:last-child{border-bottom:none}
+.br b{color:var(--gold);font-variant-numeric:tabular-nums}
+#tbar{position:sticky;top:0;width:100%;margin:10px 0 14px;
+  display:flex;background:#1a2337;border:1px solid var(--line);border-radius:16px;padding:6px;gap:4px;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:9}
+#tbar button{flex:1;background:transparent;border:none;color:var(--mut);font-size:.7rem;padding:8px 2px;
+  border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tbar button .ic{font-size:1.1rem}
+#tbar button.on{color:var(--gold);background:var(--card2)}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:.85rem;line-height:1.6}
+.ver{text-align:center;color:var(--mut);font-size:.65rem;opacity:.75;padding:8px 0 2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="trow">
+    <h1>📿 Bilko Zikirmatik</h1>
+    <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
+  </div>
+</header>
+
+<nav id="tbar">
+  <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
+  <button data-act="tab" data-tab="sayac" type="button"><span class="ic">👆</span>Sayaç</button>
+  <button data-act="tab" data-tab="ekle" type="button"><span class="ic">➕</span>Ekle</button>
+  <button data-act="tab" data-tab="istat" type="button"><span class="ic">📊</span>İstatistik</button>
+  <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
+</nav>
+
+<div class="qcard" id="qcard" style="display:none">
+  <div class="qtxt"><div class="qday" id="qDay"></div><div class="qlist" id="qList"></div></div>
+  <div class="qnav">
+    <button class="fsb" data-act="qprev" type="button">‹ Geri</button>
+    <button class="fsb" data-act="qnext" type="button">İleri ›</button>
+  </div>
+</div>
+<div class="fsz">
+  <button class="fsb" data-act="fsminus" type="button">A−</button>
+  <span class="fsdots" id="fsDots"></span>
+  <button class="fsb" data-act="fsplus" type="button">A+</button>
+</div>
+
+<main>
+  <section id="s-list"></section>
+  <section id="s-sayac"></section>
+  <section id="s-ekle"></section>
+  <section id="s-istat"></section>
+  <section id="s-yedek"></section>
+</main>
+
+<div class="ver">Bilko v3.7</div>
+
+<script>
+(function(){
+'use strict';
+
+var LS='bilko_zikirmatik_v1';
+var DAYMS=86400000;
+var MN=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+var DN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+var QUOTES=[
+  {t:"Kalpler ancak Allah'ı anmakla huzura erer.",s:"Ra'd Sûresi 28"},
+  {t:"Beni anın ki ben de sizi anayım.",s:"Bakara Sûresi 152"},
+  {t:"Ey iman edenler! Allah'ı çokça zikredin.",s:"Ahzâb Sûresi 41"},
+  {t:"Dilde hafif, mizanda ağır iki kelime: Sübhânallâhi ve bihamdihî, Sübhânallâhil azîm.",s:"Buhârî"},
+  {t:"Kim günde yüz defa 'Sübhânallâhi ve bihamdihî' derse, deniz köpüğü kadar da olsa günahları bağışlanır.",s:"Buhârî"},
+  {t:"Bana en sevgili sözler şunlardır: Sübhânallâh, Elhamdülillâh, Lâ ilâhe illallâh, Allâhu Ekber.",s:"Müslim"},
+  {t:"Lâ havle velâ kuvvete illâ billâh, cennet hazinelerinden bir hazinedir.",s:"Buhârî"},
+  {t:"Allâh görünüşünüze değil, kalplerinize bakar.",s:"Müslim"},
+  {t:"Zikir, gönül aynasının tozunu silen bezdir.",s:"Söz"},
+  {t:"Her tespih tanesi bir nefestir; her nefes bir lütuftur.",s:"Söz"},
+  {t:"Dille gelen zikir alışkanlıkla, kalpten gelen zikir muhabbetle olur.",s:"Söz"},
+  {t:"Zikreden kul, yalnızken bile yalnız değildir.",s:"Söz"},
+  {t:"En kısa dua da en uzun dua da tek kapıya açılır.",s:"Söz"},
+  {t:"Bir sözü seversen, onu tekrar etmekte fayda vardır.",s:"Söz"},
+  {t:"İman hem nûrdur, hem kuvvettir.",s:"Risale-i Nur · Sözler"},
+  {t:"İman insanı insan eder; belki insanı sultan eder.",s:"Risale-i Nur · Asâ-yı Mûsâ"},
+  {t:"Dua bir ibadettir; ibadet ise neticesi âhirette olan bir ameldir.",s:"Risale-i Nur · Sözler"},
+  {t:"Dua, kaderin bir nevî neticesidir ve bir nevî sebebidir.",s:"Risale-i Nur · Sözler"},
+  {t:"Bu hayat-ı dünyeviye bir misafirhaneye benzer; herkes bir misafirdir.",s:"Risale-i Nur · Sözler"},
+  {t:"Zikir, kalbe hayat veren bir nûrdur.",s:"Risale-i Nur"},
+  {t:"Kalb, ancak zikr-i İlâhî ile huzur bulur.",s:"Risale-i Nur"},
+  {t:"Tevekkül, her şeyi Allah'tan bilmek ve O'na bırakmaktır.",s:"Risale-i Nur"},
+  {t:"Bana dua edin, size karşılık vereyim.",s:"Bakara Sûresi 186"},
+  {t:"Rabbinize yalvara yakara ve gizlice dua edin.",s:"A'râf Sûresi 55"},
+  {t:"Onlar, ayakta, otururken ve yanları üzerine yatarken Allah'ı anarlar.",s:"Âl-i İmrân Sûresi 191"},
+  {t:"Allah'ı zikredenle etmeyenin misali, diri ile ölü gibidir.",s:"Buhârî"},
+  {t:"Vallahi ben günde Allah'tan bağışlanma diler ve O'na tevbe ederim; yüz defadan fazla.",s:"Buhârî"},
+  {t:"Namaz bitince 33 kez Sübhânallâh, 33 kez Elhamdülillâh, 33 kez Allâhu Ekber deyin.",s:"Müslim"},
+  {t:"Dua, ibadetin kendisidir.",s:"Tirmizî"},
+  {t:"En sevimli amel, az olsa da devamlı olandır.",s:"Buhârî"},
+  {t:"Kim istiğfara devam ederse, Allah ona her sıkıntıdan bir çıkış ve her gamdan bir ferahlık verir.",s:"Ebû Dâvûd"},
+  {t:"Cennete bedava cihaz verir; fakat pahalı şeylerle alır: istememek, şikâyet etmemek ve şükretmektir.",s:"Risale-i Nur"},
+  {t:"Zikir ve fikir, kalbin iki kanadıdır.",s:"Risale-i Nur"},
+  {t:"Dünya, âhiretin tarlasıdır.",s:"Risale-i Nur"},
+  {t:"Az söz, çok hikmet; çok söz, çok hesap.",s:"Söz"},
+  {t:"Dilin ıslahı, kalbin ıslahındandır.",s:"Söz"},
+  {t:"Her nefes bir tespih tanesidir; onu boşa geçirme.",s:"Söz"},
+  {t:"Zikir, ruhun gıdasıdır.",s:"Söz"},
+  {t:"Kalbi Allah ile dolu olan, dünyanın sıkıntısına daralmaz.",s:"Söz"},
+  {t:"Bugün okunan zikir, yarının nurudur.",s:"Söz"},
+  {t:"Sabırla dilediğine, şükürle elindekiye yet.",s:"Söz"},
+  {t:"Sayı gönle görünmez; ama hiçbir zikir kayıtsız kalmaz.",s:"Söz"},
+  {t:"Her adımını Allah'ı anarak atan, hiç yalnız kalmaz.",s:"Söz"},
+  {t:"En zengin insan, kalbi zikirle dolu olandır.",s:"Söz"},
+  {t:"Dua, kalpten dille yükselince kabul olur.",s:"Söz"},
+  {t:"Bir zikir bile, dilin değerini kalbine katar.",s:"Söz"},
+  {t:"Gönül huzuru, namazın secdesinde gizlidir.",s:"Söz"},
+  {t:"Zikirsiz geçen gün, kaybedilen gündür.",s:"Söz"},
+  {t:"Allah'ı anan dil, gülistanda bir çiçektir.",s:"Söz"},
+  {t:"Kimin kalbi tespihle dolarsa, gönlü gamla dolmaz.",s:"Söz"},
+  {t:"Sıkıntı anında söylenen 'Lâ ilâhe illallah', bin tespihten ağırdır.",s:"Söz"},
+  {t:"İstiğfar, kapıları açan anahtardır.",s:"Söz"},
+  {t:"Salavat, dua ile dua arasında köprüdür.",s:"Söz"},
+  {t:"Secde eden alnı toprakta, kalbi arştadır.",s:"Söz"},
+  {t:"Az zikir de olsa ihlâsla oku; Allah kalbe bakar.",s:"Söz"},
+  {t:"Kul zikrettikçe, yolu nura döner.",s:"Söz"},
+  {t:"Her gün biraz, her gün yeniden.",s:"Söz"},
+  {t:"Dua et; cevap, en uygun zamanda gelir.",s:"Söz"},
+  {t:"Tespih biter, dua bitmez.",s:"Söz"},
+  {t:"Gönlünü Allah'la meşgul eden, dünyayla meşgul olmaz.",s:"Söz"},
+  {t:"Kim zikrimden yüz çevirirse, onun için dar bir geçim vardır.",s:"Tâhâ Sûresi 124"},
+  {t:"Allah'tan sakının ki kurtuluşa eresiniz; O'na iman edin.",s:"Mâide Sûresi 35"},
+  {t:"Şüphesiz namaz, hayâsız ve kötülüklerden alıkoyar. Allah'ı anmak elbette en büyüktür.",s:"Ankebût Sûresi 45"},
+  {t:"Ey iman edenler! Sabır ve namazla yardım dileyin.",s:"Bakara Sûresi 153"},
+  {t:"Allah sabredenlerle beraberdir.",s:"Bakara Sûresi 153"},
+  {t:"Sabredenlere, karşılıksız olarak mükâfatları verilecektir.",s:"Zümer Sûresi 10"},
+  {t:"Andolsun, şükrederseniz size mutlaka artırırım.",s:"İbrâhîm Sûresi 7"},
+  {t:"Allah'ın rahmetinden ümit kesmeyin; Allah bütün günahları bağışlar.",s:"Zümer Sûresi 53"},
+  {t:"Allah, tevbeleri çok kabul edendir.",s:"Bakara Sûresi 222"},
+  {t:"Allah yolunda harcayanın sevabını yedi yüz kat verir.",s:"Bakara Sûresi 261"},
+  {t:"Biz ona şah damarından daha yakınız.",s:"Kâf Sûresi 16"},
+  {t:"Kim Allah'a tevekkül ederse, Allah ona yeter.",s:"Talâk Sûresi 3"},
+  {t:"Allah, iman edenleri karanlıklardan nura çıkarır.",s:"Bakara Sûresi 257"},
+  {t:"Güçlükle beraber elbette bir kolaylık vardır.",s:"Şerh Sûresi 5"},
+  {t:"Allah sabredenleri sever.",s:"Âl-i İmrân Sûresi 146"},
+  {t:"Ey insanlar! Siz Allah'a muhtaçsınız; Allah ise ganîdir.",s:"Fâtır Sûresi 15"},
+  {t:"İnsan, Rabbinin nimetlerini saymaya kalksa, sayamaz.",s:"Nahl Sûresi 18"},
+  {t:"Şüphesiz Allah'ın rahmeti, iyilik edenlerden uzak değildir.",s:"A'râf Sûresi 56"},
+  {t:"Dünyadaki hayat bir oyun ve eğlenceden ibarettir; âhiret yurdu ise gerçek hayattır.",s:"Ankebût Sûresi 64"},
+  {t:"Kulum Ben'e nasıl zannederse Ben onunla beraberim.",s:"Buhârî · Hadis-i Kudsî"},
+  {t:"Ameller niyetlere göredir.",s:"Buhârî"},
+  {t:"Din nasihattır.",s:"Müslim"},
+  {t:"Kolaylaştırın, zorlaştırmayın; müjdeleyin, ürkütmeyin.",s:"Buhârî"},
+  {t:"Sübhânallâh demek, Elhamdülillâh demek, Lâ ilâhe illallâh demek ve Allâhu Ekber demek her biri sadakadır.",s:"Buhârî"},
+  {t:"Kim Allah'a ve âhiret gününe iman ederse ya hayır konuşsun ya sussun.",s:"Buhârî"},
+  {t:"Bir topluluk Allah'ı anmak için bir araya gelirse, onları melekler kuşatır ve rahmet iner.",s:"Müslim"},
+  {t:"Allah güzeldir ve güzelliği sever.",s:"Müslim"},
+  {t:"İnsanların en hayırlısı, insanlara faydalı olandır.",s:"Tirmizî"},
+  {t:"Hayra vesile olan, onu yapan gibidir.",s:"Müslim"},
+  {t:"Dua, müminin silahıdır.",s:"Tirmizî"},
+  {t:"Ey nefsim! Hürriyetini istiyorsan, hakikî ubûdiyette kal.",s:"Risale-i Nur"},
+  {t:"İmansız geçen hayat, manasız ve ağır bir hapishane hayatıdır.",s:"Risale-i Nur · Sözler"},
+  {t:"Kalbinde zikir taşıyan, dilinde şer taşımaz.",s:"Söz"},
+  {t:"Niyet et ve başla; bereket yolda katılır.",s:"Söz"},
+  {t:"Zikirle başlayan gün, huzurla biter.",s:"Söz"},
+  {t:"Bir secde, bin kaygıyı eritir.",s:"Söz"},
+  {t:"Allah'ı anan dil, hiç öksüz kalmaz.",s:"Söz"},
+  {t:"Sabah zikri, günün nazarıdır.",s:"Söz"},
+  {t:"İstiğfarla başlayan gün, mağfiretle biter.",s:"Söz"},
+  {t:"Gözyaşıyla edilen dua, kapıda karşılıksız dönmez.",s:"Söz"},
+  {t:"Zikir, dünyanın ağırlığını hafifletir.",s:"Söz"},
+  {t:"Namazda duran eller, rahmete uzanan ellerdir.",s:"Söz"},
+  {t:"Allah'ı anmak, kalbe kurulan köprüdür.",s:"Söz"},
+  {t:"Her tespih, bir yükün hafiflemesidir.",s:"Söz"},
+  {t:"Zikir, sessizlikte yükselen duadır.",s:"Söz"},
+  {t:"Kimin dili zikirden yorulmazsa, kalbi gamdan yorulmaz.",s:"Söz"},
+  {t:"Azıcık ihlâs, dağ gibi amelden hayırlıdır.",s:"Söz"},
+  {t:"Sabahın zikri, akşamın bereketidir.",s:"Söz"},
+  {t:"Dil zikre alışırsa, kalb Allaha alışır.",s:"Söz"},
+  {t:"Huzursuzluğun ilacı secdede, gamın ilacı duadadır.",s:"Söz"},
+  {t:"Zikreden kalp, nurlu bir fenerdir.",s:"Söz"},
+  {t:"Allah anıldığı yere rahmetiyle gelir.",s:"Söz"},
+  {t:"Küçük zikirler, büyük huzurlar toplar.",s:"Söz"},
+  {t:"Namazın huzuru, dünyanın telaşına galip gelir.",s:"Söz"},
+  {t:"Zikir, günün telaşına karşı en sessiz direniştir.",s:"Söz"},
+  {t:"Kim sabah akşam zikrederse, günü onunla aydınlanır.",s:"Söz"},
+  {t:"Dua dilinden düşmüşse, umut kalbinden düşmüştür.",s:"Söz"},
+  {t:"Her secdede bir yeniden doğuş vardır.",s:"Söz"},
+  {t:"Salavatla açılan gün, kapalı kapılara takılmaz.",s:"Söz"},
+  {t:"En kısa tespih 'Sübhânallâh', en tatlı tespih 'Elhamdülillah'tır.",s:"Söz"},
+  {t:"Kalbine zikir ek, gamını biç.",s:"Söz"},
+  {t:"Zikir, kaybolduğun yerde seni bulan rehberdir.",s:"Söz"},
+  {t:"Dua, zamanından önce gelmez; ama hiç geç gelmez.",s:"Söz"},
+  {t:"Gönülden atılan 'Allah', her derde şifadır.",s:"Söz"},
+  {t:"Zikirsiz dil, boş kaptır.",s:"Söz"},
+  {t:"Her gün on zikir ekleyen, yılda bin kapı açar.",s:"Söz"}
+];
+var PRESETS=['Sübhanallah','Elhamdülillah','Allahu Ekber','Lâ ilâhe illallah','Esteğfirullah','Sübhânallâhi ve bihamdihî','Lâ havle velâ kuvvete illâ billâh','Salavat','Hasbünallâhü ve ni\'mel vekîl','Allâhümme salli alâ seyyidinâ Muhammed'];
+
+var state=null;
+var tmr={id:null,running:false,endAt:0,remaining:0,done:false};
+var sess={id:null,startTs:0};
+var qOpen=false;
+var tickH=null;
+
+function $(id){return document.getElementById(id);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n){return n.toLocaleString('tr-TR');}
+function pad2(n){return(n<10?'0':'')+n;}
+
+function dnum(y,m,d){return Math.floor(Date.UTC(y,m,d,12)/DAYMS);}
+function dnumOfTs(t){var x=new Date(t);return dnum(x.getFullYear(),x.getMonth(),x.getDate());}
+function dnumToday(){return dnumOfTs(Date.now());}
+function numToDate(n){var u=new Date(n*DAYMS);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate());}
+function fmtDay(n){return numToDate(n).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});}
+function fmtDayY(n){return numToDate(n).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});}
+function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==3)return null;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d||m<1||m>12||d<1||d>31)return null;return dnum(y,m-1,d);}
+
+function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
+function seed(){
+  var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
+  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',fs:3,fsv2:true,stat:{mode:'gun',shift:0,scope:'all',from:'',to:''}};
+}
+function normState(s){
+  if(!s||!Array.isArray(s.ziks))return seed();
+  var z=[];
+  for(var i=0;i<s.ziks.length;i++){
+    var d=s.ziks[i];
+    if(!d||!d.name)continue;
+    z.push({
+      id:String(d.id||uid()),name:String(d.name).slice(0,80),
+      goal:Math.max(0,+d.goal||0),timer:Math.max(0,+d.timer||0),base:Math.max(0,+d.base||0),
+      logs:Array.isArray(d.logs)?d.logs.filter(function(l){return l&&isFinite(+l[0])&&isFinite(+l[1]);}).map(function(l){return[+l[0],+l[1]];}) : [],
+      created:+d.created||Date.now()
+    });
+  }
+  if(!z.length)z=[newZik('Sübhanallah',{goal:33})];
+  var modes={gun:1,hafta:1,ay:1,yil:1,donem:1};
+  var st=s.stat||{};
+  return{
+    ziks:z,
+    active:zikExists(s,z)?String(s.active):z[0].id,
+    sort:['manual','name','count','new'].indexOf(s.sort)>-1?s.sort:'manual',
+    quoteOff:Math.floor(+s.quoteOff||0),
+    tab:['list','sayac','ekle','istat','yedek'].indexOf(s.tab)>-1?s.tab:'list',
+    fs:(function(){var f=parseInt(s.fs,10);if(isNaN(f))f=3;if(!s.fsv2)f+=2;return Math.min(8,Math.max(0,f));})(),
+    fsv2:true,
+    stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),scope:String(st.scope||'all'),from:String(st.from||''),to:String(st.to||'')}
+  };
+}
+function zikExists(s,z){if(!s.active)return false;for(var i=0;i<z.length;i++)if(z[i].id===s.active)return true;return false;}
+function load(){
+  try{var raw=JSON.parse(localStorage.getItem(LS));if(raw)return normState(raw);}catch(e){}
+  return seed();
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+
+function zikById(id){for(var i=0;i<state.ziks.length;i++)if(state.ziks[i].id===id)return state.ziks[i];return null;}
+function active(){return zikById(state.active)||state.ziks[0]||null;}
+function count(z){var s=z.base||0;for(var i=0;i<z.logs.length;i++)s+=z.logs[i][1];return Math.max(0,s);}
+function todayCount(z){var n=dnumToday(),s=0;for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])===n)s+=z.logs[i][1];return Math.max(0,s);}
+function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
+function logCount(z){return z.logs.length;}
+function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var i=0;i<z.logs.length;i++)if(z.logs[i][0]>=sess.startTs)s+=z.logs[i][1];return Math.max(0,s);}
+function scopeZiks(){if(state.stat.scope==='all')return state.ziks;var z=zikById(state.stat.scope);return z?[z]:state.ziks;}
+
+function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
+function progressBar(pct){
+  var p=Math.max(0,Math.min(100,pct||0));
+  return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+stageColor(p)+'"></div></div>';
+}
+var FSTEPS=[10,12,14,16,18,20,22,24,26],gmMode='siz';
+function applyFont(){document.documentElement.style.fontSize=FSTEPS[state.fs]+'px';}
+function renderFsDots(){
+  var h='';
+  for(var i=0;i<FSTEPS.length;i++)h+='<i style="'+(i<=state.fs?'background:var(--gold)':'')+'"></i>';
+  $('fsDots').innerHTML=h;
+}
+function spreadLogs(z,amount,a,b){
+  var days=b-a+1,per=Math.floor(amount/days),rem=amount-per*days;
+  for(var d=0;d<days;d++){
+    var n=per+(d===days-1?rem:0);
+    if(n>0){var ts=numToDate(a+d);ts.setHours(12,0,0,0);z.logs.push([ts.getTime(),n]);}
+  }
+}
+function gmFieldsHtml(){
+  if(gmMode==='tarih')return'<div class="row"><input type="number" id="gmAmt" min="1" placeholder="miktar"></div>'
+    +'<div class="row" style="margin-top:8px"><input type="date" id="gmFrom"><input type="date" id="gmTo"></div>'
+    +'<button class="btn gold wide" style="margin-top:8px" data-act="datedadd" type="button">Yükle</button>';
+  return'<div class="row"><input type="number" id="baseIn" min="1" placeholder="miktar">'
+    +'<button class="btn gold wide" data-act="baseadd" type="button">Yükle</button></div>';
+}
+function futureConfirm(b){
+  if(b<=dnumToday())return true;
+  return confirm('Bitiş tarihi bugünden sonra. Gelecek günlere dağıtılan okumalar o gün geldiğinde istatistikte görünür. Devam edilsin mi?');
+}
+
+function periodInfo(){
+  var m=state.stat.mode,sh=state.stat.shift,t=dnumToday();
+  if(m==='gun'){var n=t+sh;return{from:n,to:n,label:fmtDayY(n)};}
+  if(m==='hafta'){var dow=(numToDate(t).getDay()+6)%7,ws=t-dow+sh*7;return{from:ws,to:ws+6,label:fmtDay(ws)+' – '+fmtDay(ws+6)};}
+  if(m==='ay'){var d0=numToDate(t),y=d0.getFullYear(),mo=d0.getMonth()+sh,ny=y+Math.floor(mo/12),nm=((mo%12)+12)%12,s=dnum(ny,nm,1),len=new Date(ny,nm+1,0).getDate();return{from:s,to:s+len-1,label:MN[nm]+' '+ny};}
+  if(m==='yil'){var y2=numToDate(t).getFullYear()+sh,s2=dnum(y2,0,1),len2=(y2%4===0&&(y2%100!==0||y2%400===0))?366:365;return{from:s2,to:s2+len2-1,label:String(y2)};}
+  var f=parseYmd(state.stat.from),tt=parseYmd(state.stat.to);
+  if(f===null||tt===null||tt<f)return null;
+  return{from:f,to:tt,label:fmtDayY(f)+' – '+fmtDayY(tt)};
+}
+function chartData(rg){
+  var out=[],i,a,b,d,len;
+  var m=state.stat.mode;
+  if(m==='gun'){for(i=6;i>=0;i--){d=rg.to-i;out.push({label:DN[(numToDate(d).getDay()+6)%7],v:scopeSum(d,d)});}return out;}
+  if(m==='hafta'){for(i=0;i<7;i++){d=rg.from+i;out.push({label:DN[(numToDate(d).getDay()+6)%7],v:scopeSum(d,d)});}return out;}
+  if(m==='ay'){for(d=rg.from;d<=rg.to;d++)out.push({label:String(numToDate(d).getDate()),v:scopeSum(d,d)});return out;}
+  if(m==='yil'){var y=numToDate(rg.from).getFullYear();
+    for(i=0;i<12;i++){a=dnum(y,i,1);b=dnum(y,i+1,1)-1;out.push({label:MN[i],v:scopeSum(a,b)});}return out;}
+  var days=rg.to-rg.from+1;
+  if(days<=62){for(d=rg.from;d<=rg.to;d++)out.push({label:fmtDay(d),v:scopeSum(d,d)});return out;}
+  var d0=numToDate(rg.from),cur=new Date(d0.getFullYear(),d0.getMonth(),1);
+  while(true){a=dnum(cur.getFullYear(),cur.getMonth(),1);b=dnum(cur.getFullYear(),cur.getMonth()+1,1)-1;
+    out.push({label:MN[cur.getMonth()]+' '+String(cur.getFullYear()).slice(2),v:scopeSum(a,b)});
+    if(b>=rg.to)break;
+    cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);}
+  return out;
+}
+function scopeSum(a,b){var z=scopeZiks(),s=0;for(var i=0;i<z.length;i++)s+=sumDayRange(z[i],a,b);return s;}
+
+function drawChart(cv,data){
+  if(!cv)return;
+  var dpr=window.devicePixelRatio||1,W=cv.clientWidth||320,H=190;
+  cv.width=W*dpr;cv.height=H*dpr;
+  var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(!data.length)return;
+  var max=1;for(var i=0;i<data.length;i++)if(data[i].v>max)max=data[i].v;
+  var padL=4,padR=4,padT=20,padB=18,iw=(W-padL-padR)/data.length,bw=Math.min(iw*0.72,44);
+  var every=Math.ceil(data.length/9);
+  for(i=0;i<data.length;i++){
+    var it=data[i],bh=(H-padT-padB)*(it.v/max),x=padL+i*iw+(iw-bw)/2,y=H-padB-bh;
+    ctx.fillStyle=it.v>0?stageColor(it.v/max*100):'rgba(255,255,255,.08)';
+    ctx.fillRect(x,y,bw,Math.max(bh,2));
+    ctx.textAlign='center';ctx.font='10px system-ui';
+    if(it.v>0){ctx.fillStyle='#eef2fb';ctx.fillText(fmt(it.v),x+bw/2,Math.max(y-4,10));}
+    if(i%every===0){ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillText(it.label,padL+i*iw+iw/2,H-5);}
+  }
+  if(!data.some(function(d){return d.v>0;})){ctx.fillStyle='rgba(255,255,255,.45)';ctx.textAlign='center';ctx.fillText('Bu dönemde kayıt yok',W/2,H/2);}
+}
+
+function addLog(z,n){z.logs.push([Date.now(),n]);save();}
+
+function renderQuote(){
+  var qc=$('qcard');
+  qc.style.display=qOpen?'block':'none';
+  var sb=$('sBtn');if(sb)sb.className='sbtn'+(qOpen?' on':'');
+  if(!qOpen)return;
+  var n=QUOTES.length;
+  var base=Math.floor(Date.now()/DAYMS)+state.quoteOff;
+  var q=QUOTES[((base%n)+n)%n];
+  var d=new Date(Date.now()+state.quoteOff*DAYMS);
+  $('qDay').textContent='Günün Sözü ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  $('qList').innerHTML='<div class="qi">“'+esc(q.t)+'”<span>— '+esc(q.s)+'</span></div>';
+}
+function render(){
+  renderQuote();
+  var tabs=document.querySelectorAll('#tbar button');
+  for(var i=0;i<tabs.length;i++)tabs[i].className=(tabs[i].getAttribute('data-tab')===state.tab?'on':'');
+  var secs=document.querySelectorAll('main section');
+  for(var j=0;j<secs.length;j++)secs[j].className='';
+  var sec=$('s-'+state.tab);
+  if(sec)sec.className='active';
+  if(state.tab==='list')renderList();
+  else if(state.tab==='sayac')renderSayac();
+  else if(state.tab==='ekle')renderEkle();
+  else if(state.tab==='istat')renderIstat();
+  else if(state.tab==='yedek')renderYedek();
+}
+
+function sortedZiks(){
+  var a=state.ziks.slice();
+  if(state.sort==='name')a.sort(function(x,y){return x.name.localeCompare(y.name,'tr');});
+  else if(state.sort==='count')a.sort(function(x,y){return count(y)-count(x);});
+  else if(state.sort==='new')a.sort(function(x,y){return y.created-x.created;});
+  return a;
+}
+function renderList(){
+  var h='<div class="card"><label style="margin:0">Sıralama</label><div class="row" style="margin-top:6px">'
+    +'<select id="sortSel" data-ch="sort">'
+    +'<option value="manual"'+(state.sort==='manual'?' selected':'')+'>Elle (keyfine göre ▲▼)</option>'
+    +'<option value="name"'+(state.sort==='name'?' selected':'')+'>İsme göre (A-Z)</option>'
+    +'<option value="count"'+(state.sort==='count'?' selected':'')+'>Sayıya göre (çok→az)</option>'
+    +'<option value="new"'+(state.sort==='new'?' selected':'')+'>Son eklenen</option>'
+    +'</select></div></div>';
+  var arr=sortedZiks();
+  if(!arr.length)h+='<div class="empty">Henüz zikir yok.<br>“Ekle” sekmesinden ekleyebilirsiniz.</div>';
+  for(var i=0;i<arr.length;i++){
+    var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)+' · %'+Math.round(Math.min(100,c/z.goal*100))):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
+    h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
+      +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' zikir'+(sub?' · '+esc(sub):'')+'</div>'
+      +(z.goal>0?progressBar(c/z.goal*100):'')
+      +'</div>'
+      +(state.sort==='manual'?'<button class="ib" data-act="up" data-id="'+z.id+'" type="button">▲</button><button class="ib" data-act="down" data-id="'+z.id+'" type="button">▼</button>':'')
+      +'<button class="ib qm" data-act="rminus" data-id="'+z.id+'" type="button" title="1 sil">−</button>'
+      +'<button class="ib qp" data-act="rplus" data-id="'+z.id+'" type="button" title="1 ekle">+</button>'
+      +'<button class="ib del" data-act="del" data-id="'+z.id+'" type="button">🗑</button></div>';
+  }
+  h+='<button class="btn gold wide" data-act="tab" data-tab="ekle" type="button">➕ Yeni Zikir Ekle</button>';
+  $('s-list').innerHTML=h;
+}
+
+function timerRemain(z){
+  if(tmr.id!==z.id)return z.timer*60000;
+  if(tmr.done)return 0;
+  if(tmr.running)return Math.max(0,tmr.endAt-Date.now());
+  return tmr.remaining;
+}
+function renderSayac(){
+  var z=active();
+  if(!z){$('s-sayac').innerHTML='<div class="empty">Seçili zikir yok.<br>“Zikirler” sekmesinden bir zikir seçin.</div>';return;}
+  var c=count(z),td=todayCount(z);
+  var h='<div class="card"><h2 style="margin:0">'+esc(z.name)+'</h2>'
+    +'<div class="mut" style="margin-top:4px">Hedef '+(z.goal>0?fmt(z.goal):'yok')+' · Süre '+(z.timer>0?z.timer+' dk':'yok')
+    +'  <button class="ib" data-act="goal" data-id="'+z.id+'" type="button" title="Hedefi düzenle">🎯</button>'
+    +' <button class="ib" data-act="tedit" data-id="'+z.id+'" type="button" title="Süreyi düzenle">⏱</button></div>';
+  h+='<div class="kpi"><div><b>'+fmt(c)+'</b><span>Toplam</span></div><div><b>'+fmt(td)+'</b><span>Bugün</span></div>'
+    +(z.timer>0?'<div><b>'+fmt(sessCount(z))+'</b><span>Bu tur</span></div>':'')
+    +(z.base>0?'<div><b>'+fmt(z.base)+'</b><span>Tarihsiz</span></div>':'')+'</div>';
+  if(z.goal>0)h+=progressBar(c/z.goal*100);
+  if(z.timer>0){
+    h+='<div class="tbox"><div class="t" id="timerText"></div><div class="s" id="timerMsg"></div>'
+      +'<div class="row" style="margin-top:8px">'
+      +'<button class="btn wide" data-act="tstart" data-id="'+z.id+'" type="button">Başlat</button>'
+      +'<button class="btn ghost wide" data-act="tpause" data-id="'+z.id+'" type="button">Duraklat</button>'
+      +'<button class="btn ghost wide" data-act="treset" data-id="'+z.id+'" type="button">Sıfırla</button></div></div>';
+  }
+  h+='<button class="big" data-act="tap" type="button">'+fmt(c)+'<span class="lbl">dokun +1</span></button>'
+    +'<div class="row"><button class="btn ghost wide" data-act="minus" type="button">−1</button>'
+    +'<button class="btn ghost wide" data-act="tab" data-tab="list" type="button">Zikirler</button></div>'
+    +'<label>Dilediğin miktar ekle / sil</label><div class="row">'
+    +'<input type="number" id="amtIn" min="1" value="33">'
+    +'<button class="btn wide" data-act="amtadd" type="button">Ekle</button>'
+    +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
+    +'<label>Geçmiş okuma yükle</label>'
+    +'<div class="row"><select id="gmType" data-ch="gmtype"><option value="siz"'+(gmMode==='siz'?' selected':'')+'>Tarihsiz (toplama eklenir)</option><option value="tarih"'+(gmMode==='tarih'?' selected':'')+'>Tarih aralıklı (istatistiğe dahil)</option></select></div>'
+    +'<div id="gmFields" style="margin-top:8px">'+gmFieldsHtml()+'</div>'
+    +'<div class="mut" style="margin-top:6px">Tarihsiz okumalar grafiğe girmez; tarih aralıklı okumalar girer.</div>'
+    +'</div>';
+  $('s-sayac').innerHTML=h;
+  if(z.timer>0)updateTimerUI(z);
+}
+function updateTimerUI(z){
+  var t=$('timerText');if(!t)return;
+  var r=timerRemain(z),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);
+  t.textContent=pad2(m)+':'+pad2(s);
+  var msg=$('timerMsg');
+  if(tmr.done&&tmr.id===z.id)msg.textContent='⏰ Süre doldu! Bu turda '+fmt(sessCount(z))+' zikir.';
+  else if(tmr.running&&tmr.id===z.id)msg.textContent='Zikir saymaya devam edin…';
+  else if(tmr.id===z.id&&tmr.remaining<z.timer*60000&&!tmr.done)msg.textContent='Duraklatıldı';
+  else msg.textContent=z.timer+' dakikalık tur';
+}
+function startTimer(z){
+  if(tmr.id!==z.id||tmr.done)tmr={id:z.id,running:false,endAt:0,remaining:z.timer*60000,done:false};
+  tmr.running=true;tmr.done=false;tmr.endAt=Date.now()+tmr.remaining;
+  if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+  if(tickH===null)tickH=setInterval(onTick,250);
+  renderSayac();
+}
+function onTick(){
+  if(!tmr.running)return;
+  var z=zikById(tmr.id);
+  if(!z)return;
+  if(Date.now()>=tmr.endAt){tmr.running=false;tmr.done=true;tmr.remaining=0;renderSayac();return;}
+  var t=$('timerText');
+  if(t){var r=tmr.endAt-Date.now();t.textContent=pad2(Math.floor(r/60000))+':'+pad2(Math.floor(r%60000/1000));}
+}
+function tapZik(){
+  var z=active();if(!z)return;
+  if(z.timer>0&&tmr.id!==z.id)tmr={id:z.id,running:false,endAt:0,remaining:z.timer*60000,done:false};
+  if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+  addLog(z,1);
+  renderSayac();
+}
+function minusOne(){
+  var z=active();if(!z||count(z)<=0)return;
+  if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+  addLog(z,-1);renderSayac();
+}
+function amtChange(sign){
+  var z=active();if(!z)return;
+  var n=parseInt($('amtIn').value,10);
+  if(!n||n<=0){alert('Lütfen 1 veya daha büyük bir miktar girin.');return;}
+  if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+  addLog(z,sign*n);renderSayac();
+}
+function baseAdd(){
+  var z=active();if(!z)return;
+  var n=parseInt($('baseIn').value,10);
+  if(!n||n<=0){alert('Lütfen 1 veya daha büyük bir miktar girin.');return;}
+  z.base+=n;save();renderSayac();
+}
+
+function renderEkle(){
+  var chips='';
+  for(var i=0;i<PRESETS.length;i++)chips+='<button class="chip" data-act="preset" data-name="'+esc(PRESETS[i])+'" type="button">'+esc(PRESETS[i])+'</button>';
+  $('s-ekle').innerHTML='<div class="card"><h2>Yeni Zikir</h2><form id="addForm">'
+    +'<label>Zikir adı</label><input type="text" id="fName" required maxlength="60" placeholder="örn. Sübhanallah">'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'
+    +'<style>.chip{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer}.chip:active{background:var(--acc)}</style>'
+    +chips+'</div>'
+    +'<label>Hedef (isteğe bağlı)</label><input type="number" id="fGoal" min="1" placeholder="örn. 99">'
+    +'<label>Süre — dakika (isteğe bağlı, boş = süresiz)</label><input type="number" id="fTimer" min="1" placeholder="örn. 5">'
+    +'<label>Geçmiş okuma yükle (isteğe bağlı)</label>'
+    +'<div class="row"><label style="margin:0;display:flex;align-items:center;gap:6px;flex:1"><input type="radio" name="gm" value="siz" checked>Tarihsiz</label>'
+    +'<label style="margin:0;display:flex;align-items:center;gap:6px;flex:1"><input type="radio" name="gm" value="tarih">Tarih aralıklı</label></div>'
+    +'<div id="fGmFields" style="margin-top:8px"><input type="number" id="fBase" min="0" placeholder="Tarihsiz miktar, örn. 500"></div>'
+    +'<div style="margin-top:14px"><button class="btn gold wide" type="submit">Zikri Ekle</button></div></form>'
+    +'<div class="mut" style="margin-top:10px">Hedef ve süre sonradan Sayaç sekmesinden de ayarlanabilir.</div></div>';
+  var radios=document.querySelectorAll('input[name=gm]');
+  for(var i=0;i<radios.length;i++)radios[i].addEventListener('change',function(e){
+    $('fGmFields').innerHTML=e.target.value==='tarih'
+      ?'<div class="row"><input type="number" id="fAmt" min="1" placeholder="miktar, örn. 500"></div>'
+       +'<div class="row" style="margin-top:8px"><input type="date" id="fFrom"><input type="date" id="fTo"></div>'
+      :'<input type="number" id="fBase" min="0" placeholder="Tarihsiz miktar, örn. 500">';
+  });
+  $('addForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=$('fName').value.replace(/^\s+|\s+$/g,'');
+    if(!name)return;
+    var g=parseInt($('fGoal').value,10),t=parseInt($('fTimer').value,10);
+    var z=newZik(name,{goal:isNaN(g)?0:g,timer:isNaN(t)?0:t});
+    var r=document.querySelector('input[name=gm]:checked'),mode=r?r.value:'siz';
+    if(mode==='tarih'){
+      var n=parseInt($('fAmt').value,10),a=parseYmd($('fFrom').value),b2=$('fTo').value?parseYmd($('fTo').value):a;
+      if(!n||n<=0){alert('Geçmiş miktarını 1 veya daha büyük girin.');return;}
+      if(a===null){alert('Başlangıç tarihini seçin.');return;}
+      if(b2===null||b2<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
+      if(!futureConfirm(b2))return;
+      spreadLogs(z,n,a,b2);
+    }else{
+      var b=parseInt($('fBase').value,10);
+      if(!isNaN(b)&&b>0)z.base=b;
+    }
+    state.ziks.push(z);state.active=z.id;state.tab='sayac';save();render();
+  });
+}
+
+function renderIstat(){
+  var st=state.stat;
+  var opts='<option value="all">Tüm zikirler</option>';
+  for(var i=0;i<state.ziks.length;i++)opts+='<option value="'+state.ziks[i].id+'"'+(st.scope===state.ziks[i].id?' selected':'')+'>'+esc(state.ziks[i].name)+'</option>';
+  var modes=[['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık'],['yil','Yıllık'],['donem','Dönemsel']],mt='';
+  for(i=0;i<modes.length;i++)mt+='<button data-act="smode" data-mode="'+modes[i][0]+'" type="button" class="'+(st.mode===modes[i][0]?'on':'')+'">'+modes[i][1]+'</button>';
+  var rg=periodInfo(),h='<div class="card"><label>Kapsam</label><select data-ch="scope">'+opts+'</select>'
+    +'<div class="stabs">'+mt+'</div>';
+  if(st.mode==='donem'){
+    h+='<div class="row"><div><label>Başlangıç</label><input type="date" id="fromD" value="'+st.from+'" data-ch="from"></div>'
+      +'<div><label>Bitiş</label><input type="date" id="toD" value="'+st.to+'" data-ch="to"></div></div>';
+  }
+  h+='<div class="pnav"><button class="arrow" data-act="sprev" type="button">‹</button>'
+    +'<div class="lbl">'+(rg?rg.label:'Tarih seçin')+'</div>'
+    +'<button class="arrow" data-act="snext" type="button">›</button></div>';
+  if(rg){
+    var zs=scopeZiks(),total=0,td=0,baseSum=0;
+    for(i=0;i<zs.length;i++){total+=sumDayRange(zs[i],rg.from,rg.to);td+=todayCount(zs[i]);baseSum+=zs[i].base;}
+    h+='<div class="kpi"><div><b>'+fmt(Math.max(0,total))+'</b><span>Dönem toplamı</span></div><div><b>'+fmt(td)+'</b><span>Bugün</span></div>'
+      +(baseSum>0?'<div><b>'+fmt(baseSum)+'</b><span>Tarihsiz</span></div>':'')+'</div>'
+      +'<canvas id="chart"></canvas>';
+    if(baseSum>0)h+='<div class="mut" style="margin-top:6px">Not: Tarihsiz yüklenen geçmiş okumalar dönem grafiklerine dahil değildir.</div>';
+  }else{
+    h+='<div class="mut" style="text-align:center">Dönemsel istatistik için başlangıç ve bitiş tarihi seçin.</div>';
+  }
+  h+='</div>';
+  if(rg){
+    var zs2=scopeZiks(),br=[];
+    for(i=0;i<zs2.length;i++){var v=sumDayRange(zs2[i],rg.from,rg.to);if(v>0)br.push({n:zs2[i].name,v:v});}
+    br.sort(function(a,b){return b.v-a.v;});
+    if(br.length>1){
+      h+='<div class="card"><h2>Zikirlere göre</h2>';
+      for(i=0;i<br.length;i++)h+='<div class="br"><span>'+esc(br[i].n)+'</span><b>'+fmt(br[i].v)+'</b></div>';
+      h+='</div>';
+    }
+  }
+  $('s-istat').innerHTML=h;
+  requestAnimationFrame(function(){drawChart($('chart'),rg?chartData(rg):[]);});
+}
+
+function makeBackup(){
+  return 'BILKO ZIKIRMATIK YEDEK v1\n'+JSON.stringify({app:'bilko-zikirmatik',v:1,date:new Date().toISOString(),state:state});
+}
+function restoreFromText(txt,srcName){
+  var s=String(txt),i=s.indexOf('{'),j=s.lastIndexOf('}');
+  if(i<0||j<=i){alert('Yedek bulunamadı. Lütfen "BILKO ZIKIRMATIK YEDEK" metnini tam olarak yapıştırın.');return;}
+  var obj=null;
+  try{obj=JSON.parse(s.slice(i,j+1));}catch(e){alert('Yedek okunamadı: metnin bozulmamış olduğundan emin olun.');return;}
+  var raw=obj&&obj.state?obj.state:obj;
+  if(!raw||!Array.isArray(raw.ziks)||!raw.ziks.length){alert('Geçersiz yedek: içinde zikir bulunamadı.');return;}
+  var ns=normState(raw);
+  var nLog=0;for(var k=0;k<ns.ziks.length;k++)nLog+=ns.ziks[k].logs.length;
+  if(!confirm((srcName?srcName+': ':'')+ns.ziks.length+' zikir ve '+nLog+' okuma kaydı yüklenecek.\nMevcut tüm veriler silinecek. Onaylıyor musunuz?'))return;
+  ns.tab=state.tab;
+  state=ns;tmr={id:null,running:false,endAt:0,remaining:0,done:false};sess={id:null,startTs:0};
+  save();render();alert('Yedek başarıyla geri yüklendi ✅');
+}
+function copyText(t,okMsg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){alert(okMsg);},function(){legacyCopy(t,okMsg);});}
+  else legacyCopy(t,okMsg);
+}
+function legacyCopy(t,okMsg){
+  var ta=document.createElement('textarea');ta.value=t;
+  document.body.appendChild(ta);ta.select();
+  var ok=false;
+  try{ok=document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+  if(ok)alert(okMsg);else prompt('Kopyalayın:',t);
+}
+function renderYedek(){
+  var nLog=0;for(var i=0;i<state.ziks.length;i++)nLog+=logCount(state.ziks[i]);
+  $('s-yedek').innerHTML='<div class="card"><h2>Yedek Al</h2>'
+    +'<div class="kpi"><div><b>'+fmt(state.ziks.length)+'</b><span>Zikir</span></div><div><b>'+fmt(nLog)+'</b><span>Okuma kaydı</span></div></div>'
+    +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
+    +'<button class="btn gold wide" data-act="bkshare" type="button">📲 WhatsApp ile Paylaş</button>'
+    +'<button class="btn ghost wide" data-act="bkcopy" type="button">📋 Kopyala</button>'
+    +'<button class="btn ghost wide" data-act="bkdl" type="button">💾 Dosya İndir (.json)</button></div>'
+    +'<div class="mut" style="margin-top:10px">Paylaş menüsünden WhatsApp\'ı seçin. En kolay yol: WhatsApp\'ta kendi numaranıza sohbet açıp yedeği oraya göndermek (Kayıtlı mesajlar). Telefon değişiminde aynı metni aşağıya yapıştırarak geri yüklersiniz.</div></div>'
+    +'<div class="card"><h2>Geri Yükle</h2>'
+    +'<div class="mut">WhatsApp\'tan kaydettiğiniz yedek metnini aşağıya yapıştırın veya yedek dosyasını seçin. Mevcut verilerin yerine geçer (onay sorulur).</div>'
+    +'<textarea id="bkText" style="margin-top:8px" placeholder="BILKO ZIKIRMATIK YEDEK v1 { ... }"></textarea>'
+    +'<div class="row" style="margin-top:8px">'
+    +'<button class="btn wide" data-act="bkrestore" type="button">Geri Yükle</button>'
+    +'<label class="btn ghost wide" style="text-align:center" for="bkFile">📁 Dosya Seç</label>'
+    +'<input type="file" id="bkFile" accept=".json,.txt" data-ch="bkfile" style="display:none"></div></div>';
+}
+
+function handleClick(e){
+  var el=e.target;
+  while(el&&el!==document.body){
+    if(el.getAttribute&&el.getAttribute('data-act')){doAct(el);return;}
+    el=el.parentNode;
+  }
+}
+function doAct(el){
+  var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
+  if(act==='tab'){state.tab=el.getAttribute('data-tab');save();render();}
+  else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
+  else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
+  else if(act==='qtoggle'){qOpen=!qOpen;renderQuote();}
+  else if(act==='rplus'&&z){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,1);render();}
+  else if(act==='rminus'&&z){if(count(z)>0){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
+  else if(act==='pick'){state.active=id;state.tab='sayac';save();render();}
+  else if(act==='del'){
+    if(!z)return;
+    if(confirm('"'+z.name+'" zikri ve tüm kayıtları silinsin mi?')){
+      var arr=[];for(var i=0;i<state.ziks.length;i++)if(state.ziks[i].id!==id)arr.push(state.ziks[i]);
+      state.ziks=arr;
+      if(state.active===id)state.active=arr[0]?arr[0].id:null;
+      if(tmr.id===id)tmr={id:null,running:false,endAt:0,remaining:0,done:false};
+      if(sess.id===id)sess={id:null,startTs:0};
+      save();render();
+    }
+  }
+  else if(act==='up'||act==='down'){
+    var idx=-1;for(var j=0;j<state.ziks.length;j++)if(state.ziks[j].id===id)idx=j;
+    var k=act==='up'?idx-1:idx+1;
+    if(idx>-1&&k>=0&&k<state.ziks.length){
+      var tmp=state.ziks[idx];state.ziks[idx]=state.ziks[k];state.ziks[k]=tmp;
+      save();renderList();
+    }
+  }
+  else if(act==='tap')tapZik();
+  else if(act==='minus')minusOne();
+  else if(act==='amtadd')amtChange(1);
+  else if(act==='amtdel')amtChange(-1);
+  else if(act==='baseadd')baseAdd();
+  else if(act==='goal'&&z){
+    var v=prompt('Hedef miktar (boş veya 0 = hedefsiz):',z.goal>0?z.goal:'');
+    if(v!==null){var g=parseInt(v,10);z.goal=isNaN(g)||g<=0?0:g;save();renderSayac();renderList();}
+  }
+  else if(act==='tedit'&&z){
+    var v2=prompt('Tur süresi (dakika, boş veya 0 = süresiz):',z.timer>0?z.timer:'');
+    if(v2!==null){var t2=parseInt(v2,10);z.timer=isNaN(t2)||t2<=0?0:t2;tmr={id:null,running:false,endAt:0,remaining:0,done:false};save();renderSayac();}
+  }
+  else if(act==='preset'){$('fName').value=el.getAttribute('data-name');$('fName').focus();}
+  else if(act==='tstart'&&z)startTimer(z);
+  else if(act==='tpause'&&z){if(tmr.id===z.id&&tmr.running){tmr.remaining=Math.max(0,tmr.endAt-Date.now());tmr.running=false;renderSayac();}}
+  else if(act==='treset'&&z){tmr={id:z.id,running:false,endAt:0,remaining:z.timer*60000,done:false};sess={id:z.id,startTs:0};renderSayac();}
+  else if(act==='smode'){state.stat.mode=el.getAttribute('data-mode');state.stat.shift=0;save();renderIstat();}
+  else if(act==='sprev'){state.stat.shift--;save();renderIstat();}
+  else if(act==='snext'){state.stat.shift++;save();renderIstat();}
+  else if(act==='fsminus'){state.fs=Math.max(0,state.fs-1);applyFont();save();renderFsDots();}
+  else if(act==='fsplus'){state.fs=Math.min(FSTEPS.length-1,state.fs+1);applyFont();save();renderFsDots();}
+  else if(act==='datedadd'){
+    var z2=active();if(!z2)return;
+    var n=parseInt($('gmAmt').value,10);
+    if(!n||n<=0){alert('Lütfen 1 veya daha büyük bir miktar girin.');return;}
+    var a=parseYmd($('gmFrom').value),b=$('gmTo').value?parseYmd($('gmTo').value):a;
+    if(a===null){alert('Başlangıç tarihini seçin.');return;}
+    if(b===null||b<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
+    if(!futureConfirm(b))return;
+    spreadLogs(z2,n,a,b);save();renderSayac();
+  }
+  else if(act==='bkshare'){
+    var s=makeBackup();
+    if(navigator.share)navigator.share({title:'Bilko Zikirmatik Yedeği',text:s})['catch'](function(){});
+    else copyText(s,'Yedek kopyalandı. WhatsApp\'ı açıp kendi sohbetinize (kayıtlı mesajlar) yapıştırın.');
+  }
+  else if(act==='bkcopy')copyText(makeBackup(),'Yedek kopyalandı. WhatsApp\'ta kendinize gönderip saklayabilirsiniz.');
+  else if(act==='bkdl'){
+    try{
+      var blob=new Blob([makeBackup()],{type:'application/json'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='bilko-zikirmatik-yedek-'+new Date().toISOString().slice(0,10)+'.json';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    }catch(e){alert('İndirme başlatılamadı; Kopyala seçeneğini kullanın.');}
+  }
+  else if(act==='bkrestore'){
+    var ta=$('bkText');
+    if(ta&&ta.value.replace(/^\s+|\s+$/g,''))restoreFromText(ta.value);
+    else alert('Önce yedek metnini yapıştırın veya dosya seçin.');
+  }
+}
+function handleChange(e){
+  var el=e.target,ch=el.getAttribute&&el.getAttribute('data-ch');
+  if(!ch)return;
+  if(ch==='sort'){state.sort=el.value;save();renderList();}
+  else if(ch==='scope'){state.stat.scope=el.value;save();renderIstat();}
+  else if(ch==='from'){state.stat.from=el.value;if(state.stat.to)renderIstat();}
+  else if(ch==='to'){state.stat.to=el.value;if(state.stat.from)renderIstat();}
+  else if(ch==='gmtype'){gmMode=el.value;$('gmFields').innerHTML=gmFieldsHtml();}
+  else if(ch==='bkfile'){
+    var f=el.files&&el.files[0];
+    if(f){var r=new FileReader();r.onload=function(){restoreFromText(String(r.result),f.name);};r.readAsText(f);el.value='';}
+  }
+}
+
+function init(){
+  state=load();
+  applyFont();
+  renderFsDots();
+  if(document.addEventListener){
+    document.addEventListener('click',handleClick);
+    document.addEventListener('change',handleChange);
+    window.addEventListener('resize',function(){if(state.tab==='istat')renderIstat();});
+  }
+  render();
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
