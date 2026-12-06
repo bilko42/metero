@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bilko">
-<title>Bilko Zikirmatik</title>
+<meta name="apple-mobile-web-app-title" content="Zikirmatik">
+<title>Zikirmatik</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -132,7 +132,8 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .dellink{background:none;border:none;color:var(--red);font-size:.75rem;cursor:pointer;
   text-decoration:underline;padding:6px 10px}
 .sbtn.zplus{color:var(--gold);border-color:var(--gold)}
-.bnav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;justify-content:space-between;pointer-events:none;z-index:9}
+.bnav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:9}
+.bmid{display:flex;gap:8px;pointer-events:auto}
 .bnav .sbtn{pointer-events:auto;width:44px;height:44px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .ver{text-align:center;color:var(--mut);font-size:.65rem;opacity:.75;padding:8px 0 2px}
@@ -142,12 +143,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1>📿 Bilko Zikirmatik</h1>
-    <div class="tbtns">
-      <button class="sbtn zplus" data-act="tab" data-tab="ekle" type="button">Z+</button>
-      <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
-      <button class="sbtn" id="mBtn" data-act="mtoggle" type="button" title="Menü">M</button>
-    </div>
+    <h1>📿 Zikirmatik</h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -180,10 +176,15 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <div class="bnav">
   <button class="sbtn" id="hBack" data-act="hback" type="button">‹</button>
+  <div class="bmid">
+    <button class="sbtn zplus" data-act="tab" data-tab="ekle" type="button">Z+</button>
+    <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
+    <button class="sbtn" id="mBtn" data-act="mtoggle" type="button" title="Menü">M</button>
+  </div>
   <button class="sbtn" id="hFwd" data-act="hfwd" type="button">›</button>
 </div>
 
-<div class="ver">Bilko v4.4</div>
+<div class="ver">Zikirmatik v4.5</div>
 
 <script>
 (function(){
@@ -744,11 +745,11 @@ function renderEkle(){
 }
 
 function makeBackup(){
-  return 'BILKO ZIKIRMATIK YEDEK v1\n'+JSON.stringify({app:'bilko-zikirmatik',v:1,date:new Date().toISOString(),state:state});
+  return 'ZIKIRMATIK YEDEK v1\n'+JSON.stringify({app:'zikirmatik',v:1,date:new Date().toISOString(),state:state});
 }
 function restoreFromText(txt,srcName){
   var s=String(txt),i=s.indexOf('{'),j=s.lastIndexOf('}');
-  if(i<0||j<=i){alert('Yedek bulunamadı. Lütfen "BILKO ZIKIRMATIK YEDEK" metnini tam olarak yapıştırın.');return;}
+  if(i<0||j<=i){alert('Yedek bulunamadı. Lütfen "ZIKIRMATIK YEDEK" metnini tam olarak yapıştırın.');return;}
   var obj=null;
   try{obj=JSON.parse(s.slice(i,j+1));}catch(e){alert('Yedek okunamadı: metnin bozulmamış olduğundan emin olun.');return;}
   var raw=obj&&obj.state?obj.state:obj;
@@ -783,7 +784,7 @@ function renderYedek(){
     +'<div class="mut" style="margin-top:10px">Paylaş menüsünden WhatsApp\'ı seçin. En kolay yol: WhatsApp\'ta kendi numaranıza sohbet açıp yedeği oraya göndermek (Kayıtlı mesajlar). Telefon değişiminde aynı metni aşağıya yapıştırarak geri yüklersiniz.</div></div>'
     +'<div class="card"><h2>Geri Yükle</h2>'
     +'<div class="mut">WhatsApp\'tan kaydettiğiniz yedek metnini aşağıya yapıştırın veya yedek dosyasını seçin. Mevcut verilerin yerine geçer (onay sorulur).</div>'
-    +'<textarea id="bkText" style="margin-top:8px" placeholder="BILKO ZIKIRMATIK YEDEK v1 { ... }"></textarea>'
+    +'<textarea id="bkText" style="margin-top:8px" placeholder="ZIKIRMATIK YEDEK v1 { ... }"></textarea>'
     +'<div class="row" style="margin-top:8px">'
     +'<button class="btn wide" data-act="bkrestore" type="button">Geri Yükle</button>'
     +'<label class="btn ghost wide" style="text-align:center" for="bkFile">📁 Dosya Seç</label>'
@@ -900,7 +901,7 @@ function doAct(el){
   else if(act==='fsplus'){state.fs=Math.min(FSTEPS.length-1,state.fs+1);applyFont();save();renderFsDots();}
   else if(act==='bkshare'){
     var s=makeBackup();
-    if(navigator.share)navigator.share({title:'Bilko Zikirmatik Yedeği',text:s})['catch'](function(){});
+    if(navigator.share)navigator.share({title:'Zikirmatik Yedeği',text:s})['catch'](function(){});
     else copyText(s,'Yedek kopyalandı. WhatsApp\'ı açıp kendi sohbetinize (kayıtlı mesajlar) yapıştırın.');
   }
   else if(act==='bkcopy')copyText(makeBackup(),'Yedek kopyalandı. WhatsApp\'ta kendinize gönderip saklayabilirsiniz.');
