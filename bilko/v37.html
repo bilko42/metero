@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f1420">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bilko">
 <title>Bilko Zikirmatik</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -11,12 +16,18 @@
   --bg:#0f1420;--card:#18202f;--card2:#222c40;--line:rgba(255,255,255,.1);
   --tx:#eef2fb;--mut:#8d99b5;--gold:#e8c46a;--acc:#2fb59a;
   --red:#ef5350;--orange:#fb8c00;--yellow:#fdd835;--lgreen:#9ccc65;--dgreen:#43a047;
+  --ink-rgb:255,255,255;
+}
+html.light{
+  --bg:#eef1f6;--card:#ffffff;--card2:#e8edf4;--line:rgba(0,0,0,.12);
+  --tx:#1c2333;--mut:#5b6b85;
+  --ink-rgb:28,35,51;
 }
 html{font-size:16px}
 html,body{height:100%}
 body{
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:#111827;
+  background:var(--bg);
   color:var(--tx);min-height:100vh;max-width:520px;margin:0 auto;
   padding:14px 14px 24px;touch-action:manipulation;
 }
@@ -38,6 +49,7 @@ header h1{font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin:0}
 .fsb{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
   padding:3px 12px;font-size:.75rem;cursor:pointer}
 .fsdots i{display:inline-block;width:10px;height:5px;border-radius:99px;margin:0 2px;background:rgba(255,255,255,.15)}
+html.light .fsdots i{background:rgba(0,0,0,.18)}
 .qcard{background:var(--card);
   border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;margin-bottom:14px}
 .qcard .qtxt{text-align:center;min-width:0}
@@ -86,6 +98,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .ib.qm{color:var(--tx)}
 .ib.qp{color:#43a047;font-weight:700}
 .pbar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
+html.light .pbar{background:rgba(0,0,0,.1)}
+.celebrate{background:var(--dgreen);color:#fff;border-radius:12px;padding:10px;text-align:center;font-weight:600;margin-top:10px}
 .pfill{height:100%;border-radius:999px}
 .big{width:210px;height:210px;margin:14px auto;border-radius:50%;border:none;cursor:pointer;
   font-size:2.75rem;font-weight:700;color:#06231d;display:block;
@@ -138,6 +152,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
     <button data-act="tab" data-tab="ekle" type="button"><span class="ic">➕</span>Ekle</button>
     <button data-act="tab" data-tab="istat" type="button"><span class="ic">📊</span>İstatistik</button>
     <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
+    <button data-act="theme" type="button"><span class="ic">🌓</span>Tema</button>
   </div>
 </header>
 
@@ -162,7 +177,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
   <section id="s-yedek"></section>
 </main>
 
-<div class="ver">Bilko v4.1</div>
+<div class="ver">Bilko v4.2</div>
 
 <script>
 (function(){
@@ -352,7 +367,7 @@ function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',fs:3,fsv2:true,stat:{mode:'gun',shift:0,scope:'all',from:'',to:''}};
+  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',stat:{mode:'gun',shift:0,scope:'all',from:'',to:''}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -378,6 +393,7 @@ function normState(s){
     tab:['list','sayac','ekle','istat','yedek'].indexOf(s.tab)>-1?s.tab:'list',
     fs:(function(){var f=parseInt(s.fs,10);if(isNaN(f))f=3;if(!s.fsv2)f+=2;return Math.min(8,Math.max(0,f));})(),
     fsv2:true,
+    theme:s.theme==='acik'?'acik':'koyu',
     stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),scope:String(st.scope||'all'),from:String(st.from||''),to:String(st.to||'')}
   };
 }
@@ -457,6 +473,11 @@ function chartData(rg){
 }
 function scopeSum(a,b){var z=scopeZiks(),s=0;for(var i=0;i<z.length;i++)s+=sumDayRange(z[i],a,b);return s;}
 
+function chartInk(a){
+  var rgb='255,255,255';
+  try{var v=getComputedStyle(document.documentElement).getPropertyValue('--ink-rgb').trim();if(v)rgb=v;}catch(e){}
+  return 'rgba('+rgb+','+a+')';
+}
 function drawChart(cv,data){
   if(!cv)return;
   var dpr=window.devicePixelRatio||1,W=cv.clientWidth||320,H=190;
@@ -468,16 +489,22 @@ function drawChart(cv,data){
   var every=Math.ceil(data.length/9);
   for(i=0;i<data.length;i++){
     var it=data[i],bh=(H-padT-padB)*(it.v/max),x=padL+i*iw+(iw-bw)/2,y=H-padB-bh;
-    ctx.fillStyle=it.v>0?stageColor(it.v/max*100):'rgba(255,255,255,.08)';
+    ctx.fillStyle=it.v>0?stageColor(it.v/max*100):chartInk(.08);
     ctx.fillRect(x,y,bw,Math.max(bh,2));
     ctx.textAlign='center';ctx.font='10px system-ui';
-    if(it.v>0){ctx.fillStyle='#eef2fb';ctx.fillText(fmt(it.v),x+bw/2,Math.max(y-4,10));}
-    if(i%every===0){ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillText(it.label,padL+i*iw+iw/2,H-5);}
+    if(it.v>0){ctx.fillStyle=chartInk(1);ctx.fillText(fmt(it.v),x+bw/2,Math.max(y-4,10));}
+    if(i%every===0){ctx.fillStyle=chartInk(.5);ctx.fillText(it.label,padL+i*iw+iw/2,H-5);}
   }
-  if(!data.some(function(d){return d.v>0;})){ctx.fillStyle='rgba(255,255,255,.45)';ctx.textAlign='center';ctx.fillText('Bu dönemde kayıt yok',W/2,H/2);}
+  if(!data.some(function(d){return d.v>0;})){ctx.fillStyle=chartInk(.45);ctx.textAlign='center';ctx.fillText('Bu dönemde kayıt yok',W/2,H/2);}
 }
 
-function addLog(z,n){z.logs.push([Date.now(),n]);save();}
+function addLog(z,n){
+  var was=z.goal>0&&count(z)>=z.goal;
+  z.logs.push([Date.now(),n]);
+  if(z.goal>0&&!was&&n>0&&count(z)>=z.goal&&navigator.vibrate){try{navigator.vibrate([60,80,60]);}catch(e){}}
+  save();
+}
+function applyTheme(){document.documentElement.className=state.theme==='acik'?'light':'';}
 
 function renderQuote(){
   var qc=$('qcard');
@@ -554,6 +581,7 @@ function renderSayac(){
   h+='<div class="kpi"><div><b>'+fmt(c)+'</b><span>Toplam</span></div><div><b>'+fmt(td)+'</b><span>Bugün</span></div>'
     +(z.timer>0?'<div><b>'+fmt(sessCount(z))+'</b><span>Bu tur</span></div>':'')
     +(z.base>0?'<div><b>'+fmt(z.base)+'</b><span>Tarihsiz</span></div>':'')+'</div>';
+  if(z.goal>0&&c>=z.goal)h+='<div class="celebrate">🎉 Maşallah! Hedef tamamlandı</div>';
   if(z.goal>0)h+=progressBar(c/z.goal*100);
   if(z.timer>0){
     h+='<div class="tbox"><div class="t" id="timerText"></div><div class="s" id="timerMsg"></div>'
@@ -825,6 +853,7 @@ function doAct(el){
   else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
   else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
   else if(act==='qtoggle'){qOpen=!qOpen;renderQuote();}
+  else if(act==='theme'){state.theme=state.theme==='acik'?'koyu':'acik';applyTheme();save();render();}
   else if(act==='mtoggle'){mOpen=!mOpen;renderMenu();}
   else if(act==='rplus'&&z){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,1);render();}
   else if(act==='rminus'&&z){if(count(z)>0){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
@@ -914,6 +943,7 @@ function handleChange(e){
 function init(){
   state=load();
   hist=[{tab:state.tab,active:state.active}];hp=0;
+  applyTheme();
   applyFont();
   renderFsDots();
   if(document.addEventListener){
