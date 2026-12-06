@@ -18,9 +18,13 @@ body{
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   background:#111827;
   color:var(--tx);min-height:100vh;max-width:520px;margin:0 auto;
-  padding:14px 14px 96px;touch-action:manipulation;
+  padding:14px 14px 24px;touch-action:manipulation;
 }
-header h1{text-align:center;font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin-bottom:10px}
+header h1{font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin:0}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sbtn{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;
+  width:36px;height:36px;font-size:.95rem;font-weight:700;cursor:pointer;flex-shrink:0}
+.sbtn.on{color:var(--gold);border-color:var(--gold)}
 .fsz{display:flex;align-items:center;justify-content:center;gap:8px;margin:-2px 0 12px}
 .fsb{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
   padding:3px 12px;font-size:.75rem;cursor:pointer}
@@ -65,6 +69,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .ib{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
   width:30px;height:30px;font-size:.8rem;cursor:pointer;flex-shrink:0}
 .ib.del{color:var(--red)}
+.ib.qm{color:var(--tx)}
+.ib.qp{color:#43a047;font-weight:700}
 .pbar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
 .pfill{height:100%;border-radius:999px}
 .big{width:210px;height:210px;margin:14px auto;border-radius:50%;border:none;cursor:pointer;
@@ -90,7 +96,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .br{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--line);font-size:.8rem}
 .br:last-child{border-bottom:none}
 .br b{color:var(--gold);font-variant-numeric:tabular-nums}
-#tbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:492px;
+#tbar{position:sticky;top:0;width:100%;margin:10px 0 14px;
   display:flex;background:#1a2337;border:1px solid var(--line);border-radius:16px;padding:6px;gap:4px;
   box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:9}
 #tbar button{flex:1;background:transparent;border:none;color:var(--mut);font-size:.7rem;padding:8px 2px;
@@ -103,26 +109,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 <body>
 
 <header>
-  <h1>📿 Bilko Zikirmatik</h1>
-  <div class="qcard">
-    <button class="arrow" data-act="qprev" type="button" title="Önceki gün">‹</button>
-    <div class="qtxt"><div class="qday" id="qDay"></div><div class="qlist" id="qList"></div></div>
-    <button class="arrow" data-act="qnext" type="button" title="Sonraki gün">›</button>
-  </div>
-  <div class="fsz">
-    <button class="fsb" data-act="fsminus" type="button">A−</button>
-    <span class="fsdots" id="fsDots"></span>
-    <button class="fsb" data-act="fsplus" type="button">A+</button>
+  <div class="trow">
+    <h1>📿 Bilko Zikirmatik</h1>
+    <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
   </div>
 </header>
-
-<main>
-  <section id="s-list"></section>
-  <section id="s-sayac"></section>
-  <section id="s-ekle"></section>
-  <section id="s-istat"></section>
-  <section id="s-yedek"></section>
-</main>
 
 <nav id="tbar">
   <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -131,6 +122,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
   <button data-act="tab" data-tab="istat" type="button"><span class="ic">📊</span>İstatistik</button>
   <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
 </nav>
+
+<div class="qcard" id="qcard" style="display:none">
+  <button class="arrow" data-act="qprev" type="button" title="Önceki gün">‹</button>
+  <div class="qtxt"><div class="qday" id="qDay"></div><div class="qlist" id="qList"></div></div>
+  <button class="arrow" data-act="qnext" type="button" title="Sonraki gün">›</button>
+</div>
+<div class="fsz">
+  <button class="fsb" data-act="fsminus" type="button">A−</button>
+  <span class="fsdots" id="fsDots"></span>
+  <button class="fsb" data-act="fsplus" type="button">A+</button>
+</div>
+
+<main>
+  <section id="s-list"></section>
+  <section id="s-sayac"></section>
+  <section id="s-ekle"></section>
+  <section id="s-istat"></section>
+  <section id="s-yedek"></section>
+</main>
 
 <script>
 (function(){
@@ -273,6 +283,7 @@ var PRESETS=['Sübhanallah','Elhamdülillah','Allahu Ekber','Lâ ilâhe illallah
 var state=null;
 var tmr={id:null,running:false,endAt:0,remaining:0,done:false};
 var sess={id:null,startTs:0};
+var qOpen=false;
 var tickH=null;
 
 function $(id){return document.getElementById(id);}
@@ -292,7 +303,7 @@ function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',fs:1,stat:{mode:'gun',shift:0,scope:'all',from:'',to:''}};
+  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',fs:3,fsv2:true,stat:{mode:'gun',shift:0,scope:'all',from:'',to:''}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -316,7 +327,8 @@ function normState(s){
     sort:['manual','name','count','new'].indexOf(s.sort)>-1?s.sort:'manual',
     quoteOff:Math.floor(+s.quoteOff||0),
     tab:['list','sayac','ekle','istat','yedek'].indexOf(s.tab)>-1?s.tab:'list',
-    fs:Math.min(4,Math.max(0,isNaN(parseInt(s.fs,10))?1:parseInt(s.fs,10))),
+    fs:(function(){var f=parseInt(s.fs,10);if(isNaN(f))f=3;if(!s.fsv2)f+=2;return Math.min(8,Math.max(0,f));})(),
+    fsv2:true,
     stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),scope:String(st.scope||'all'),from:String(st.from||''),to:String(st.to||'')}
   };
 }
@@ -341,7 +353,7 @@ function progressBar(pct){
   var p=Math.max(0,Math.min(100,pct||0));
   return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+stageColor(p)+'"></div></div>';
 }
-var FSTEPS=[14,16,18,20,22],gmMode='siz';
+var FSTEPS=[10,12,14,16,18,20,22,24,26],gmMode='siz';
 function applyFont(){document.documentElement.style.fontSize=FSTEPS[state.fs]+'px';}
 function renderFsDots(){
   var h='';
@@ -419,6 +431,10 @@ function drawChart(cv,data){
 function addLog(z,n){z.logs.push([Date.now(),n]);save();}
 
 function renderQuote(){
+  var qc=$('qcard');
+  qc.style.display=qOpen?'flex':'none';
+  var sb=$('sBtn');if(sb)sb.className='sbtn'+(qOpen?' on':'');
+  if(!qOpen)return;
   var n=QUOTES.length,base=(Math.floor(Date.now()/DAYMS)+state.quoteOff)*10,h='';
   for(var i=0;i<10;i++){
     var q=QUOTES[((base+i)%n+n)%n];
@@ -461,12 +477,14 @@ function renderList(){
   var arr=sortedZiks();
   if(!arr.length)h+='<div class="empty">Henüz zikir yok.<br>“Ekle” sekmesinden ekleyebilirsiniz.</div>';
   for(var i=0;i<arr.length;i++){
-    var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
+    var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)+' · %'+Math.round(Math.min(100,c/z.goal*100))):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
       +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' zikir'+(sub?' · '+esc(sub):'')+'</div>'
       +(z.goal>0?progressBar(c/z.goal*100):'')
       +'</div>'
       +(state.sort==='manual'?'<button class="ib" data-act="up" data-id="'+z.id+'" type="button">▲</button><button class="ib" data-act="down" data-id="'+z.id+'" type="button">▼</button>':'')
+      +'<button class="ib qm" data-act="rminus" data-id="'+z.id+'" type="button" title="1 sil">−</button>'
+      +'<button class="ib qp" data-act="rplus" data-id="'+z.id+'" type="button" title="1 ekle">+</button>'
       +'<button class="ib del" data-act="del" data-id="'+z.id+'" type="button">🗑</button></div>';
   }
   h+='<button class="btn gold wide" data-act="tab" data-tab="ekle" type="button">➕ Yeni Zikir Ekle</button>';
@@ -708,6 +726,9 @@ function doAct(el){
   if(act==='tab'){state.tab=el.getAttribute('data-tab');save();render();}
   else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
   else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
+  else if(act==='qtoggle'){qOpen=!qOpen;renderQuote();}
+  else if(act==='rplus'&&z){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,1);render();}
+  else if(act==='rminus'&&z){if(count(z)>0){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
   else if(act==='pick'){state.active=id;state.tab='sayac';save();render();}
   else if(act==='del'){
     if(!z)return;
