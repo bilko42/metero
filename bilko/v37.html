@@ -144,11 +144,11 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .delrow{text-align:center;margin-top:14px}
 .dellink{background:none;border:none;color:var(--red);font-size:.75rem;cursor:pointer;
   text-decoration:underline;padding:6px 10px}
-.sbtn.zplus{color:var(--gold);border-color:var(--gold)}
+.sbtn.zplus.on,.sbtn.zbtn.on{color:var(--gold);border-color:var(--gold)}
 .bnav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:9}
 .bmid{display:flex;gap:6px;pointer-events:auto}
-.sbtn.zbtn{color:var(--gold);border-color:var(--gold)}
 .bnav .sbtn{pointer-events:auto;width:44px;height:44px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.aksa{width:100%;border-radius:12px;display:block}
 html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .hlogo{width:26px;height:26px;vertical-align:-7px;margin-right:6px;border-radius:6px}
 .ver{color:var(--mut);font-size:.72rem;font-weight:400;margin-left:6px;letter-spacing:0}
@@ -158,7 +158,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.14</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.15</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -184,6 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 </div>
 
 <main>
+  <section id="s-home"></section>
   <section id="s-list"></section>
   <section id="s-sayac"></section>
   <section id="s-ekle"></section>
@@ -194,8 +195,8 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
   <button class="sbtn" id="hBack" data-act="hback" type="button">‹</button>
   <div class="bmid">
     <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
-    <button class="sbtn zplus" data-act="tab" data-tab="ekle" type="button">Z+</button>
-    <button class="sbtn zbtn" data-act="tab" data-tab="list" type="button">Z</button>
+    <button class="sbtn zplus" id="zpBtn" data-act="tab" data-tab="ekle" type="button">Z+</button>
+    <button class="sbtn zbtn" id="zBtn" data-act="tab" data-tab="list" type="button">Z</button>
     <button class="sbtn" id="mBtn" data-act="mtoggle" type="button" title="Menü">M</button>
   </div>
   <button class="sbtn" id="hFwd" data-act="hfwd" type="button">›</button>
@@ -359,6 +360,17 @@ function applyView(){
   state.tab=v.tab;
   mOpen=false;save();render();
 }
+function renderBar(){
+  var zp=$('zpBtn'),zb=$('zBtn');
+  if(zp)zp.className='sbtn zplus'+(state.tab==='ekle'?' on':'');
+  if(zb)zb.className='sbtn zbtn'+(state.tab==='list'?' on':'');
+}
+function renderHome(){
+  var el=$('s-home');if(!el)return;
+  el.innerHTML='<div class="card" style="padding:8px"><img class="aksa" src="aksa.jpg" alt="Mescid-i Aksa">'
+    +'<div style="margin-top:8px;font-weight:700;text-align:center;font-size:1.05rem">🕌 Mescid-i Aksa</div>'
+    +'<div class="mut" style="margin-top:4px;text-align:center">S günlük söz · Z+ ekle · Z zikirler · M menü</div></div>';
+}
 function renderNav(){
   var hb=$('hBack'),hf=$('hFwd');
   if(hb)hb.className='sbtn'+(hp>0?'':' dim');
@@ -413,7 +425,7 @@ function normState(s){
     active:zikExists(s,z)?String(s.active):z[0].id,
     sort:'manual',
     quoteOff:Math.floor(+s.quoteOff||0),
-    tab:['list','sayac','ekle','yedek'].indexOf(s.tab)>-1?s.tab:'list',
+    tab:['home','list','sayac','ekle','yedek'].indexOf(s.tab)>-1?s.tab:'home',
     fs:(function(){var f=parseInt(s.fs,10);if(isNaN(f))f=3;if(!s.fsv2)f+=2;return Math.min(8,Math.max(0,f));})(),
     fsv2:true,
     theme:s.theme==='acik'?'acik':'koyu',
@@ -649,12 +661,14 @@ function renderMenu(){
 function render(){
   renderQuote();
   renderMenu();
+  renderBar();
   renderNav();
   var secs=document.querySelectorAll('main section');
   for(var j=0;j<secs.length;j++)secs[j].className='';
   var sec=$('s-'+state.tab);
   if(sec)sec.className='active';
-  if(state.tab==='list')renderList();
+  if(state.tab==='home')renderHome();
+  else if(state.tab==='list')renderList();
   else if(state.tab==='sayac')renderSayac();
   else if(state.tab==='ekle')renderEkle();
   else if(state.tab==='yedek')renderYedek();
@@ -959,7 +973,7 @@ function handleClick(e){
 }
 function doAct(el){
   var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
-  if(act==='tab'){state.tab=el.getAttribute('data-tab');mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
+  if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
   else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
   else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
   else if(act==='qtoggle'){qOpen=!qOpen;renderQuote();}
@@ -1042,7 +1056,7 @@ function handleChange(e){
 
 function init(){
   state=load();
-  state.tab='list';
+  state.tab='home';
   hist=[{tab:state.tab,active:state.active}];hp=0;
   applyTheme();
   applyFont();
