@@ -158,7 +158,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.15</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.16</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -367,8 +367,15 @@ function renderBar(){
 }
 function renderHome(){
   var el=$('s-home');if(!el)return;
-  el.innerHTML='<div class="card" style="padding:8px"><img class="aksa" src="aksa.jpg" alt="Mescid-i Aksa">'
-    +'<div style="margin-top:8px;font-weight:700;text-align:center;font-size:1.05rem">🕌 Mescid-i Aksa</div>'
+  var day=Math.floor(Date.now()/DAYMS);
+  var i=((day+state.photoOff)%PHOTOS.length+PHOTOS.length)%PHOTOS.length;
+  var p=PHOTOS[i];
+  el.innerHTML='<div class="card" style="padding:8px"><img class="aksa" src="'+p.f+'" alt="'+esc(p.t)+'">'
+    +'<div class="row" style="margin-top:8px;justify-content:center;align-items:center;gap:10px">'
+    +'<button class="fsb" data-act="pprev" type="button" aria-label="\u00d6nceki foto">\u2039</button>'
+    +'<div style="text-align:center"><div style="font-weight:700;font-size:1.05rem">🕌 '+esc(p.t)+'</div>'
+    +'<div class="mut" style="font-size:.8rem">'+(i+1)+' / '+PHOTOS.length+' \u00b7 her g\u00fcn bir foto</div></div>'
+    +'<button class="fsb" data-act="pnext" type="button" aria-label="Sonraki foto">\u203a</button></div>'
     +'<div class="mut" style="margin-top:4px;text-align:center">S günlük söz · Z+ ekle · Z zikirler · M menü</div></div>';
 }
 function renderNav(){
@@ -402,7 +409,7 @@ function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',stat:{mode:'gun',shift:0,from:'',to:''}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',stat:{mode:'gun',shift:0,from:'',to:''}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -424,6 +431,7 @@ function normState(s){
     ziks:z,
     active:zikExists(s,z)?String(s.active):z[0].id,
     sort:'manual',
+    photoOff:Math.max(0,+s.photoOff||0),
     quoteOff:Math.floor(+s.quoteOff||0),
     tab:['home','list','sayac','ekle','yedek'].indexOf(s.tab)>-1?s.tab:'home',
     fs:(function(){var f=parseInt(s.fs,10);if(isNaN(f))f=3;if(!s.fsv2)f+=2;return Math.min(8,Math.max(0,f));})(),
@@ -608,6 +616,15 @@ function addLog(z,n){
   }
   save();
 }
+var PHOTOS=[
+  {f:'aksa.jpg',t:'Kubbet-i Sahra'},
+  {f:'aksa-qibli.jpg',t:'Mescid-i Aksa'},
+  {f:'aksa-avlu.jpg',t:'Aksa avlusu'},
+  {f:'aksa-sabah.jpg',t:'G\u00fcn do\u011fumunda Kubbet-i Sahra'},
+  {f:'aksa-siluet.jpg',t:'Kudüs silüeti'},
+  {f:'aksa-gece.jpg',t:'Kubbet-i Sahra \u2014 gece'},
+  {f:'aksa-zeytin.jpg',t:'Zeytinda\u011f\u0131ndan Aksa'}
+];
 var notifAsked=false;
 function askNotif(){
   if(notifAsked)return;notifAsked=true;
@@ -976,6 +993,8 @@ function doAct(el){
   if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
   else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
   else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
+  else if(act==='pprev'){state.photoOff--;save();renderHome();}
+  else if(act==='pnext'){state.photoOff++;save();renderHome();}
   else if(act==='qtoggle'){qOpen=!qOpen;renderQuote();}
   else if(act==='theme'){state.theme=state.theme==='acik'?'koyu':'acik';applyTheme();save();render();}
   else if(act==='mtoggle'){mOpen=!mOpen;renderMenu();}
