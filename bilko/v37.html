@@ -133,7 +133,8 @@ html.light .pbar{background:rgba(0,0,0,.1)}
   text-decoration:underline;padding:6px 10px}
 .sbtn.zplus{color:var(--gold);border-color:var(--gold)}
 .bnav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:9}
-.bmid{display:flex;gap:8px;pointer-events:auto}
+.bmid{display:flex;gap:6px;pointer-events:auto}
+.sbtn.zbtn{color:var(--gold);border-color:var(--gold)}
 .bnav .sbtn{pointer-events:auto;width:44px;height:44px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .hlogo{width:26px;height:26px;vertical-align:-7px;margin-right:6px;border-radius:6px}
@@ -144,7 +145,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.7</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.8</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -178,8 +179,9 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 <div class="bnav">
   <button class="sbtn" id="hBack" data-act="hback" type="button">‹</button>
   <div class="bmid">
-    <button class="sbtn zplus" data-act="tab" data-tab="ekle" type="button">Z+</button>
     <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
+    <button class="sbtn zplus" data-act="tab" data-tab="ekle" type="button">Z+</button>
+    <button class="sbtn zbtn" data-act="tab" data-tab="list" type="button">Z</button>
     <button class="sbtn" id="mBtn" data-act="mtoggle" type="button" title="Menü">M</button>
   </div>
   <button class="sbtn" id="hFwd" data-act="hfwd" type="button">›</button>
