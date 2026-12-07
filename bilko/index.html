@@ -155,7 +155,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.10</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.11</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -451,6 +451,7 @@ function spreadLogs(z,amount,a,b){
     if(n){var ts=numToDate(a+d);ts.setHours(12,0,0,0);z.logs.push([ts.getTime(),n]);}
   }
 }
+function ymdOf(n){var d=numToDate(n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function futureConfirm(b){
   if(b<=dnumToday())return true;
   return confirm('Bitiş tarihi bugünden sonra. Gelecek günlere dağıtılan okumalar o gün geldiğinde istatistikte görünür. Devam edilsin mi?');
@@ -469,8 +470,8 @@ function addFlowHtml(){
     +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
     +'<button class="dellink" data-act="addclose" type="button" style="color:var(--mut)">Vazgeç</button></div>';
   return'<div class="tbox" style="margin:10px 0 0"><div class="mut" style="margin-bottom:8px">Tarihli: istatistiğe ve grafiğe dahil edilir.</div>'
-    +'<div class="row"><div style="flex:1"><label style="margin:0 0 4px">Başlangıç</label><input type="date" id="addFrom"></div>'
-    +'<div style="flex:1"><label style="margin:0 0 4px">Bitiş</label><input type="date" id="addTo"></div></div>'
+    +'<div class="row"><div style="flex:1"><label style="margin:0 0 4px">Başlangıç</label><input type="date" id="addFrom" value="'+ymdOf(dnumToday())+'"></div>'
+    +'<div style="flex:1"><label style="margin:0 0 4px">Bitiş</label><input type="date" id="addTo" value="'+ymdOf(dnumToday())+'"></div></div>'
     +'<div class="row" style="margin-top:8px"><input type="number" id="amtIn" min="1" value="33">'
     +'<button class="btn wide" data-act="amtadd" type="button">Ekle</button>'
     +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
@@ -747,7 +748,7 @@ function renderEkle(){
   for(var i=0;i<radios.length;i++)radios[i].addEventListener('change',function(e){
     $('fGmFields').innerHTML=e.target.value==='tarih'
       ?'<div class="row"><input type="number" id="fAmt" min="1" placeholder="miktar, örn. 500"></div>'
-       +'<div class="row" style="margin-top:8px"><input type="date" id="fFrom"><input type="date" id="fTo"></div>'
+       +'<div class="row" style="margin-top:8px"><input type="date" id="fFrom" value="'+ymdOf(dnumToday())+'"><input type="date" id="fTo" value="'+ymdOf(dnumToday())+'"></div>'
       :'<input type="number" id="fBase" min="0" placeholder="Tarihsiz miktar, örn. 500">';
   });
   $('addForm').addEventListener('submit',function(e){
@@ -970,7 +971,11 @@ function init(){
   if(document.addEventListener){
     document.addEventListener('click',handleClick);
     document.addEventListener('change',handleChange);
-    window.addEventListener('resize',function(){if(state.tab==='sayac')renderSayac();});
+    window.addEventListener('resize',function(){
+      var ae=document.activeElement;
+      if(ae&&ae.tagName&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))return;
+      if(state.tab==='sayac')renderSayac();
+    });
     var sl=$('s-list');
     sl.addEventListener('touchstart',dragStart,{passive:true});
     document.addEventListener('touchmove',dragMove,{passive:false});
