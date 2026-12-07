@@ -155,7 +155,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.11</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.12</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -551,19 +551,19 @@ function renderQuote(){
   $('qDay').textContent='Günün Sözü ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
   $('qList').innerHTML='<div class="qi">“'+esc(q.t)+'”<span>— '+esc(q.s)+'</span></div>';
 }
-function updateSwLine(){
+function paintSwLine(el,cached){
+  if(!el)return;
+  if(!cached&&navigator.onLine!==false){el.className='swline wait';el.textContent='⏳ Bir kez internetli aç, kaydedilsin';return;}
+  if(navigator.onLine===false){el.className='swline wait';el.textContent='📴 Çevrimdışı';}
+  else{el.className='swline ok';el.textContent='🌐 Çevrimiçi';}
+}
+function setSwLine(){
   var el=$('swLine');if(!el)return;
   if(!('serviceWorker' in navigator)){el.className='swline wait';el.textContent='📴 Bu tarayıcı çevrimdışı desteklemiyor';return;}
-  if(navigator.serviceWorker.controller){el.className='swline ok';el.textContent='✅ Çevrimdışı kullanıma hazır';return;}
-  if(window.caches&&caches.has){
-    caches.has('zikirmatik-v1').then(function(ok){
-      if(!el)return;
-      el.className=ok?'swline ok':'swline wait';
-      el.textContent=ok?'✅ Çevrimdışı kullanıma hazır':'⏳ Bir kez internetli aç, kaydedilsin';
-    })['catch'](function(){el.className='swline wait';el.textContent='⏳ Bir kez internetli aç, kaydedilsin';});
-  }else{
-    el.className='swline wait';el.textContent='⏳ Bir kez internetli aç, kaydedilsin';
-  }
+  var cached=!!navigator.serviceWorker.controller;
+  if(!cached&&window.caches&&caches.has){
+    caches.has('zikirmatik-v1').then(function(ok){paintSwLine($('swLine'),ok);})['catch'](function(){paintSwLine($('swLine'),false);});
+  }else paintSwLine(el,cached);
 }
 function renderMenu(){
   var mm=$('mmenu');
@@ -571,7 +571,7 @@ function renderMenu(){
   var mb=$('mBtn');if(mb)mb.className='sbtn'+(mOpen?' on':'');
   var its=mm.getElementsByTagName('button');
   for(var i=0;i<its.length;i++)its[i].className=(its[i].getAttribute('data-tab')===state.tab?'on':'');
-  updateSwLine();
+  setSwLine();
 }
 function render(){
   renderQuote();
@@ -976,6 +976,8 @@ function init(){
       if(ae&&ae.tagName&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))return;
       if(state.tab==='sayac')renderSayac();
     });
+    window.addEventListener('online',function(){setSwLine();});
+    window.addEventListener('offline',function(){setSwLine();});
     var sl=$('s-list');
     sl.addEventListener('touchstart',dragStart,{passive:true});
     document.addEventListener('touchmove',dragMove,{passive:false});
