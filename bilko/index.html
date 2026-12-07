@@ -110,6 +110,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .pbar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
 html.light .pbar{background:rgba(0,0,0,.1)}
 .celebrate{background:var(--dgreen);color:#fff;border-radius:12px;padding:10px;text-align:center;font-weight:600;margin-top:10px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bdg{font-size:.78rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.bdg.on{color:var(--gold);border-color:var(--gold);background:var(--card2)}
 .pfill{height:100%;border-radius:999px}
 .big{width:210px;height:210px;margin:14px auto;border-radius:50%;border:none;cursor:pointer;
   font-size:2.75rem;font-weight:700;color:#06231d;display:block;
@@ -155,7 +158,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.13</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.14</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -403,7 +406,7 @@ function normState(s){
     });
   }
   if(!z.length)z=[newZik('Sübhanallah',{goal:33})];
-  var modes={gun:1,hafta:1,ay:1,yil:1,donem:1};
+  var modes={gun:1,hafta:1,ay:1,yil:1,donem:1,harita:1};
   var st=s.stat||{};
   return{
     ziks:z,
@@ -428,6 +431,32 @@ function zikById(id){for(var i=0;i<state.ziks.length;i++)if(state.ziks[i].id===i
 function active(){return zikById(state.active)||state.ziks[0]||null;}
 function count(z){var s=z.base||0;for(var i=0;i<z.logs.length;i++)s+=z.logs[i][1];return Math.max(0,s);}
 function todayAll(){var t=dnumToday(),s=0;for(var i=0;i<state.ziks.length;i++){var L=state.ziks[i].logs;for(var j=0;j<L.length;j++)if(dnumOfTs(L[j][0])===t&&L[j][1]>0)s+=L[j][1];}return s;}
+function badgesOf(){
+  var tot=0,i,best=0,goalDone=false;
+  for(i=0;i<state.ziks.length;i++){
+    tot+=count(state.ziks[i]);
+    var sr=streakOf(state.ziks[i]);if(sr>best)best=sr;
+    var zz=state.ziks[i];
+    if(zz.goal>0&&count(zz)>=zz.goal)goalDone=true;
+  }
+  return[
+    {ic:'🥇',t:'İlk 100',ok:tot>=100},
+    {ic:'🥈',t:'İlk 1.000',ok:tot>=1000},
+    {ic:'🥉',t:'İlk 10.000',ok:tot>=10000},
+    {ic:'🔥',t:'7 gün seri',ok:best>=7},
+    {ic:'⚡',t:'30 gün seri',ok:best>=30},
+    {ic:'🏁',t:'Hedef avcısı',ok:goalDone}
+  ];
+}
+function streakOf(z){
+  var set={},i;
+  for(i=0;i<z.logs.length;i++)if(z.logs[i][1]>0)set[dnumOfTs(z.logs[i][0])]=1;
+  var t=dnumToday();
+  if(!set[t])t--;
+  var n=0;
+  while(set[t]){n++;t--;}
+  return n;
+}
 function todayCount(z){var n=dnumToday(),s=0;for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])===n)s+=z.logs[i][1];return Math.max(0,s);}
 function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
 function logCount(z){return z.logs.length;}
@@ -484,6 +513,7 @@ function periodInfo(){
   if(m==='hafta'){var dow=(numToDate(t).getDay()+6)%7,ws=t-dow+sh*7;return{from:ws,to:ws+6,label:fmtDay(ws)+' – '+fmtDay(ws+6)};}
   if(m==='ay'){var d0=numToDate(t),y=d0.getFullYear(),mo=d0.getMonth()+sh,ny=y+Math.floor(mo/12),nm=((mo%12)+12)%12,s=dnum(ny,nm,1),len=new Date(ny,nm+1,0).getDate();return{from:s,to:s+len-1,label:MN[nm]+' '+ny};}
   if(m==='yil'){var y2=numToDate(t).getFullYear()+sh,s2=dnum(y2,0,1),len2=(y2%4===0&&(y2%100!==0||y2%400===0))?366:365;return{from:s2,to:s2+len2-1,label:String(y2)};}
+  if(m==='harita'){var y3=numToDate(t).getFullYear()+sh,a3=dnum(y3,0,1),b3=dnum(y3,12,1)-1;return{from:a3,to:b3,label:y3+' yılı'};}
   var f=parseYmd(state.stat.from),tt=parseYmd(state.stat.to);
   if(f===null||tt===null||tt<f)return null;
   return{from:f,to:tt,label:fmtDayY(f)+' – '+fmtDayY(tt)};
@@ -494,6 +524,7 @@ function chartData(rg){
   if(m==='gun'){for(i=6;i>=0;i--){d=rg.to-i;out.push({label:DN[(numToDate(d).getDay()+6)%7],v:scopeSum(d,d)});}return out;}
   if(m==='hafta'){for(i=0;i<7;i++){d=rg.from+i;out.push({label:DN[(numToDate(d).getDay()+6)%7],v:scopeSum(d,d)});}return out;}
   if(m==='ay'){for(d=rg.from;d<=rg.to;d++)out.push({label:String(numToDate(d).getDate()),v:scopeSum(d,d)});return out;}
+  if(m==='harita'){for(d=rg.from;d<=rg.to;d++)out.push({label:fmtDay(d),v:scopeSum(d,d)});return out;}
   if(m==='yil'){var y=numToDate(rg.from).getFullYear();
     for(i=0;i<12;i++){a=dnum(y,i,1);b=dnum(y,i+1,1)-1;out.push({label:MN[i],v:scopeSum(a,b)});}return out;}
   var days=rg.to-rg.from+1;
@@ -511,6 +542,30 @@ function chartInk(a){
   var rgb='255,255,255';
   try{var v=getComputedStyle(document.documentElement).getPropertyValue('--ink-rgb').trim();if(v)rgb=v;}catch(e){}
   return 'rgba('+rgb+','+a+')';
+}
+function drawHeat(cv,rg){
+  if(!cv)return;
+  var dpr=window.devicePixelRatio||1,W=cv.clientWidth||320,H=190;
+  cv.width=W*dpr;cv.height=H*dpr;
+  var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  var padL=2,padT=16,cols=53,rows=7,gap=2;
+  var cw=(W-padL-4)/cols,chh=(H-padT-16)/rows;
+  var y=numToDate(rg.from).getFullYear();
+  var start=rg.from-((numToDate(rg.from).getDay()+6)%7);
+  var maxv=1,d,v;
+  for(d=rg.from;d<=rg.to;d++){v=scopeSum(d,d);if(v>maxv)maxv=v;}
+  var ML=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],ml={};
+  for(d=rg.from;d<=rg.to;d++){var mo=numToDate(d).getMonth();if(ml[mo]===undefined)ml[mo]=d;}
+  ctx.font='9px system-ui';ctx.textAlign='left';
+  for(var k=0;k<12;k++){if(ml[k]!==undefined){var col=Math.floor((ml[k]-start)/7);ctx.fillStyle=chartInk(.5);ctx.fillText(ML[k],padL+col*cw,padT-5);}}
+  for(d=rg.from;d<=rg.to;d++){
+    var idx=d-start,col2=Math.floor(idx/7),row=(numToDate(d).getDay()+6)%7;
+    v=scopeSum(d,d);
+    ctx.fillStyle=v>0?stageColor(v/maxv*100):chartInk(.08);
+    ctx.fillRect(padL+col2*cw,padT+row*chh,Math.max(cw-gap,1),Math.max(chh-gap,1));
+  }
+  ctx.fillStyle=chartInk(.7);ctx.textAlign='center';
+  ctx.fillText(fmt(scopeSum(rg.from,rg.to))+' · '+y+' toplam',W/2,H-4);
 }
 function drawChart(cv,data){
   if(!cv)return;
@@ -619,6 +674,8 @@ function renderList(){
   else if(todayAll()===0)h+='<div class="tbox" style="margin:0 0 10px">📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!</div>';
   for(var i=0;i<arr.length;i++){
     var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)+' · %'+Math.round(Math.min(100,c/z.goal*100))):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
+    var sr=streakOf(z);
+    if(sr>=2)sub=(sub?sub+' · ':'')+'🔥 '+sr+' gün';
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
       +'<span class="grip">⠿</span>'
       +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' zikir'+(sub?' · '+esc(sub):'')+'</div>'
@@ -649,6 +706,9 @@ function renderSayac(){
     +(z.base>0?'<div><b>'+fmt(z.base)+'</b><span>Tarihsiz</span></div>':'')+'</div>';
   if(z.goal>0&&c>=z.goal)h+='<div class="celebrate">🎉 Maşallah! Hedef tamamlandı</div>';
   if(z.goal>0)h+=progressBar(c/z.goal*100);
+  var bgs=badgesOf(),bh='<div class="badges">';
+  for(var bi=0;bi<bgs.length;bi++)bh+='<span class="bdg'+(bgs[bi].ok?' on':'')+'" title="'+esc(bgs[bi].t)+'">'+bgs[bi].ic+' '+esc(bgs[bi].t)+'</span>';
+  h+=bh+'</div>';
   if(z.timer>0){
     h+='<div class="tbox"><div class="t" id="timerText"></div><div class="s" id="timerMsg"></div>'
       +'<div class="row" style="margin-top:8px">'
@@ -667,12 +727,12 @@ function renderSayac(){
     +'<div class="delrow"><button class="dellink" data-act="del" data-id="'+z.id+'" type="button">Zikiri Sil</button></div>';
   $('s-sayac').innerHTML=h;
   var rg=periodInfo();
-  if(rg)requestAnimationFrame(function(){drawChart($('chart'),chartData(rg));});
+  if(rg)requestAnimationFrame(function(){if(state.stat.mode==='harita')drawHeat($('chart'),rg);else drawChart($('chart'),chartData(rg));});
   if(z.timer>0)updateTimerUI(z);
 }
 function sayacStatHtml(){
   var st=state.stat;
-  var modes=[['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık'],['yil','Yıllık'],['donem','Dönem']],mt='';
+  var modes=[['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık'],['yil','Yıllık'],['donem','Dönem'],['harita','Harita']],mt='';
   for(var i=0;i<modes.length;i++)mt+='<button data-act="smode" data-mode="'+modes[i][0]+'" type="button" class="'+(st.mode===modes[i][0]?'on':'')+'">'+modes[i][1]+'</button>';
   var rg=periodInfo();
   var h='<div class="card"><h2>İstatistik</h2><div class="stabs">'+mt+'</div>';
