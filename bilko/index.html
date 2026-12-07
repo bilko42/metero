@@ -51,6 +51,9 @@ header h1{font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin:0}
   cursor:pointer;text-align:left}
 .mmenu button:last-child{border-bottom:none}
 .mmenu button.on{color:var(--gold);background:var(--card2)}
+.mmenu .swline{padding:10px 14px;border-top:1px solid var(--line);font-size:.86rem;color:var(--mut)}
+.mmenu .swline.ok{color:var(--gold);font-weight:600}
+.mmenu .swline.wait{color:#e08a3c}
 .mmenu .ic{font-size:1.05rem;width:22px;text-align:center}
 .fsz{display:flex;align-items:center;justify-content:center;gap:8px;margin:-2px 0 12px}
 .fsb{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:8px;
@@ -152,7 +155,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.9</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.10</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -160,6 +163,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
     <button data-act="tab" data-tab="ekle" type="button"><span class="ic">➕</span>Ekle</button>
     <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
     <button data-act="theme" type="button"><span class="ic">🌓</span>Tema</button>
+    <div class="swline wait" id="swLine"></div>
   </div>
 </header>
 
@@ -546,12 +550,27 @@ function renderQuote(){
   $('qDay').textContent='Günün Sözü ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
   $('qList').innerHTML='<div class="qi">“'+esc(q.t)+'”<span>— '+esc(q.s)+'</span></div>';
 }
+function updateSwLine(){
+  var el=$('swLine');if(!el)return;
+  if(!('serviceWorker' in navigator)){el.className='swline wait';el.textContent='📴 Bu tarayıcı çevrimdışı desteklemiyor';return;}
+  if(navigator.serviceWorker.controller){el.className='swline ok';el.textContent='✅ Çevrimdışı kullanıma hazır';return;}
+  if(window.caches&&caches.has){
+    caches.has('zikirmatik-v1').then(function(ok){
+      if(!el)return;
+      el.className=ok?'swline ok':'swline wait';
+      el.textContent=ok?'✅ Çevrimdışı kullanıma hazır':'⏳ Bir kez internetli aç, kaydedilsin';
+    })['catch'](function(){el.className='swline wait';el.textContent='⏳ Bir kez internetli aç, kaydedilsin';});
+  }else{
+    el.className='swline wait';el.textContent='⏳ Bir kez internetli aç, kaydedilsin';
+  }
+}
 function renderMenu(){
   var mm=$('mmenu');
   mm.style.display=mOpen?'flex':'none';
   var mb=$('mBtn');if(mb)mb.className='sbtn'+(mOpen?' on':'');
   var its=mm.getElementsByTagName('button');
   for(var i=0;i<its.length;i++)its[i].className=(its[i].getAttribute('data-tab')===state.tab?'on':'');
+  updateSwLine();
 }
 function render(){
   renderQuote();
