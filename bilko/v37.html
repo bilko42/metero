@@ -155,7 +155,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.12</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.13</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -427,6 +427,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 function zikById(id){for(var i=0;i<state.ziks.length;i++)if(state.ziks[i].id===id)return state.ziks[i];return null;}
 function active(){return zikById(state.active)||state.ziks[0]||null;}
 function count(z){var s=z.base||0;for(var i=0;i<z.logs.length;i++)s+=z.logs[i][1];return Math.max(0,s);}
+function todayAll(){var t=dnumToday(),s=0;for(var i=0;i<state.ziks.length;i++){var L=state.ziks[i].logs;for(var j=0;j<L.length;j++)if(dnumOfTs(L[j][0])===t&&L[j][1]>0)s+=L[j][1];}return s;}
 function todayCount(z){var n=dnumToday(),s=0;for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])===n)s+=z.logs[i][1];return Math.max(0,s);}
 function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
 function logCount(z){return z.logs.length;}
@@ -534,8 +535,25 @@ function drawChart(cv,data){
 function addLog(z,n){
   var was=z.goal>0&&count(z)>=z.goal;
   z.logs.push([Date.now(),n]);
-  if(z.goal>0&&!was&&n>0&&count(z)>=z.goal&&navigator.vibrate){try{navigator.vibrate([60,80,60]);}catch(e){}}
+  if(z.goal>0&&!was&&n>0&&count(z)>=z.goal){
+    if(navigator.vibrate){try{navigator.vibrate([60,80,60]);}catch(e){}}
+    notifyMsg('Zikirmatik','🎉 Maşallah! '+z.name+' hedefi tamamlandı');
+  }
   save();
+}
+var notifAsked=false;
+function askNotif(){
+  if(notifAsked)return;notifAsked=true;
+  try{
+    if(!('Notification' in window))return;
+    if(Notification.permission==='default'){var p=Notification.requestPermission();if(p&&p.then)p.then(function(){});}
+  }catch(e){}
+}
+function notifyMsg(t,b){
+  try{
+    if(!('Notification' in window))return;
+    if(Notification.permission==='granted')new Notification(t,{body:b});
+  }catch(e){}
 }
 function applyTheme(){document.documentElement.className=state.theme==='acik'?'light':'';}
 
@@ -598,6 +616,7 @@ function renderList(){
   var h='';
   var arr=sortedZiks();
   if(!arr.length)h+='<div class="empty">Henüz zikir yok.<br>“Ekle” sekmesinden ekleyebilirsiniz.</div>';
+  else if(todayAll()===0)h+='<div class="tbox" style="margin:0 0 10px">📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!</div>';
   for(var i=0;i<arr.length;i++){
     var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)+' · %'+Math.round(Math.min(100,c/z.goal*100))):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
@@ -695,7 +714,7 @@ function onTick(){
   if(!tmr.running)return;
   var z=zikById(tmr.id);
   if(!z)return;
-  if(Date.now()>=tmr.endAt){tmr.running=false;tmr.done=true;tmr.remaining=0;renderSayac();return;}
+  if(Date.now()>=tmr.endAt){tmr.running=false;tmr.done=true;tmr.remaining=0;notifyMsg('Zikirmatik','⏰ Süre doldu! Tur tamamlandı.');renderSayac();return;}
   var t=$('timerText');
   if(t){var r=tmr.endAt-Date.now();t.textContent=pad2(Math.floor(r/60000))+':'+pad2(Math.floor(r%60000/1000));}
 }
@@ -886,7 +905,7 @@ function doAct(el){
   else if(act==='qtoggle'){qOpen=!qOpen;renderQuote();}
   else if(act==='theme'){state.theme=state.theme==='acik'?'koyu':'acik';applyTheme();save();render();}
   else if(act==='mtoggle'){mOpen=!mOpen;renderMenu();}
-  else if(act==='rplus'&&z){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,1);render();}
+  else if(act==='rplus'&&z){askNotif();if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,1);render();}
   else if(act==='rminus'&&z){if(count(z)>0){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
   else if(act==='pick'){state.active=id;state.tab='sayac';mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
   else if(act==='hback'){if(hp>0){hp--;applyView();}}
@@ -904,7 +923,7 @@ function doAct(el){
       save();render();
     }
   }
-  else if(act==='tap')tapZik();
+  else if(act==='tap'){askNotif();tapZik();}
   else if(act==='minus')minusOne();
   else if(act==='amtadd')amtChange(1);
   else if(act==='addopen'){addOpen=true;addKind=null;renderSayac();}
