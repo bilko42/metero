@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>BASKET KUPASI</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; overflow: hidden; background: #1a1030; }
   body { display: flex; align-items: center; justify-content: center; font-family: "Segoe UI", system-ui, sans-serif; }
   #game { display: block; touch-action: none; }
@@ -21,7 +21,7 @@
     background: linear-gradient(90deg, #ff9a3d, #ffd25f);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .sub { color: #b3a8c7; font-size: clamp(13px, 2.5vw, 15px); line-height: 1.5; max-width: 470px; }
+  .sub { color: #b3a8c7; font-size: clamp(13px, 2.5vw, 15px); line-height: 1.55; max-width: 480px; }
   .teams { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .team {
     width: 118px; padding: 16px 8px; border-radius: 14px; cursor: pointer; font-family: inherit;
@@ -109,7 +109,7 @@
 
 <div class="overlay" id="menu">
   <h1>🏀 BASKET KUPASI</h1>
-  <p class="sub">Takımını seç; yarı final, final ve kupa seni bekliyor.<br><b>Topu sürükle ve bırak</b> — çektiğin yön ve mesafe atışın hızını ve açısını belirler.<br>Çizgi gerisinden +3, yakından +2. Rakip de atıyor. Kazanan kupayı + Vlahović posterini alır!</p>
+  <p class="sub"><b>Nasıl atış yapılır:</b> Ekranın herhangi bir yerinden basılı tut, topun gitmesini istediğin yöne (yukarı-sağa = potaya) sürükle ve bırak.<br>Sürüklerken <b>yörünge önizlemesi</b> ve <b>güç çubuğu</b> görünür.<br>Kesikli çizgi gerisinden +3, yakından +2. 5 atış + uzatma, yarı final, final ve kupa!</p>
   <div class="teams" id="teamGrid"></div>
   <p class="picknote" id="pickNote">Takımını seç</p>
   <button class="btn" id="startBtn" disabled>TURNUVAYA BAŞLA</button>
@@ -195,22 +195,27 @@ for (const [abbr, t] of Object.entries(TEAMS)) {
 
 /* Sahne ölçüleri */
 function scene() {
-  const floorY = H * 0.86;
-  const bbX = W * 0.88;
-  const rimW = Math.min(W * 0.17, 140);
-  const rimY = H * 0.40;
-  const rimFrontX = bbX - 10 - rimW;
-  const rimBackX = bbX - 10;
-  const ballR = Math.max(13, Math.min(18, W * 0.018));
+  const standH = H * 0.30;
+  const floorY = H * 0.88;
+  const bbX = W * 0.90;
+  const rimW = Math.min(W * 0.24, 190);
+  const rimY = standH + (floorY - standH) * 0.38;
+  const rimFrontX = bbX - 12 - rimW;
+  const rimBackX = bbX - 12;
+  const ballR = Math.max(13, Math.min(19, W * 0.02));
   const spots = [
-    { x: W * 0.16, pts: 3, label: "3lük" },
-    { x: W * 0.34, pts: 3, label: "3lük" },
-    { x: W * 0.50, pts: 2, label: "2lik" },
-    { x: W * 0.62, pts: 2, label: "2lik" },
+    { x: W * 0.30, pts: 3, label: "3'lük" },
+    { x: W * 0.42, pts: 3, label: "3'lük" },
+    { x: W * 0.55, pts: 2, label: "2'lik" },
+    { x: W * 0.66, pts: 2, label: "2'lik" },
   ];
-  return { floorY, bbX, rimW, rimY, rimFrontX, rimBackX, ballR, spots };
+  return { standH, floorY, bbX, rimW, rimY, rimFrontX, rimBackX, ballR, spots };
 }
 function spotPoint(x) { return { x, y: scene().floorY - scene().ballR - 4 }; }
+
+const G = 1350;
+const THROW_K = 3.6;
+const MAX_V = 1900;
 
 const S = {
   phase: "menu",
@@ -219,7 +224,6 @@ const S = {
   otherWinner: null,
   points: { p: 0, c: 0 },
   shots: { p: 0, c: 0 },
-  round: 1,
   spot: null,
   shooter: "p",
   shot: null,
@@ -228,13 +232,13 @@ const S = {
   suddenShown: false,
   winner: null,
   confetti: [],
+  firstShotHint: true,
 };
 
 function resetMatch(opponent) {
   S.cpu = opponent;
   S.points = { p: 0, c: 0 };
   S.shots = { p: 0, c: 0 };
-  S.round = 1;
   S.sudden = false; S.winner = null; S.suddenShown = false;
   S.shot = null; S.drag = null; S.confetti = [];
   abbrPEl.textContent = you;
@@ -246,9 +250,7 @@ function resetMatch(opponent) {
   startPlayerShot();
 }
 
-function updateHUD() {
-  scoreEl.textContent = `${S.points.p} - ${S.points.c}`;
-}
+function updateHUD() { scoreEl.textContent = `${S.points.p} - ${S.points.c}`; }
 
 function showBanner(text, color) {
   bannerTextEl.textContent = text;
@@ -293,7 +295,10 @@ function startPlayerShot() {
   S.spot = sc.spots[(Math.random() * sc.spots.length) | 0];
   S.drag = null;
   S.phase = "shoot";
-  setPhase(`SEN ATIYORSUN — ${S.spot.label} çizgisi (${S.spot.pts} puan) · Topu sürükle ve bırak!`);
+  setPhase(S.firstShotHint
+    ? "SEN ATIYORSUN — Ekranı basılı tut, potaya doğru sürükle, bırak!"
+    : `SEN ATIYORSUN — ${S.spot.label} çizgisi (+${S.spot.pts}) · Sürükle ve bırak`);
+  S.firstShotHint = false;
 }
 
 function startCpuShot() {
@@ -377,10 +382,7 @@ function cheer(up) {
 }
 
 /* --- Fizik --- */
-const G = 1500;
-
 function launch(bx, by, vx, vy) {
-  const sc = scene();
   S.shot = { x: bx, y: by, vx, vy, scored: false, t: 0, resolved: false, spin: 0 };
 }
 
@@ -397,28 +399,28 @@ function ballPhysics(dt) {
     s.y += s.vy * h;
     s.spin += s.vx * h * 0.02;
 
-    if (!s.scored && prevY <= sc.rimY && s.y > sc.rimY && s.vx >= 0 &&
-        s.x > sc.rimFrontX + 6 && s.x < sc.rimBackX - 6) {
+    if (!s.scored && prevY <= sc.rimY && s.y > sc.rimY &&
+        s.x > sc.rimFrontX + 3 && s.x < sc.rimBackX - 3) {
       s.scored = true;
     }
 
     for (const rx of [sc.rimFrontX, sc.rimBackX]) {
       const dx = s.x - rx, dy = s.y - sc.rimY;
       const dist = Math.hypot(dx, dy);
-      const minD = sc.ballR + 5;
+      const minD = sc.ballR + 4;
       if (dist < minD && dist > 0) {
         const nx = dx / dist, ny = dy / dist;
         s.x = rx + nx * minD;
         s.y = sc.rimY + ny * minD;
         const dot = s.vx * nx + s.vy * ny;
-        s.vx = (s.vx - 2 * dot * nx) * 0.55;
-        s.vy = (s.vy - 2 * dot * ny) * 0.55;
+        s.vx = (s.vx - 2 * dot * nx) * 0.62;
+        s.vy = (s.vy - 2 * dot * ny) * 0.62;
         if (Math.abs(dot) > 120) tone(320, 0.06, "square", 0.04);
       }
     }
 
-    if (s.vx > 0 && s.x + sc.ballR > sc.bbX - 10 && s.x < sc.bbX && s.y > sc.rimY - 120 && s.y < sc.rimY + 40) {
-      s.x = sc.bbX - 10 - sc.ballR;
+    if (s.vx > 0 && s.x + sc.ballR > sc.bbX - 12 && s.x < sc.bbX && s.y > sc.rimY - 130 && s.y < sc.rimY + 40) {
+      s.x = sc.bbX - 12 - sc.ballR;
       s.vx = -s.vx * 0.5;
       tone(220, 0.07, "square", 0.05);
     }
@@ -443,28 +445,28 @@ function shotFinished() {
   return false;
 }
 
-/* --- Girdi: sürükle-bırak --- */
+/* --- Girdi: her yerden sürükle, yön = atış yönü --- */
 canvas.addEventListener("pointerdown", e => {
   if (S.phase !== "shoot") return;
-  const sp = spotPoint(S.spot.x);
-  if (Math.hypot(e.clientX - sp.x, e.clientY - sp.y) < 90) {
-    S.drag = { sx: sp.x, sy: sp.y, cx: e.clientX, cy: e.clientY };
-  }
+  S.drag = { sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY };
 });
-canvas.addEventListener("pointermove", e => {
+window.addEventListener("pointermove", e => {
   if (S.drag) { S.drag.cx = e.clientX; S.drag.cy = e.clientY; }
 });
 window.addEventListener("pointerup", () => {
   if (!S.drag || S.phase !== "shoot") { S.drag = null; return; }
-  const dx = S.drag.sx - S.drag.cx;
-  const dy = S.drag.sy - S.drag.cy;
+  const dx = S.drag.cx - S.drag.sx;
+  const dy = S.drag.cy - S.drag.sy;
   S.drag = null;
-  if (dy < 30 || Math.hypot(dx, dy) < 40) return;
-  const power = Math.min(1, Math.hypot(dx, dy) / (W * 0.38));
-  const maxV = 1250 + 550 * power;
-  const ang = Math.atan2(dy, dx);
+  if (dy > -40 || Math.hypot(dx, dy) < 50) {
+    setPhase("Atış için yukarı doğru (potaya doğru) sürükle ve bırak ↗");
+    return;
+  }
   const sp = spotPoint(S.spot.x);
-  launch(sp.x, sp.y, Math.cos(ang) * maxV, Math.sin(ang) * maxV);
+  let vx = dx * THROW_K, vy = dy * THROW_K;
+  const speed = Math.hypot(vx, vy);
+  if (speed > MAX_V) { vx = vx / speed * MAX_V; vy = vy / speed * MAX_V; }
+  launch(sp.x, sp.y, vx, vy);
   S.phase = "fly";
   setPhase("");
   tone(500, 0.08, "square", 0.05, 200);
@@ -474,7 +476,7 @@ function cpuShoot() {
   if (S.phase !== "cpuAim") return;
   const sc = scene();
   const sp = spotPoint(S.spot.x);
-  const tx = (sc.rimFrontX + sc.rimBackX) / 2 + (Math.random() - 0.5) * sc.rimW * 0.35;
+  const tx = (sc.rimFrontX + sc.rimBackX) / 2 + (Math.random() - 0.5) * sc.rimW * 0.3;
   const ty = sc.rimY - sc.ballR * 0.6 + (Math.random() - 0.5) * 14;
   const T = 0.85 + Math.random() * 0.35;
   const dist = Math.hypot(tx - sp.x, ty - sp.y);
@@ -534,7 +536,6 @@ function update(dt) {
     ballPhysics(dt);
     if (shotFinished()) {
       const shooter = S.shooter;
-      const scored = S.shot.scored;
       S.shot.resolved = true;
       resolveShot(shooter);
     }
@@ -573,85 +574,82 @@ function drawBall(x, y, r, spin) {
   ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, -r * 1.35, r * 1.05, Math.PI * 0.25, Math.PI * 0.75); ctx.stroke();
-  ctx.restore();
-}
-
-function drawPlayer(x, y, t, aiming, aimAng) {
-  ctx.save();
-  ctx.translate(x, y);
-  const s = 1.1;
-  ctx.strokeStyle = t.c1;
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(0, -46 * s);
-  ctx.lineTo(0, -14 * s);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -14 * s); ctx.lineTo(-9 * s, 0);
-  ctx.moveTo(0, -14 * s); ctx.lineTo(9 * s, 0);
-  ctx.stroke();
-  ctx.strokeStyle = t.c2;
-  const armAng = aiming ? aimAng : -0.9;
-  ctx.beginPath();
-  ctx.moveTo(0, -38 * s);
-  ctx.lineTo(Math.cos(armAng) * 22 * s, -38 * s + Math.sin(armAng) * 22 * s);
-  ctx.stroke();
-  ctx.fillStyle = "#e8b98a";
-  ctx.beginPath(); ctx.arc(0, -56 * s, 10 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = t.c1;
-  ctx.beginPath(); ctx.arc(0, -60 * s, 10 * s, Math.PI, 0); ctx.fill();
   ctx.restore();
 }
 
 function draw(dt) {
   const sc = scene();
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#1a1030"); sky.addColorStop(0.5, "#2a1548"); sky.addColorStop(1, "#3a1c52");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
 
-  const standH = sc.floorY * 0.55;
-  ctx.fillStyle = "#120a26";
-  ctx.fillRect(0, 0, W, standH);
-  for (let row = 0; row < standH / 14; row++) {
-    for (let i = 0; i < W / 16; i++) {
+  /* Tribün arka duvarı */
+  const sky = ctx.createLinearGradient(0, 0, 0, sc.standH);
+  sky.addColorStop(0, "#241a3f"); sky.addColorStop(1, "#322052");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, sc.standH);
+
+  /* Tribün: kademeli sıralar + seyirci */
+  const rowH = Math.max(12, sc.standH / 9);
+  const crowdColors = ["#ff6b6b", "#ffd25f", "#4fd6ff", "#7bff8f", "#ffffff", "#b06bff", "#ff9a5f"];
+  for (let row = 0; row < 8; row++) {
+    const rowY = sc.standH - rowH * (row + 1);
+    ctx.fillStyle = row % 2 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.14)";
+    ctx.fillRect(0, rowY, W, rowH);
+    for (let i = 0; i < W / 14; i++) {
       const seed = (row * 131 + i * 37) % 97;
-      if (seed % 3 === 0) continue;
-      ctx.fillStyle = ["#2a1c4a", "#342458", "#201440", "#3e2c66"][seed % 4];
-      ctx.fillRect(i * 16 + (row % 2) * 5, row * 14 + 4, 5, 5);
+      if (seed % 4 === 0) continue;
+      ctx.fillStyle = crowdColors[seed % crowdColors.length];
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(i * 14 + (row % 2) * 6 + 4, rowY + rowH * 0.55, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
     }
   }
-  ctx.fillStyle = "rgba(255,255,255,0.05)";
-  ctx.fillRect(0, standH - 4, W, 4);
+  /* Parmaklık */
+  ctx.fillStyle = "#c9cfdd";
+  ctx.fillRect(0, sc.standH - 6, W, 5);
+  ctx.fillStyle = "rgba(255,255,255,0.15)";
+  ctx.fillRect(0, sc.standH - 1, W, 1);
 
-  /* Parke */
-  const court = ctx.createLinearGradient(0, standH, 0, H);
-  court.addColorStop(0, "#8a5a2e"); court.addColorStop(1, "#6e4423");
+  /* Parke: tam genişlik, yatay tahtalar */
+  const court = ctx.createLinearGradient(0, sc.standH, 0, sc.floorY);
+  court.addColorStop(0, "#a06a38"); court.addColorStop(1, "#7a4c26");
   ctx.fillStyle = court;
-  ctx.fillRect(0, standH, W, H - standH);
-  for (let i = 0; i < 16; i++) {
-    ctx.fillStyle = i % 2 ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.03)";
-    ctx.fillRect(i * W / 16, standH, W / 16, H - standH);
+  ctx.fillRect(0, sc.standH, W, sc.floorY - sc.standH);
+  const plankH = (sc.floorY - sc.standH) / 9;
+  for (let i = 0; i < 9; i++) {
+    ctx.fillStyle = i % 2 ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.04)";
+    ctx.fillRect(0, sc.standH + i * plankH, W, plankH);
+    ctx.strokeStyle = "rgba(60,35,15,0.5)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, sc.standH + i * plankH);
+    ctx.lineTo(W, sc.standH + i * plankH);
+    ctx.stroke();
   }
+  /* Pota alanı boyası */
+  ctx.fillStyle = "rgba(255,255,255,0.07)";
+  ctx.fillRect(W * 0.68, sc.standH, W * 0.32, sc.floorY - sc.standH);
+
+  /* Zemin çizgisi */
+  ctx.fillStyle = "#5a3a1c";
+  ctx.fillRect(0, sc.floorY, W, H - sc.floorY);
   ctx.fillStyle = "rgba(255,255,255,0.85)";
   ctx.fillRect(0, sc.floorY - 3, W, 3);
 
   /* 3'lük çizgisi */
-  const threeX = W * 0.28;
-  ctx.strokeStyle = "rgba(255, 210, 95, 0.8)";
+  const threeX = W * 0.36;
+  ctx.strokeStyle = "rgba(255, 210, 95, 0.85)";
   ctx.lineWidth = 3;
   ctx.setLineDash([10, 8]);
   ctx.beginPath();
   ctx.moveTo(threeX, sc.floorY);
-  ctx.lineTo(threeX, standH + 20);
+  ctx.lineTo(threeX, sc.standH + 14);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = "rgba(255, 210, 95, 0.9)";
+  ctx.fillStyle = "rgba(255, 210, 95, 0.95)";
   ctx.font = "800 12px 'Segoe UI', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("3'LÜK", threeX, sc.floorY + 18);
+  ctx.fillText("3'LÜK", threeX, sc.floorY + 20);
 
   /* Aktif atış noktası işareti */
   if (S.spot && (S.phase === "shoot" || S.phase === "cpuAim")) {
@@ -661,12 +659,14 @@ function draw(dt) {
     ctx.fill();
   }
 
-  /* Potası: pano + demir + file */
-  ctx.fillStyle = "rgba(240, 240, 255, 0.9)";
-  ctx.fillRect(sc.bbX - 10, sc.rimY - 110, 10, 150);
-  ctx.strokeStyle = "rgba(255,255,255,0.6)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(sc.bbX - 6, sc.rimY - 70, 3, 60);
+  /* Pota direği + pano + demir + file */
+  ctx.fillStyle = "#4a4f5c";
+  ctx.fillRect(sc.bbX + 2, sc.rimY - 40, 8, sc.floorY - sc.rimY + 40);
+  ctx.fillStyle = "rgba(240, 240, 255, 0.92)";
+  ctx.fillRect(sc.bbX - 12, sc.rimY - 115, 12, 155);
+  ctx.strokeStyle = "rgba(200, 60, 60, 0.8)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(sc.bbX - 10, sc.rimY - 75, 8, 62);
 
   ctx.strokeStyle = "#ff5f4f";
   ctx.lineWidth = 6;
@@ -679,46 +679,36 @@ function draw(dt) {
 
   ctx.strokeStyle = "rgba(255,255,255,0.7)";
   ctx.lineWidth = 1.2;
-  const netH = 34;
+  const netH = 36;
+  const netCx = (sc.rimFrontX + sc.rimBackX) / 2;
   for (let i = 0; i <= 5; i++) {
     const xTop = sc.rimFrontX + (sc.rimBackX - sc.rimFrontX) * i / 5;
-    const xBot = (sc.rimFrontX + sc.rimBackX) / 2 + (xTop - (sc.rimFrontX + sc.rimBackX) / 2) * 0.45;
     ctx.beginPath();
     ctx.moveTo(xTop, sc.rimY + 2);
-    ctx.lineTo(xBot, sc.rimY + netH);
+    ctx.lineTo(netCx + (xTop - netCx) * 0.42, sc.rimY + netH);
     ctx.stroke();
   }
   ctx.beginPath();
   for (let i = 0; i <= 4; i++) {
     const y = sc.rimY + 6 + netH * i / 4;
-    const shrink = 1 - 0.5 * (i / 4);
+    const shrink = 1 - 0.52 * (i / 4);
     const halfW = (sc.rimBackX - sc.rimFrontX) / 2 * shrink;
-    const cx = (sc.rimFrontX + sc.rimBackX) / 2;
-    ctx.moveTo(cx - halfW, y); ctx.lineTo(cx + halfW, y);
+    ctx.moveTo(netCx - halfW, y); ctx.lineTo(netCx + halfW, y);
   }
   ctx.stroke();
 
-  /* Şutu atan oyuncu figürü */
-  if (you && S.phase !== "menu" && !S.shot) {
-    const shooterTeam = S.shooter === "p" ? TEAMS[you] : TEAMS[S.cpu];
-    const bx = S.phase === "shoot" ? spotPoint(S.spot.x).x : S.phase === "cpuAim" ? spotPoint(S.spot.x).x : null;
-    if (bx !== null && S.spot) {
-      const sp = spotPoint(S.spot.x);
-      drawPlayer(sp.x, sp.y, shooterTeam, false, 0);
-    }
-  }
-
-  /* Sürükleme göstergesi + yörünge önizlemesi */
+  /* Sürükleme göstergesi + yörünge önizlemesi + güç çubuğu */
   if (S.drag) {
-    const dx = S.drag.sx - S.drag.cx;
-    const dy = S.drag.sy - S.drag.cy;
-    if (dy > 30 && Math.hypot(dx, dy) > 40) {
-      const power = Math.min(1, Math.hypot(dx, dy) / (W * 0.38));
-      const maxV = 1250 + 550 * power;
-      const ang = Math.atan2(dy, dx);
-      let px = S.drag.sx, py = S.drag.sy;
-      let vx = Math.cos(ang) * maxV, vy = Math.sin(ang) * maxV;
-      ctx.fillStyle = "rgba(255,255,255,0.55)";
+    const dx = S.drag.cx - S.drag.sx;
+    const dy = S.drag.cy - S.drag.sy;
+    const len = Math.hypot(dx, dy);
+    if (len > 20) {
+      let vx = dx * THROW_K, vy = dy * THROW_K;
+      const speed = Math.hypot(vx, vy);
+      if (speed > MAX_V) { vx = vx / speed * MAX_V; vy = vy / speed * MAX_V; }
+      const sp = spotPoint(S.spot.x);
+      let px = sp.x, py = sp.y;
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
       for (let i = 0; i < 26; i++) {
         for (let k = 0; k < 3; k++) {
           vy += G * 0.016;
@@ -735,7 +725,20 @@ function draw(dt) {
       ctx.moveTo(S.drag.sx, S.drag.sy);
       ctx.lineTo(S.drag.cx, S.drag.cy);
       ctx.stroke();
-      drawBall(S.drag.cx, S.drag.cy, sc.ballR * 0.6, 0);
+
+      /* Güç çubuğu */
+      const power = Math.min(1, speed / MAX_V);
+      const bw = Math.min(W * 0.5, 300), bh = 14;
+      const bx = (W - bw) / 2, by = sc.floorY + 34;
+      const grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      grad.addColorStop(0, "#7bff8f"); grad.addColorStop(0.5, "#ffd25f"); grad.addColorStop(1, "#ff5f4f");
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
+      ctx.beginPath(); ctx.roundRect(bx - 3, by - 3, bw + 6, bh + 6, 10); ctx.fill();
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw * power, bh, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.5)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.stroke();
     }
   }
 
@@ -745,14 +748,14 @@ function draw(dt) {
   } else if (S.phase === "shoot" || S.phase === "cpuAim") {
     if (S.spot) {
       const sp = spotPoint(S.spot.x);
-      drawBall(sp.x - 20, sp.y, sc.ballR, 0);
+      drawBall(sp.x, sp.y - 24, sc.ballR, 0);
     }
   }
 
   /* Sıra rozeti */
   if (you && S.phase !== "menu") {
     const shooter = S.shots.p === S.shots.c ? you : S.cpu;
-    drawBadge(W - 40, standH + 34, 22, shooter, TEAMS[shooter]);
+    drawBadge(W - 40, sc.standH + 30, 22, shooter, TEAMS[shooter]);
   }
 
   for (const c of S.confetti) {
@@ -768,7 +771,7 @@ function draw(dt) {
     ctx.fillStyle = "rgba(255, 210, 95, 0.9)";
     ctx.font = "800 15px 'Segoe UI', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("UZATMALAR", W / 2, standH + 26);
+    ctx.fillText("UZATMALAR", W / 2, sc.standH + 26);
   }
 }
 
