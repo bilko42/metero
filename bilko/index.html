@@ -132,6 +132,7 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .qopt.ar{font-size:1.35rem;line-height:1.7}
 .qopt.qok{border-color:var(--gold);background:rgba(76,191,132,.15);font-weight:700}
 .qopt.qbad{border-color:var(--red);background:rgba(239,83,80,.15)}
+.qopt.qsel{border-color:var(--gold);color:var(--gold);font-weight:700}
 .qopt:active{transform:scale(.98)}
 .pnav{display:flex;align-items:center;gap:8px;margin:10px 0}
 .pnav .lbl{flex:1;text-align:center;font-weight:600;font-size:.875rem}
@@ -166,7 +167,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.20</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.21</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -738,7 +739,7 @@ var ESMA=[
 ["الرَّشِيدُ","Er-Raşîd","Doğru yolu gösteren"],
 ["الصَّبُورُ","Es-Sabûr","Sabır veren, acele etmeyen"]
 ];
-var esmaSel=-1,esmaView='liste',quiz=null;
+var esmaSel=-1,esmaView='liste',quiz=null,esmaQDir='ai',esmaQSec=10;
 function shufArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function esmaHead(){
   return '<div class="card"><h2>📿 Esmaül Hüsna</h2><div class="stabs">'
@@ -762,11 +763,32 @@ function renderEsma(){
       +'<span class="mut">'+(i+1)+'</span></div>';}
   el.innerHTML=h+'</div>';
 }
-function quizStart(dir){
+function quizStopTm(){if(quiz&&quiz.tm){clearInterval(quiz.tm);quiz.tm=null;}}
+function quizStart(){
   var order=[],i;for(i=0;i<ESMA.length;i++)order.push(i);
   shufArr(order);
-  quiz={dir:dir,order:order,i:0,ok:0,bad:0,answered:false,cur:null,pick:-1};
+  quizStopTm();
+  quiz={dir:esmaQDir,order:order,i:0,ok:0,bad:0,answered:false,cur:null,pick:-1,sec:esmaQSec,tm:null,deadline:0,timeout:false};
   quizBuild();esmaView='sinav';renderEsma();
+}
+function quizArmTimer(){
+  quizStopTm();
+  if(!quiz.sec)return;
+  quiz.deadline=Date.now()+quiz.sec*1000;quiz.timeout=false;
+  quiz.tm=setInterval(quizTick,150);
+}
+function quizTick(){
+  if(!quiz||quiz.answered)return;
+  var left=quiz.deadline-Date.now();
+  if(left<=0){
+    quizStopTm();quiz.answered=true;quiz.timeout=true;quiz.bad++;
+    renderEsma();quizAdvTimer();return;}
+  var tb=$('qtimebar'),tt=$('qtimetxt');
+  if(tb)tb.style.width=Math.max(0,Math.round(left/(quiz.sec*1000)*100))+'%';
+  if(tt)tt.textContent=Math.ceil(left/1000)+' sn';
+}
+function quizAdvTimer(){
+  setTimeout(function(){if(!quiz)return;quiz.answered=false;quiz.i++;if(quiz.i<ESMA.length)quizBuild();renderEsma();},1500);
 }
 function quizBuild(){
   var ci=quiz.order[quiz.i],e=ESMA[ci],pool=[],i;
@@ -775,29 +797,49 @@ function quizBuild(){
   shufArr(pool);
   var opts=[ci].concat(pool.slice(0,4));shufArr(opts);
   quiz.cur={dir:dir,ci:ci,opts:opts};quiz.pick=-1;
+  quizArmTimer();
 }
+function quizBestKey(){return 'q'+(quiz?quiz.dir:'ai')+(quiz&&quiz.sec?quiz.sec:'x');}
+function quizBestGet(){try{return JSON.parse(localStorage.getItem('bilko_quiz_best')||'{}');}catch(e){return{};}}
+function quizBestSet(ok){var b=quizBestGet(),k=quizBestKey();
+  if(!b[k]||ok>b[k].ok){b[k]={ok:ok};try{localStorage.setItem('bilko_quiz_best',JSON.stringify(b));}catch(e){}
+    return true;}
+  return false;}
 function renderQuiz(el){
   var h=esmaHead(),i;
   if(!quiz){
     h+='<div class="qask"><div style="font-size:1.1rem;font-weight:700">Hangi sınavla çalışalım?</div>'
       +'<div class="mut" style="margin:6px 0 12px;font-size:.85rem">Her soruda 5 şık · 99 soru · karışık sıra</div>'
-      +'<button class="qopt" data-act="quizstart" data-dir="ai" type="button">Anlam sorulur → Arapça ismi bul</button>'
-      +'<button class="qopt" data-act="quizstart" data-dir="ia" type="button">Arapça isim sorulur → anlamı bul</button>'
-      +'<button class="qopt" data-act="quizstart" data-dir="mix" type="button">🔀 Karışık (ikisi birden)</button>'
+      +'<button class="qopt'+(esmaQDir==='ai'?' qsel':'')+'" data-act="quizdir" data-dir="ai" type="button">Anlam sorulur → Arapça ismi bul</button>'
+      +'<button class="qopt'+(esmaQDir==='ia'?' qsel':'')+'" data-act="quizdir" data-dir="ia" type="button">Arapça isim sorulur → anlamı bul</button>'
+      +'<button class="qopt'+(esmaQDir==='mix'?' qsel':'')+'" data-act="quizdir" data-dir="mix" type="button">🔀 Karışık (ikisi birden)</button>'
+      +'<div class="mut" style="margin:10px 0 6px;font-size:.85rem">⏱ Soru başına süre:</div>'
+      +'<div class="stabs">'
+      +'<button data-act="quizsec" data-t="0" type="button" class="'+(esmaQSec===0?'on':'')+'">Süre siz</button>'
+      +'<button data-act="quizsec" data-t="5" type="button" class="'+(esmaQSec===5?'on':'')+'">5 sn</button>'
+      +'<button data-act="quizsec" data-t="10" type="button" class="'+(esmaQSec===10?'on':'')+'">10 sn</button>'
+      +'<button data-act="quizsec" data-t="15" type="button" class="'+(esmaQSec===15?'on':'')+'">15 sn</button>'
+      +'</div>'
+      +'<button class="qopt" style="background:var(--acc);color:#06231d;font-weight:700;margin-top:10px" data-act="quizstart" type="button">▶️ Sınavı Başlat</button>'
       +'</div>';
     el.innerHTML=h+'</div>';return;
   }
   if(quiz.i>=quiz.order.length){
     var n=quiz.order.length,pct=Math.round(quiz.ok*100/n);
     var ms=pct>=85?'Maşallah, süper! 🎉':(pct>=60?'Gayet iyi, devam!':'Tekrar dene, öğreniriz 💪');
+    var rec=quizBestSet(quiz.ok),bk=quizBestGet()[quizBestKey()],best=bk?bk.ok:quiz.ok;
+    var recHtml=rec?'<div style="color:var(--gold);font-weight:700;margin-top:6px">🏆 Yeni rekor!</div>'
+      :'<div class="mut" style="margin-top:6px">🏆 Rekorun: '+best+'/'+n+'</div>';
     h+='<div class="qask"><div style="font-size:1.4rem;font-weight:700">'+quiz.ok+' / '+n+'</div>'
-      +'<div class="mut" style="margin:4px 0">%'+pct+' · '+ms+'</div>'
+      +'<div class="mut" style="margin:4px 0">%'+pct+' · '+ms+'</div>'+recHtml
       +'<div style="margin-top:10px"><button class="qopt" data-act="quizretry" type="button">🔄 Tekrar (aynı mod)</button>'
       +'<button class="qopt" data-act="quizexit" type="button">☷ Mod seçimine dön</button></div></div>';
     el.innerHTML=h+'</div>';return;
   }
   var q=quiz.cur,e=ESMA[q.ci],ar=q.dir==='ai';
   h+='<div class="mut" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Soru '+(quiz.i+1)+'/'+ESMA.length+'</span><span>✅ '+quiz.ok+' &nbsp;❌ '+quiz.bad+'</span></div>';
+  if(quiz.sec>0)h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="flex:1;height:8px;background:var(--card2);border-radius:999px;overflow:hidden"><div id="qtimebar" style="height:100%;width:100%;background:var(--gold);border-radius:999px"></div></div><span class="mut" id="qtimetxt" style="font-size:.8rem">'+quiz.sec+' sn</span></div>';
+  if(quiz.timeout)h+='<div class="mut" style="text-align:center;margin-bottom:8px">⏰ Süre doldu!</div>';
   if(ar){
     h+='<div class="qask"><div class="mut" style="font-size:.8rem;margin-bottom:4px">Bu anlam hangi isme ait?</div><div style="font-size:1.15rem;font-weight:700">'+esc(e[2])+'</div></div>';
     for(i=0;i<q.opts.length;i++){var o=ESMA[q.opts[i]];
@@ -1229,13 +1271,14 @@ function handleClick(e){
 function doAct(el){
   var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
   if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
-  else if(act==='esmaview'){esmaView=el.getAttribute('data-v')==='sinav'?'sinav':'liste';if(esmaView==='liste'){quiz=null;esmaSel=-1;}renderEsma();}
-  else if(act==='quizstart'){quizStart(el.getAttribute('data-dir')||'ai');}
-  else if(act==='quizans'){if(quiz&&!quiz.answered){var qk=+el.getAttribute('data-k');quiz.pick=qk;quiz.answered=true;
-    if(quiz.cur.opts[qk]===quiz.cur.ci)quiz.ok++;else quiz.bad++;renderEsma();
-    setTimeout(function(){if(!quiz)return;quiz.answered=false;quiz.i++;if(quiz.i<ESMA.length)quizBuild();renderEsma();},1500);}}
-  else if(act==='quizretry'){quizStart(quiz?quiz.dir:'ai');}
-  else if(act==='quizexit'){quiz=null;renderEsma();}
+  else if(act==='esmaview'){esmaView=el.getAttribute('data-v')==='sinav'?'sinav':'liste';if(esmaView==='liste'){quizStopTm();quiz=null;esmaSel=-1;}renderEsma();}
+  else if(act==='quizdir'){esmaQDir=el.getAttribute('data-dir')||'ai';renderEsma();}
+  else if(act==='quizsec'){esmaQSec=+el.getAttribute('data-t')||0;renderEsma();}
+  else if(act==='quizstart'){quizStart();}
+  else if(act==='quizans'){if(quiz&&!quiz.answered){quizStopTm();var qk=+el.getAttribute('data-k');quiz.pick=qk;quiz.answered=true;
+    if(quiz.cur.opts[qk]===quiz.cur.ci)quiz.ok++;else quiz.bad++;renderEsma();quizAdvTimer();}}
+  else if(act==='quizretry'){quizStopTm();if(quiz){esmaQDir=quiz.dir;esmaQSec=quiz.sec;}quizStart();}
+  else if(act==='quizexit'){quizStopTm();quiz=null;renderEsma();}
   else if(act==='esmapick'){esmaSel=+el.getAttribute('data-i');renderEsma();}
   else if(act==='esmaclose'){esmaSel=-1;renderEsma();}
   else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
