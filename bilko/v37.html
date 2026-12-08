@@ -158,13 +158,15 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.16</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.17</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
     <button data-act="tab" data-tab="sayac" type="button"><span class="ic">👆</span>Sayaç</button>
     <button data-act="tab" data-tab="ekle" type="button"><span class="ic">➕</span>Ekle</button>
     <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
+    <button data-act="tab" data-tab="esma" type="button"><span class="ic">📿</span>Esmaül Hüsna</button>
+    <button data-act="tab" data-tab="gunler" type="button"><span class="ic">🌙</span>Dini Günler</button>
     <button data-act="theme" type="button"><span class="ic">🌓</span>Tema</button>
     <div class="swline wait" id="swLine"></div>
   </div>
@@ -189,6 +191,8 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
   <section id="s-sayac"></section>
   <section id="s-ekle"></section>
   <section id="s-yedek"></section>
+  <section id="s-esma"></section>
+  <section id="s-gunler"></section>
 </main>
 
 <div class="bnav">
@@ -433,7 +437,7 @@ function normState(s){
     sort:'manual',
     photoOff:Math.max(0,+s.photoOff||0),
     quoteOff:Math.floor(+s.quoteOff||0),
-    tab:['home','list','sayac','ekle','yedek'].indexOf(s.tab)>-1?s.tab:'home',
+    tab:['home','list','sayac','ekle','yedek','esma','gunler'].indexOf(s.tab)>-1?s.tab:'home',
     fs:(function(){var f=parseInt(s.fs,10);if(isNaN(f))f=3;if(!s.fsv2)f+=2;return Math.min(8,Math.max(0,f));})(),
     fsv2:true,
     theme:s.theme==='acik'?'acik':'koyu',
@@ -625,6 +629,164 @@ var PHOTOS=[
   {f:'aksa-gece.jpg',t:'Kubbet-i Sahra \u2014 gece'},
   {f:'aksa-zeytin.jpg',t:'Zeytinda\u011f\u0131ndan Aksa'}
 ];
+var ESMA=[
+["الرَّحْمَنُ","Er-Rahmân","Merhameti sınırsız olan"],
+["الرَّحِيمُ","Er-Rahîm","Merhamet eden, esirgeyen"],
+["الْمَلِكُ","El-Melik","Mülkün sahibi, hükümran"],
+["الْقُدُّوسُ","El-Kuddûs","Her kusurdan arınmış, mukaddes"],
+["السَّلَامُ","Es-Selâm","Selam veren, esenlik kaynağı"],
+["الْمُؤْمِنُ","El-Mü'min","Emniyet veren, koruyan"],
+["الْمُهَيْمِنُ","El-Müheymin","Gözetip kollayan"],
+["الْعَزِيزُ","El-Azîz","Aziz ve galip"],
+["الْجَبَّارُ","El-Cebbâr","İstediğini yaptıran"],
+["الْمُتَكَبِّرُ","El-Mütekebbir","Büyüklükte eşsiz"],
+["الْخَالِقُ","El-Hâlık","Yaratan"],
+["الْبَارِئُ","El-Bâri'","Nitelikli yaratan"],
+["الْمُصَوِّرُ","El-Musavvir","Şekil veren"],
+["الْغَفَّارُ","El-Gaffâr","Çok affeden"],
+["الْقَهَّارُ","El-Kahhâr","Her şeye galip"],
+["الْوَهَّابُ","El-Vehhâb","Bol bol ihsan eden"],
+["الرَّزَّاقُ","Er-Rezzâk","Rızık veren"],
+["الْفَتَّاحُ","El-Fettâh","Kapıları açan"],
+["الْعَلِيمُ","El-Alîm","Her şeyi bilen"],
+["الْقَابِضُ","El-Kābıd","Kabz eden"],
+["الْبَاسِطُ","El-Bâsıt","Genişleten, veren"],
+["الْخَافِضُ","El-Hâfıd","Alçaltan"],
+["الرَّافِعُ","Er-Râfi'","Yükselten"],
+["الْمُعِزُّ","El-Mu'izz","İzzet veren"],
+["الْمُذِلُّ","El-Müzil","Zillet veren"],
+["السَّمِيعُ","Es-Semî'","Her şeyi işiten"],
+["الْبَصِيرُ","El-Basîr","Her şeyi gören"],
+["الْحَكَمُ","El-Hakem","Hüküm veren"],
+["الْعَدْلُ","El-'Adl","Adil"],
+["اللَّطِيفُ","El-Latîf","Lütuf sahibi"],
+["الْخَبِيرُ","El-Habîr","İç yüzü bilen"],
+["الْحَلِيمُ","El-Halîm","Yumuşak huylu, affeden"],
+["الْعَظِيمُ","El-Azîm","Azamet sahibi"],
+["الْغَفُورُ","El-Gafûr","Mağfiret eden"],
+["الشَّكُورُ","Eş-Şekûr","Şükre mükâfat veren"],
+["الْعَلِيُّ","El-Aliyy","Çok yüce"],
+["الْكَبِيرُ","El-Kebîr","En büyük"],
+["الْحَفِيظُ","El-Hafîz","Koruyup saklayan"],
+["الْمُقِيتُ","El-Mukît","Rızık verip besleyen"],
+["الْحَسِيبُ","El-Hasîb","Hesap gören, yeterli olan"],
+["الْجَلِيلُ","El-Celîl","Azametli"],
+["الْكَرِيمُ","El-Kerîm","Cömert"],
+["الرَّقِيبُ","Er-Rakîb","Gözetleyen"],
+["الْمُجِيبُ","El-Mücîb","Dualara cevap veren"],
+["الْوَاسِعُ","El-Vâsi'","Geniş ihsan sahibi"],
+["الْحَكِيمُ","El-Hakîm","Hikmet sahibi"],
+["الْوَدُودُ","El-Vedûd","Sevgili, seven"],
+["الْمَجِيدُ","El-Mecîd","Kerem ve şan sahibi"],
+["الْبَاعِثُ","El-Bâis","Dirilten"],
+["الشَّهِيدُ","Eş-Şehîd","Her şeye şahit"],
+["الْحَقُّ","El-Hakk","Hak olan"],
+["الْوَكِيلُ","El-Vekîl","Vekil, işleri yöneten"],
+["الْقَوِيُّ","El-Kavî","Kudretli"],
+["الْمَتِينُ","El-Metîn","Sağlam kuvvetli"],
+["الْوَلِيُّ","El-Velî","Dost ve yardımcı"],
+["الْحَمِيدُ","El-Hamîd","Hamde layık"],
+["الْمُحْصِي","El-Muhsî","Her şeyi sayan"],
+["الْمُبْدِئُ","El-Mübdi'","İlk yaratan"],
+["الْمُعِيدُ","El-Muîd","Yeniden döndüren"],
+["الْمُحْيِي","El-Muhyî","Hayat veren"],
+["الْمُمِيتُ","El-Mümît","Öldüren"],
+["الْحَيُّ","El-Hayy","Daima diri"],
+["الْقَيُّومُ","El-Kayyûm","Her varlığı ayakta tutan"],
+["الْوَاجِدُ","El-Vâcid","Hiçbir şeye muhtaç değil"],
+["الْمَاجِدُ","El-Mâcid","İkram sahibi"],
+["الْوَاحِدُ","El-Vâhid","Bir, eşi olmayan"],
+["الْأَحَدُ","El-Ehad","Tek ve benzersiz"],
+["الصَّمَدُ","Es-Samed","Her şey O'na muhtaç"],
+["الْقَادِرُ","El-Kâdir","Her şeye gücü yeten"],
+["الْمُقْتَدِرُ","El-Muktedir","Gücüne mutasarrıf"],
+["الْمُقَدِّمُ","El-Mukaddim","Öne geçiren"],
+["الْمُؤَخِّرُ","El-Muahhir","Geri bırakan"],
+["الْأَوَّلُ","El-Evvel","İlk"],
+["الْآخِرُ","El-Âhir","Son"],
+["الظَّاهِرُ","Ez-Zâhir","Aşikâr"],
+["الْبَاطِنُ","El-Bâtın","Gizli"],
+["الْوَالِي","El-Vâlî","Hâkim ve mutasarrıf"],
+["الْمُتَعَالِي","El-Müteâlî","Çok yüce"],
+["الْبَرُّ","El-Berr","İyilik eden"],
+["التَّوَّابُ","Et-Tevvâb","Tövbeleri kabul eden"],
+["الْمُنْتَقِمُ","El-Müntakım","İntikam alan"],
+["الْعَفُوُّ","El-Afüvv","Affeden"],
+["الرَّؤُوفُ","Er-Raûf","Çok şefkatli"],
+["مَالِكُ الْمُلْكِ","Mâlikü'l-Mülk","Mülkün sahibi"],
+["ذُو الْجَلَالِ وَالْإِكْرَامِ","Zül-Celâli vel-Ikrâm","Celal ve ikram sahibi"],
+["الْمُقْسِطُ","El-Muksıt","Adaletle hükmeden"],
+["الْجَامِعُ","El-Câmi'","Toplayan"],
+["الْغَنِيُّ","El-Ganî","Zengin, müstağni"],
+["الْمُغْنِي","El-Muğnî","Zenginlik veren"],
+["الْمَانِعُ","El-Mâni'","Engel olan, koruyan"],
+["الضَّارُّ","Ed-Dârr","Zarar verebilecek (izniyle)"],
+["النَّافِعُ","En-Nâfi'","Fayda veren"],
+["النُّورُ","En-Nûr","Nur veren"],
+["الْهَادِي","El-Hâdî","Hidayet veren"],
+["الْبَدِيعُ","El-Bedî'","Eşsiz yaratan"],
+["الْبَاقِي","El-Bâkî","Ebedi kalıcı"],
+["الْوَارِثُ","El-Vâris","Gerçek mirasçı"],
+["الرَّشِيدُ","Er-Raşîd","Doğru yolu gösteren"],
+["الصَّبُورُ","Es-Sabûr","Sabır veren, acele etmeyen"]
+];
+var esmaSel=-1;
+function renderEsma(){
+  var el=$('s-esma');if(!el)return;
+  var h='<div class="card"><h2>📿 Esmaül Hüsna</h2><div class="mut" style="margin-bottom:8px">99 isim · bir isme dokununca büyür</div>';
+  if(esmaSel>=0){var e=ESMA[esmaSel];
+    h+='<div class="tbox" style="text-align:center;padding:14px" data-act="esmaclose">'
+      +'<div style="font-size:1.9rem;line-height:1.6">'+e[0]+'</div>'
+      +'<div style="font-weight:700;margin-top:6px">'+(esmaSel+1)+'. '+esc(e[1])+'</div>'
+      +'<div class="mut" style="margin-top:2px">'+esc(e[2])+'</div>'
+      +'<div class="mut" style="margin-top:6px;font-size:.8rem">kapatmak için dokun</div></div>';}
+  for(var i=0;i<ESMA.length;i++){
+    h+='<div class="item" data-act="esmapick" data-i="'+i+'" style="padding:8px 0;border-bottom:1px solid var(--line)">'
+      +'<div class="info"><div class="nm">'+ESMA[i][0]+' · '+esc(ESMA[i][1])+'</div><div class="ct">'+esc(ESMA[i][2])+'</div></div>'
+      +'<span class="mut">'+(i+1)+'</span></div>';}
+  el.innerHTML=h+'</div>';
+}
+var GUNLER=[
+ {m:1,d:1,t:'Hicri Yıl Başı'},{m:1,d:10,t:'Aşure Günü'},
+ {m:3,d:12,t:'Mevlid Kandili'},{m:7,d:1,t:'Regaip Kandili (yaklaşık)'},
+ {m:7,d:27,t:'Miraç Kandili'},{m:8,d:15,t:'Berat Kandili'},
+ {m:9,d:1,t:'Ramazan başlangıcı'},{m:9,d:27,t:'Kadir Gecesi'},
+ {m:10,d:1,t:'Ramazan Bayramı'},{m:12,d:9,t:'Arefe Günü'},{m:12,d:10,t:'Kurban Bayramı'}];
+var MNH=['Muharrem','Safer','Rabiülevvel','Rabiü Ahır','Cemaziyelevvel','Cemaziyelahir','Recep','Şaban','Ramazan','Şevval','Zilkade','Zilhicce'];
+var hijriFmtGet=(function(){var f;return function(){
+  if(f!==undefined)return f;f=false;
+  var cals=['islamic-umalqura','islamic-civil','islamic'];
+  for(var i=0;i<cals.length;i++){try{var x=new Intl.DateTimeFormat('en-u-ca-'+cals[i],{day:'numeric',month:'numeric',year:'numeric'});x.formatToParts(Date.now());f=x;break;}catch(e){}}
+  return f;};})();
+function hijriOfTs(ts){var f=hijriFmtGet();if(!f)return null;
+  var p=f.formatToParts(ts),d={},i;for(i=0;i<p.length;i++)d[p[i].type]=p[i].value;
+  var y=parseInt(d.year,10),m=parseInt(d.month,10),dd=parseInt(d.day,10);
+  if(isNaN(y)||isNaN(m)||isNaN(dd))return null;return{y:y,m:m,d:dd};}
+function gunlerList(){
+  var t0=dnumToday(),list=[],names={},i;
+  for(i=0;i<GUNLER.length;i++)names[GUNLER[i].m+'-'+GUNLER[i].d]=GUNLER[i].t;
+  var base=Date.now()-120*DAYMS;
+  for(var k=0;k<520;k++){var ts=base+k*DAYMS,h=hijriOfTs(ts);if(!h)continue;
+    var key=h.m+'-'+h.d;if(!names[key])continue;
+    var noon=new Date(ts);noon.setHours(12,0,0,0);
+    var dn=dnum(noon.getFullYear(),noon.getMonth(),noon.getDate());
+    list.push({t:names[key],dn:dn,left:dn-t0,label:fmtDayY(dn)});}
+  list.sort(function(a,b){return a.dn-b.dn;});return list;}
+function renderGunler(){
+  var el=$('s-gunler');if(!el)return;
+  var f=hijriFmtGet();
+  if(!f){el.innerHTML='<div class="card"><div class="empty">Bu tarayıcı Hicri takvimi desteklemiyor.</div></div>';return;}
+  var h=hijriOfTs(Date.now()),list=gunlerList(),nu=null,i;
+  for(i=0;i<list.length;i++)if(list[i].left>=0){nu=list[i];break;}
+  var out='<div class="card"><h2>🌙 Dini Günler ve Geceler</h2>'
+    +'<div class="mut" style="margin-bottom:8px">Bugün: '+h.d+' '+MNH[h.m-1]+' '+h.y+' (Hicri)</div>';
+  for(i=0;i<list.length;i++){var g=list[i];
+    if(g.left<0){out+='<div class="item" style="opacity:.4"><div class="info"><div class="nm">'+esc(g.t)+'</div><div class="ct">'+g.label+' · geçti</div></div></div>';}
+    else{var b=(g.left===0?'BUGÜN':(g.left+' gün kaldı'));
+      out+='<div class="item'+(g===nu?' sel':'')+'"><div class="info"><div class="nm">'+esc(g.t)+'</div><div class="ct">'+g.label+'</div></div><span class="bdg'+(g===nu?' on':'')+'">'+b+'</span></div>';}}
+  out+='<div class="mut" style="margin-top:8px">Tarihler telefonun Hicri takviminden hesaplanır; ±1 gün oynayabilir.</div>';
+  el.innerHTML=out+'</div>';}
+
 var notifAsked=false;
 function askNotif(){
   if(notifAsked)return;notifAsked=true;
@@ -689,6 +851,8 @@ function render(){
   else if(state.tab==='sayac')renderSayac();
   else if(state.tab==='ekle')renderEkle();
   else if(state.tab==='yedek')renderYedek();
+  else if(state.tab==='esma')renderEsma();
+  else if(state.tab==='gunler')renderGunler();
 }
 
 function sortedZiks(){
@@ -991,6 +1155,8 @@ function handleClick(e){
 function doAct(el){
   var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
   if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
+  else if(act==='esmapick'){esmaSel=+el.getAttribute('data-i');renderEsma();}
+  else if(act==='esmaclose'){esmaSel=-1;renderEsma();}
   else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
   else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
   else if(act==='pprev'){state.photoOff--;save();renderHome();}
