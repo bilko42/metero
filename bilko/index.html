@@ -167,7 +167,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.21</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.22</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -176,6 +176,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
     <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
     <button data-act="tab" data-tab="esma" type="button"><span class="ic">📿</span>Esmaül Hüsna</button>
     <button data-act="tab" data-tab="gunler" type="button"><span class="ic">🌙</span>Dini Günler</button>
+    <button data-act="sndcycle" type="button"><span class="ic">🔔</span><span id="sndLbl">Tesbih sesi</span></button>
     <button data-act="theme" type="button"><span class="ic">🌓</span>Tema</button>
     <div class="swline wait" id="swLine"></div>
   </div>
@@ -422,7 +423,7 @@ function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',stat:{mode:'gun',shift:0,from:'',to:''}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,stat:{mode:'gun',shift:0,from:'',to:''}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -450,6 +451,8 @@ function normState(s){
     fs:(function(){var f=parseInt(s.fs,10);if(isNaN(f))f=3;if(!s.fsv2)f+=2;return Math.min(8,Math.max(0,f));})(),
     fsv2:true,
     theme:s.theme==='acik'?'acik':'koyu',
+    snd:(function(){var n=parseInt(s.snd,10);if(isNaN(n)||n<0||n>3)n=1;return n;})(),
+    bak:Math.max(0,+s.bak||0),
     stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),from:String(st.from||''),to:String(st.to||'')}
   };
 }
@@ -620,7 +623,28 @@ function drawChart(cv,data){
   if(!data.some(function(d){return d.v>0;})){ctx.fillStyle=chartInk(.45);ctx.textAlign='center';ctx.fillText('Bu dönemde kayıt yok',W/2,H/2);}
 }
 
+var AC=null;
+var SNDNM=['Kapalı','Ahşap','Tık','Zil'];
+function sndPlay(){
+  if(!state.snd)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    if(state.snd===1){o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(140,t+.05);g.gain.setValueAtTime(.25,t);}
+    else if(state.snd===2){o.type='square';o.frequency.setValueAtTime(880,t);g.gain.setValueAtTime(.06,t);}
+    else{o.type='sine';o.frequency.setValueAtTime(1318,t);g.gain.setValueAtTime(.12,t);}
+    g.gain.exponentialRampToValueAtTime(.0001,t+(state.snd===3?.25:.06));
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(state.snd===3?.3:.08));
+    if(navigator.vibrate){try{navigator.vibrate(8);}catch(e){}}
+  }catch(e){}
+}
+function bakInfo(){
+  var t0=dnumToday(),h=new Date().getHours(),b=state.bak||0;
+  return{due:(b<t0&&h>=22)||(b<t0-1),diff:t0-b};
+}
 function addLog(z,n){
+  sndPlay();
   var was=z.goal>0&&count(z)>=z.goal;
   z.logs.push([Date.now(),n]);
   if(z.goal>0&&!was&&n>0&&count(z)>=z.goal){
@@ -739,7 +763,7 @@ var ESMA=[
 ["الرَّشِيدُ","Er-Raşîd","Doğru yolu gösteren"],
 ["الصَّبُورُ","Es-Sabûr","Sabır veren, acele etmeyen"]
 ];
-var esmaSel=-1,esmaView='liste',quiz=null,esmaQDir='ai',esmaQSec=10;
+var esmaSel=-1,esmaView='liste',quiz=null,esmaQDir='ai',esmaQSec=10,esmaQNum=99,esmaQOzel=false;
 function shufArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function esmaHead(){
   return '<div class="card"><h2>📿 Esmaül Hüsna</h2><div class="stabs">'
@@ -767,6 +791,7 @@ function quizStopTm(){if(quiz&&quiz.tm){clearInterval(quiz.tm);quiz.tm=null;}}
 function quizStart(){
   var order=[],i;for(i=0;i<ESMA.length;i++)order.push(i);
   shufArr(order);
+  if(esmaQNum>0&&esmaQNum<ESMA.length)order=order.slice(0,esmaQNum);
   quizStopTm();
   quiz={dir:esmaQDir,order:order,i:0,ok:0,bad:0,answered:false,cur:null,pick:-1,sec:esmaQSec,tm:null,deadline:0,timeout:false};
   quizBuild();esmaView='sinav';renderEsma();
@@ -799,7 +824,7 @@ function quizBuild(){
   quiz.cur={dir:dir,ci:ci,opts:opts};quiz.pick=-1;
   quizArmTimer();
 }
-function quizBestKey(){return 'q'+(quiz?quiz.dir:'ai')+(quiz&&quiz.sec?quiz.sec:'x');}
+function quizBestKey(){return 'q'+(quiz?quiz.dir:'ai')+(quiz&&quiz.sec?quiz.sec:'x')+'n'+(quiz?quiz.order.length:ESMA.length);}
 function quizBestGet(){try{return JSON.parse(localStorage.getItem('bilko_quiz_best')||'{}');}catch(e){return{};}}
 function quizBestSet(ok){var b=quizBestGet(),k=quizBestKey();
   if(!b[k]||ok>b[k].ok){b[k]={ok:ok};try{localStorage.setItem('bilko_quiz_best',JSON.stringify(b));}catch(e){}
@@ -820,6 +845,15 @@ function renderQuiz(el){
       +'<button data-act="quizsec" data-t="10" type="button" class="'+(esmaQSec===10?'on':'')+'">10 sn</button>'
       +'<button data-act="quizsec" data-t="15" type="button" class="'+(esmaQSec===15?'on':'')+'">15 sn</button>'
       +'</div>'
+      +'<div class="mut" style="margin:10px 0 6px;font-size:.85rem">⚡ Tur boyutu:</div>'
+      +'<div class="stabs">'
+      +'<button data-act="quiznum" data-n="10" type="button" class="'+(!esmaQOzel&&esmaQNum===10?'on':'')+'">10</button>'
+      +'<button data-act="quiznum" data-n="20" type="button" class="'+(!esmaQOzel&&esmaQNum===20?'on':'')+'">20</button>'
+      +'<button data-act="quiznum" data-n="50" type="button" class="'+(!esmaQOzel&&esmaQNum===50?'on':'')+'">50</button>'
+      +'<button data-act="quiznum" data-n="99" type="button" class="'+(!esmaQOzel&&esmaQNum===99?'on':'')+'">99</button>'
+      +'<button data-act="quiznum" data-n="ozel" type="button" class="'+(esmaQOzel?'on':'')+'">Özel</button>'
+      +'</div>'
+      +(esmaQOzel?'<div class="row" style="margin-top:6px"><input type="number" id="qnumIn" min="1" max="99" value="'+esmaQNum+'" data-ch="qnum"><span class="mut" style="align-self:center;font-size:.8rem">1-99</span></div>':'')
       +'<button class="qopt" style="background:var(--acc);color:#06231d;font-weight:700;margin-top:10px" data-act="quizstart" type="button">▶️ Sınavı Başlat</button>'
       +'</div>';
     el.innerHTML=h+'</div>';return;
@@ -943,6 +977,7 @@ function renderMenu(){
   var mb=$('mBtn');if(mb)mb.className='sbtn'+(mOpen?' on':'');
   var its=mm.getElementsByTagName('button');
   for(var i=0;i<its.length;i++)its[i].className=(its[i].getAttribute('data-tab')===state.tab?'on':'');
+  var sl=$('sndLbl');if(sl)sl.textContent='Tesbih sesi: '+SNDNM[state.snd||0];
   setSwLine();
 }
 var lastSY=0;
@@ -1194,7 +1229,11 @@ function legacyCopy(t,okMsg){
 }
 function renderYedek(){
   var nLog=0;for(var i=0;i<state.ziks.length;i++)nLog+=logCount(state.ziks[i]);
-  $('s-yedek').innerHTML='<div class="card"><h2>Yedek Al</h2>'
+  var bi=bakInfo(),bakTxt=(state.bak||0)<=0?'hiç':(bi.diff<=0?'bugün ✓':(bi.diff===1?'dün':bi.diff+' gün önce'));
+  var bakCol=(state.bak||0)<=0?'var(--red)':(bi.diff<=0?'var(--gold)':(bi.diff<=1?'var(--gold)':'var(--orange)'));
+  var bakHtml='<div class="mut" style="margin-bottom:8px">Son yedeğin: <b style="color:'+bakCol+'">'+bakTxt+'</b></div>';
+  var bakCard=bi.due?'<div class="card" style="border-color:var(--gold)"><b>💾 Yedek zamanı</b><div class="mut" style="margin:4px 0 8px">Bugünün yedeği alınmadı. Verilerin güvende kalması için kısa bir yedek al.</div><button class="btn gold wide" data-act="bkdl" type="button">💾 Şimdi Yedek Al</button></div>':'';
+  $('s-yedek').innerHTML=bakCard+'<div class="card"><h2>Yedek Al</h2>'+bakHtml
     +'<div class="kpi"><div><b>'+fmt(state.ziks.length)+'</b><span>Zikir</span></div><div><b>'+fmt(nLog)+'</b><span>Okuma kaydı</span></div></div>'
     +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
     +'<button class="btn gold wide" data-act="bkshare" type="button">📲 WhatsApp ile Paylaş</button>'
@@ -1272,7 +1311,9 @@ function doAct(el){
   var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
   if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
   else if(act==='esmaview'){esmaView=el.getAttribute('data-v')==='sinav'?'sinav':'liste';if(esmaView==='liste'){quizStopTm();quiz=null;esmaSel=-1;}renderEsma();}
+  else if(act==='sndcycle'){state.snd=((state.snd||0)+1)%4;save();renderMenu();}
   else if(act==='quizdir'){esmaQDir=el.getAttribute('data-dir')||'ai';renderEsma();}
+  else if(act==='quiznum'){var qn=el.getAttribute('data-n');if(qn==='ozel')esmaQOzel=true;else{esmaQOzel=false;esmaQNum=Math.min(99,Math.max(1,+qn||99));}renderEsma();}
   else if(act==='quizsec'){esmaQSec=+el.getAttribute('data-t')||0;renderEsma();}
   else if(act==='quizstart'){quizStart();}
   else if(act==='quizans'){if(quiz&&!quiz.answered){quizStopTm();var qk=+el.getAttribute('data-k');quiz.pick=qk;quiz.answered=true;
@@ -1331,18 +1372,18 @@ function doAct(el){
   else if(act==='fsminus'){state.fs=Math.max(0,state.fs-1);applyFont();save();renderFsDots();}
   else if(act==='fsplus'){state.fs=Math.min(FSTEPS.length-1,state.fs+1);applyFont();save();renderFsDots();}
   else if(act==='bkshare'){
-    var s=makeBackup();
+    var s=makeBackup();state.bak=dnumToday();save();
     if(navigator.share)navigator.share({title:'Zikirmatik Yedeği',text:s})['catch'](function(){});
     else copyText(s,'Yedek kopyalandı. WhatsApp\'ı açıp kendi sohbetinize (kayıtlı mesajlar) yapıştırın.');
   }
-  else if(act==='bkcopy')copyText(makeBackup(),'Yedek kopyalandı. WhatsApp\'ta kendinize gönderip saklayabilirsiniz.');
+  else if(act==='bkcopy'){state.bak=dnumToday();save();copyText(makeBackup(),'Yedek kopyalandı. WhatsApp\'ta kendinize gönderip saklayabilirsiniz.');}
   else if(act==='bkdl'){
     try{
       var blob=new Blob([makeBackup()],{type:'application/json'});
       var a=document.createElement('a');
       a.href=URL.createObjectURL(blob);
       a.download='Zikirmatik-Yedek-'+new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'}).split('.').reverse().join('-')+'-'+new Date().toTimeString().slice(0,5).replace(':','.')+'.json';
-      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      document.body.appendChild(a);a.click();document.body.removeChild(a);state.bak=dnumToday();save();
       setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
     }catch(e){alert('İndirme başlatılamadı; Kopyala seçeneğini kullanın.');}
   }
@@ -1355,6 +1396,7 @@ function doAct(el){
 function handleChange(e){
   var el=e.target,ch=el.getAttribute&&el.getAttribute('data-ch');
   if(!ch)return;
+  else if(ch==='qnum'){var qv=parseInt(el.value,10);if(!isNaN(qv))esmaQNum=Math.min(99,Math.max(1,qv));renderEsma();}
   else if(ch==='from'){state.stat.from=el.value;if(state.stat.to)renderSayac();}
   else if(ch==='to'){state.stat.to=el.value;if(state.stat.from)renderSayac();}
   else if(ch==='bkfile'){
