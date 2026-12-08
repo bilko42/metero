@@ -164,7 +164,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.18</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.19</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -800,9 +800,9 @@ function renderQuiz(el){
     h+='<div class="qask"><div class="mut" style="font-size:.8rem;margin-bottom:4px">Bu anlam hangi isme ait?</div><div style="font-size:1.15rem;font-weight:700">'+esc(e[2])+'</div></div>';
     for(i=0;i<q.opts.length;i++){var o=ESMA[q.opts[i]];
       var cls='qopt ar'+(quiz.answered?(q.opts[i]===q.ci?' qok':(i===quiz.pick?' qbad':'')):'');
-      h+='<button class="'+cls+'" data-act="quizans" data-k="'+i+'" type="button">'+o[0]+'</button>';}
+      h+='<button class="'+cls+'" data-act="quizans" data-k="'+i+'" type="button">'+o[0]+'<div class="mut" style="font-size:.8rem;margin-top:2px">'+esc(o[1])+'</div></button>';}
   }else{
-    h+='<div class="qask"><div class="mut" style="font-size:.8rem;margin-bottom:4px">Bu ismin anlamı nedir?</div><div style="font-size:1.6rem;line-height:1.7">'+e[0]+'</div></div>';
+    h+='<div class="qask"><div class="mut" style="font-size:.8rem;margin-bottom:4px">Bu ismin anlamı nedir?</div><div style="font-size:1.6rem;line-height:1.7">'+e[0]+'</div><div class="mut" style="font-size:.9rem;margin-top:4px">'+esc(e[1])+'</div></div>';
     for(i=0;i<q.opts.length;i++){var o2=ESMA[q.opts[i]];
       var cls2='qopt'+(quiz.answered?(q.opts[i]===q.ci?' qok':(i===quiz.pick?' qbad':'')):'');
       h+='<button class="'+cls2+'" data-act="quizans" data-k="'+i+'" type="button">'+esc(o2[2])+'</button>';}
