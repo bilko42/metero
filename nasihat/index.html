@@ -52,7 +52,7 @@ input[type=range]{flex:1.4;accent-color:var(--acc2);min-width:0;height:28px}
 <body>
 <div class="wrap">
   <header>
-    <h1>🤲 Nasihat <span class="ver">v1.5</span></h1>
+    <h1>🤲 Nasihat <span class="ver">v1.6</span></h1>
     <button class="icbtn" data-act="theme" type="button" title="Tema">🌗</button>
   </header>
   <div id="app"></div>
@@ -122,7 +122,7 @@ var GRPS={
   zihin:{n:'\ud83e\udde0 Zihin',ks:['yal','cid','bil','prk','mrk','dgs','dur','clk']},
   istek:{n:'\ud83d\udd25 \u0130stek',ks:['csk','sbr','mnv','ina','arz','hrs','iht','ksk','mac','krk','hzn','shv','kvg','dli','azg','zlm','kuc']}
 };
-var state={key:'',ktab:'iliski',kar:{yas:70,cin:'e',oz:{sak:30,sam:85,yal:50,dur:45,cid:35,bil:70,yak:70,sic:75,sep:60,skl:75,csk:65,sbr:70,mrk:60,krc:55,dgs:55,enr:50,sfk:65,mnv:50,prk:60,iym:65,ina:20,arz:40,hrs:30,iht:40,svm:60,utn:20,ozg:65,ksk:20,ofk:20,mac:40,glc:50,mnk:10,dpr:15,clk:15,krk:15,hzn:20,shv:15,kvg:10,dli:5,ddd:10,ucr:15,kzg:15,uym:60,klc:20,azg:15,zlm:5,kuc:20}},msgs:[],theme:'',kac:''};
+var state={key:'',ktab:'iliski',kar:{yas:70,cin:'e',oz:{sak:30,sam:85,yal:50,dur:45,cid:35,bil:70,yak:70,sic:75,sep:60,skl:75,csk:65,sbr:70,mrk:60,krc:55,dgs:55,enr:50,sfk:65,mnv:50,prk:60,iym:65,ina:20,arz:40,hrs:30,iht:40,svm:60,utn:20,ozg:65,ksk:20,ofk:20,mac:40,glc:50,mnk:10,dpr:15,clk:15,krk:15,hzn:20,shv:15,kvg:10,dli:5,ddd:10,ucr:15,kzg:15,uym:60,klc:20,azg:15,zlm:5,kuc:20}},msgs:[],theme:'',kac:'',pin:'',kilit:false,kmsg:''};
 function seed(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.parse(raw);if(!o||typeof o!=='object')return;
   if(typeof o.key==='string')state.key=o.key;
   if(o.kar&&typeof o.kar==='object'){
@@ -132,8 +132,9 @@ function seed(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.p
   }
   if(Array.isArray(o.msgs))state.msgs=o.msgs.filter(function(m){return m&&(m.r==='u'||m.r==='a')&&typeof m.t==='string';});
   if(o.theme==='acik')state.theme='acik';
+  if(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin)){state.pin=o.pin;state.kilit=true;}
 }catch(e){}}
-function save(){try{localStorage.setItem(LS,JSON.stringify({key:state.key,kar:state.kar,msgs:state.msgs,theme:state.theme}));}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify({key:state.key,kar:state.kar,msgs:state.msgs,theme:state.theme,pin:state.pin}));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 var typing=false;
@@ -203,12 +204,33 @@ function applyTheme(){document.documentElement.className=state.theme==='acik'?'l
 function render(){
   var el=$('app');if(!el)return;
   var h='';
+  if(state.kilit){
+    h+='<div class="card"><div style="font-weight:700;margin-bottom:6px">\ud83d\udd12 Nasihat kilitli</div>'
+      +'<div class="mut" style="font-size:.85rem;margin-bottom:8px">Devam etmek i\u00e7in 4 haneli PIN\u2019i gir.</div>'
+      +'<div class="row"><input type="tel" id="pinIn" maxlength="4" inputmode="numeric" placeholder="----" style="text-align:center;font-size:1.3rem;letter-spacing:8px">'
+      +'<button class="abtn" data-act="pinopenentry" type="button">A\u00e7</button></div>'
+      +(state.kmsg?'<div style="color:var(--red);font-size:.82rem;margin-top:6px">'+esc(state.kmsg)+'</div>':'')
+      +'</div>';
+    el.innerHTML=h;$('inbar').style.display='none';return;
+  }
   if(!state.key){
     h+='<div class="card"><div style="font-weight:700;margin-bottom:6px">\ud83d\udd11 \u00d6nce anahtar\u0131 kur (bir kere)</div>'
       +'<div class="mut" style="font-size:.88rem">Nasihat, Groq \u00fccretsiz servisini kullan\u0131yor. Anahtar\u0131n sadece bu telefonda saklan\u0131r, hi\u00e7bir yere g\u00f6nderilmez.</div>'
       +'<ol class="tip"><li><b>console.groq.com/keys</b> adresine gir</li><li>"Create API Key" de</li><li>\u0130sim ver, Create de</li><li><code>gsk_...</code> kodunu kopyala</li></ol>'
       +'<div class="row"><input type="password" id="keyIn" placeholder="gsk_... kodunu buraya yap\u0131\u015ft\u0131r"><button class="abtn" data-act="savekey" type="button">Kaydet</button></div>'
       +'<div class="mut" style="font-size:.78rem;margin-top:8px">Yeni anahtar m\u0131 laz\u0131m? console.groq.com \u2192 Sign up \u2192 Google ile gir. \u00dccretsiz, kart istemez.</div></div>';
+    el.innerHTML=h;$('inbar').style.display='none';return;
+  }
+  if(state.kac==='pin'){
+    h+='<div class="card"><div style="font-weight:700;margin-bottom:2px">\ud83d\udd12 PIN kilidi</div>'
+      +'<div class="mut" style="font-size:.78rem;margin-bottom:8px">'+(state.pin?'\u00d6nce \u015fu anki PIN\u2019i gir.':'4 haneli bir PIN belirle. A\u00e7\u0131l\u0131\u015fta sorulacak.')+'</div>'
+      +(state.pin?'<div class="ozrow"><span class="ozn">\u015eu anki PIN</span><input type="tel" id="pinOld" maxlength="4" inputmode="numeric" placeholder="----" style="text-align:center;letter-spacing:6px"></div>':'')
+      +'<div class="ozrow"><span class="ozn">'+(state.pin?'Yeni PIN':'PIN')+'</span><input type="tel" id="pin1" maxlength="4" inputmode="numeric" placeholder="----" style="text-align:center;letter-spacing:6px"></div>'
+      +(state.pin?'':'<div class="ozrow"><span class="ozn">PIN tekrar</span><input type="tel" id="pin2" maxlength="4" inputmode="numeric" placeholder="----" style="text-align:center;letter-spacing:6px"></div>')
+      +(state.kmsg?'<div style="color:var(--red);font-size:.82rem;margin-bottom:6px">'+esc(state.kmsg)+'</div>':'')
+      +'<div class="row"><button class="abtn" data-act="pinsave" type="button" style="flex:1">Kaydet</button>'
+      +(state.pin?'<button class="icbtn" data-act="pinremove" type="button" style="height:auto;padding:0 12px;color:var(--red)">PIN\u2019i kald\u0131r</button>':'')
+      +'<button class="icbtn" data-act="karok" type="button" style="height:auto;padding:0 12px">\u2716\ufe0f</button></div></div>';
     el.innerHTML=h;$('inbar').style.display='none';return;
   }
   if(state.kac==='acik'){
@@ -231,7 +253,7 @@ function render(){
     el.innerHTML=h;$('inbar').style.display='none';return;
   }
   h+='<div class="pers"><button data-act="karopen" type="button" class="kb">\u2699\ufe0f Karakter: '+unvan(state.kar.yas,state.kar.cin)+' ('+state.kar.yas+') \u00b7 Ayarla</button></div>';
-  h+='<div class="tools"><button class="icbtn" data-act="reset" type="button">\ud83d\uddd1\ufe0f Sohbeti s\u0131f\u0131rla</button><button class="icbtn" data-act="keyedit" type="button">\ud83d\udd11 Anahtar\u0131 de\u011fi\u015ftir</button></div>';
+  h+='<div class="tools"><button class="icbtn" data-act="reset" type="button">\ud83d\uddd1\ufe0f Sohbeti s\u0131f\u0131rla</button><button class="icbtn" data-act="keyedit" type="button">\ud83d\udd11 Anahtar</button><button class="icbtn" data-act="pinopen" type="button">'+(state.pin?'\ud83d\udd13 PIN de\u011fi\u015ftir':'\ud83d\udd12 PIN koy')+'</button></div>';
   h+='<div id="chat">';
   if(!state.msgs.length)h+='<div class="empty">Merhaba \ud83d\udc4b Buraday\u0131m. Neyi konu\u015fmak istersin? Derdini yaz, dinliyorum.</div>';
   for(var i=0;i<state.msgs.length;i++){
@@ -255,6 +277,19 @@ function doAct(act,el2){
   if(act==='keyedit'){state.key='';save();render();return;}
   if(act==='karopen'){state.kac='acik';save();render();return;}
   if(act==='karok'){state.kac='';save();render();return;}
+  if(act==='pinopen'){state.kac='pin';state.kmsg='';render();return;}
+  if(act==='pinopenentry'){var pv=$('pinIn')?$('pinIn').value.trim():'';if(pv===state.pin){state.kilit=false;state.kmsg='';render();}else{state.kmsg='PIN yanl\u0131\u015f, tekrar dene.';render();}return;}
+  if(act==='pinsave'){
+    var po=$('pinOld'),poV=po?po.value.trim():'';
+    if(state.pin&&poV!==state.pin){state.kmsg='\u015eu anki PIN yanl\u0131\u015f.';render();return;}
+    var p1=$('pin1')?$('pin1').value.trim():'',p2=$('pin2')?$('pin2').value.trim():'';
+    if(!/^\d{4}$/.test(p1)){state.kmsg='PIN 4 haneli olmal\u0131.';render();return;}
+    if(!state.pin&&p1!==p2){state.kmsg='PIN\u2019ler uyu\u015fmuyor.';render();return;}
+    state.pin=p1;state.kac='';state.kmsg='';save();render();return;}
+  if(act==='pinremove'){
+    var pr=$('pinOld')?$('pinOld').value.trim():'';
+    if(pr!==state.pin){state.kmsg='\u015eu anki PIN yanl\u0131\u015f.';render();return;}
+    state.pin='';state.kac='';state.kmsg='';save();render();return;}
   if(act==='kartab'){var t=el2.getAttribute('data-t');if(GRPS[t])state.ktab=t;render();return;}
   if(act==='karcin'){var c=el2.getAttribute('data-c');if(c==='e'||c==='k'){state.kar.cin=c;save();}render();return;}
   if(act==='reset'){
@@ -310,6 +345,12 @@ function handleInput(e){
     var lb=$('oz_'+oz);if(lb)lb.textContent='%'+v;
     save();return;
   }
+  var pid=t.id;
+  if(pid==='pinIn'||pid==='pin1'||pid==='pin2'||pid==='pinOld'){
+    var nv=String(t.value).replace(/\D/g,'').slice(0,4);
+    if(t.value!==nv)t.value=nv;
+    return;
+  }
   if(t.getAttribute('data-yas')){
     var y=Number(t.value);
     if(y>=15&&y<=95){state.kar.yas=y;save();}
@@ -322,6 +363,9 @@ function handleKey(e){
   if(id==='msgIn'){e.preventDefault();sendMsg();}
   else if(id==='keyIn'){e.preventDefault();doAct('savekey',null);}
   else if(id==='yasIn'){e.preventDefault();doAct('karok',null);}
+  else if(id==='pinIn'){e.preventDefault();doAct('pinopenentry',null);}
+  else if(id==='pin1'||id==='pin2'){e.preventDefault();doAct('pinsave',null);}
+  else if(id==='pinOld'){e.preventDefault();}
 }
 function init(){
   seed();applyTheme();render();
