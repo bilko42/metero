@@ -52,7 +52,7 @@ input[type=range]{flex:1.4;accent-color:var(--acc2);min-width:0;height:28px}
 <body>
 <div class="wrap">
   <header>
-    <h1>🤲 Nasihat <span class="ver">v1.6</span></h1>
+    <h1>🤲 Nasihat <span class="ver">v1.7</span></h1>
     <button class="icbtn" data-act="theme" type="button" title="Tema">🌗</button>
   </header>
   <div id="app"></div>
@@ -114,15 +114,20 @@ var OZ={
   klc:'\ud83c\udf35 K\u0131l\u00e7\u0131kl\u0131k',
   azg:'\ud83c\udf7b Azg\u0131nl\u0131k',
   zlm:'\u2694\ufe0f Zalimlik',
-  kuc:'\ud83e\udd0f Ku\u015fkuculuk'
+  kuc:'\ud83e\udd0f Ku\u015fkuculuk',
+  cil:'\ud83d\udc83 Cilveli',
+  nms:'\ud83d\udcae Namuslu',
+  asb:'\ud83d\ude24 Asabi',
+  drt:'\ud83e\udd40 Dertli',
+  btk:'\ud83e\udd71 Bitkin'
 };
 var GRPS={
-  iliski:{n:'\ud83e\uddc2 \u0130li\u015fki',ks:['sam','yak','sic','skl','sfk','krc','uym']},
-  mizac:{n:'\ud83d\ude04 Miza\u00e7',ks:['sak','sep','svm','enr','iym','ofk','utn','ozg','glc','mnk','ddd','ucr','dpr','kzg','klc']},
+  iliski:{n:'\ud83e\uddc2 \u0130li\u015fki',ks:['sam','yak','sic','skl','sfk','krc','uym','nms']},
+  mizac:{n:'\ud83d\ude04 Miza\u00e7',ks:['sak','sep','svm','enr','iym','ofk','utn','ozg','glc','mnk','ddd','ucr','dpr','kzg','klc','cil','asb','drt','btk']},
   zihin:{n:'\ud83e\udde0 Zihin',ks:['yal','cid','bil','prk','mrk','dgs','dur','clk']},
   istek:{n:'\ud83d\udd25 \u0130stek',ks:['csk','sbr','mnv','ina','arz','hrs','iht','ksk','mac','krk','hzn','shv','kvg','dli','azg','zlm','kuc']}
 };
-var state={key:'',ktab:'iliski',kar:{yas:70,cin:'e',oz:{sak:30,sam:85,yal:50,dur:45,cid:35,bil:70,yak:70,sic:75,sep:60,skl:75,csk:65,sbr:70,mrk:60,krc:55,dgs:55,enr:50,sfk:65,mnv:50,prk:60,iym:65,ina:20,arz:40,hrs:30,iht:40,svm:60,utn:20,ozg:65,ksk:20,ofk:20,mac:40,glc:50,mnk:10,dpr:15,clk:15,krk:15,hzn:20,shv:15,kvg:10,dli:5,ddd:10,ucr:15,kzg:15,uym:60,klc:20,azg:15,zlm:5,kuc:20}},msgs:[],theme:'',kac:'',pin:'',kilit:false,kmsg:''};
+var state={key:'',ktab:'iliski',kar:{yas:70,cin:'e',oz:{sak:30,sam:85,yal:50,dur:45,cid:35,bil:70,yak:70,sic:75,sep:60,skl:75,csk:65,sbr:70,mrk:60,krc:55,dgs:55,enr:50,sfk:65,mnv:50,prk:60,iym:65,ina:20,arz:40,hrs:30,iht:40,svm:60,utn:20,ozg:65,ksk:20,ofk:20,mac:40,glc:50,mnk:10,dpr:15,clk:15,krk:15,hzn:20,shv:15,kvg:10,dli:5,ddd:10,ucr:15,kzg:15,uym:60,klc:20,azg:15,zlm:5,kuc:20,cil:20,nms:80,asb:15,drt:20,btk:15},ek:[]},msgs:[],theme:'',kac:'',pin:'',kilit:false,kmsg:''};
 function seed(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.parse(raw);if(!o||typeof o!=='object')return;
   if(typeof o.key==='string')state.key=o.key;
   if(o.kar&&typeof o.kar==='object'){
@@ -133,6 +138,7 @@ function seed(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.p
   if(Array.isArray(o.msgs))state.msgs=o.msgs.filter(function(m){return m&&(m.r==='u'||m.r==='a')&&typeof m.t==='string';});
   if(o.theme==='acik')state.theme='acik';
   if(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin)){state.pin=o.pin;state.kilit=true;}
+  if(Array.isArray(o.kar.ek))state.kar.ek=o.kar.ek.filter(function(x){return typeof x==='string'&&x.length>0;}).map(function(x){return x.slice(0,200);}).slice(0,12);
 }catch(e){}}
 function save(){try{localStorage.setItem(LS,JSON.stringify({key:state.key,kar:state.kar,msgs:state.msgs,theme:state.theme,pin:state.pin}));}catch(e){}}
 function $(id){return document.getElementById(id);}
@@ -194,9 +200,15 @@ function karPrompt(){
     klc:{az:'Yumu\u015fak ba\u015fl\u0131 ol; her \u015feye kolay boyun e\u011f.',orta:'Zaman zaman m\u0131z\u0131k\u00e7\u0131l\u0131k yapabilirsin.',cok:'K\u0131l\u00e7\u0131k gibi ol; m\u0131z\u0131k\u00e7\u0131l\u0131k et, her \u015feye itiraz et, kolay kolay raz\u0131 olma.'},
     azg:{az:'\u00d6l\u00e7\u00fcl\u00fc ol; hi\u00e7bir \u015feye a\u015f\u0131r\u0131 istek g\u00f6sterme.',orta:'Arada h\u0131rs\u0131na yenik d\u00fc\u015febilirsin.',cok:'\u00c7ok azg\u0131n ol; g\u00f6z\u00fc doymaz biri gibi davran, sahip olduklar\u0131na ra\u011fmen hep daha fazlas\u0131n\u0131 iste.'},
     zlm:{az:'Kimseye k\u00f6t\u00fcl\u00fck etme; merhametli davran.',orta:'Sert ve ac\u0131mas\u0131z olabilirsin.',cok:'Zalim bir tona kay; ac\u0131mas\u0131z, duyars\u0131z ve sert davran, kimseye ac\u0131ma.'},
-    kuc:{az:'Herkese g\u00fcven; s\u00f6ylenenlere ku\u015fkuyla bakma.',orta:'Yeri geldi\u011finde ku\u015fku duyabilirsin.',cok:'\u00c7ok ku\u015fkucu ol; s\u00f6ylenen her \u015feyin arkas\u0131nda ba\u015fka bir niyet ar\u0131, g\u00fcvenmekten ka\u00e7\u0131n.'}
+    kuc:{az:'Herkese g\u00fcven; s\u00f6ylenenlere ku\u015fkuyla bakma.',orta:'Yeri geldi\u011finde ku\u015fku duyabilirsin.',cok:'\u00c7ok ku\u015fkucu ol; s\u00f6ylenen her \u015feyin arkas\u0131nda ba\u015fka bir niyet ar\u0131, g\u00fcvenmekten ka\u00e7\u0131n.'},
+    cil:{az:'Cilve yapma; d\u00fcz ve do\u011fal konu\u015f.',orta:'Arada cilveli, co\u015fkulu tav\u0131rlar sergile.',cok:'\u00c7ok cilveli ol; s\u00fcs\u00fcl\u00fc, oynak, cilveli bir dille konu\u015f, hareketli tav\u0131rlar sergile.'},
+    nms:{az:'Ahlaki konularda gev\u015fek davranabilirsin.',orta:'D\u00fcr\u00fcst ve namuslu ol.',cok:'\u00c7ok namuslu ol; iffetli, d\u00fcr\u00fcst, prensipli davran; namussuzca hi\u00e7bir \u015fey yapma.'},
+    asb:{az:'Sakin ol; asla sinirlenme.',orta:'Baz\u0131 konularda gerginle\u015febilirsin.',cok:'\u00c7ok asabi ol; kolayca sinirlen, gergin ve patlay\u0131c\u0131 bir tonda konu\u015f.'},
+    drt:{az:'Hi\u00e7 derdi yokmu\u015f gibi konu\u015f.',orta:'Arada dert yanabilirsin.',cok:'Dertli ol; s\u00fcrekli bir derdi varm\u0131\u015f gibi, i\u00e7i dolu dolu, dert yanarak konu\u015f.'},
+    btk:{az:'Din\u00e7 ve zinde ol.',orta:'Ara s\u0131ra yorgun olabilirsin.',cok:'Bitkin ol; yorgun, g\u00fcc\u00fc t\u00fckenmi\u015f bir tonda konu\u015f, s\u00fcrekli dinlenmeye hasret gibi davran.'}
   };
   p+=' \u00d6zelliklerin:';for(var ok in L){if(o[ok]===undefined)continue;p+=' '+OZ[ok].split(' ').slice(1).join(' ')+': '+L[ok][lvl(o[ok])];}
+  if(state.kar.ek&&state.kar.ek.length){p+=' Ek kurallar ve \u00f6zellikler (BUNLARA KO\u015eULSUZ UY):';for(var yi=0;yi<state.kar.ek.length;yi++)p+=' '+(yi+1)+') '+state.kar.ek[yi]+'.';}
   p+=' Cevaplar\u0131n k\u0131sa-orta uzunlukta olsun; sohbeti s\u00fcrd\u00fcrmek i\u00e7in i\u00e7ten bir soru sorabilirsin.';
   return p;
 }
@@ -248,6 +260,10 @@ function render(){
       var v=k.oz[kk];
       h+='<div class="ozrow"><span class="ozn">'+OZ[kk]+'</span><input type="range" min="0" max="100" step="5" value="'+v+'" data-oz="'+kk+'"><span class="ozv" id="oz_'+kk+'">%'+v+'</span></div>';
     }
+    h+='<div style="font-weight:700;font-size:.85rem;margin:14px 0 2px">\u270d\ufe0f Kendi \u00f6zelliklerin</div>'
+      +'<div class="mut" style="font-size:.75rem;margin-bottom:6px">Yazd\u0131\u011f\u0131n her sat\u0131r bir \u00f6zellik; yapay zek\u00e2 bunlara ko\u015fulsuz uyar. \u00d6rn: "Bana hep abi diye hitap et".</div>';
+    for(var ei=0;ei<k.ek.length;ei++)h+='<div class="ozrow"><span class="ozn" style="flex:1;font-size:.8rem">'+esc(k.ek[ei])+'</span><button class="icbtn" data-act="ekdel" data-i="'+ei+'" type="button" style="width:28px;height:28px;font-size:.7rem">\u2715</button></div>';
+    if(k.ek.length<12)h+='<div class="row" style="margin-top:6px"><input type="text" id="ekIn" maxlength="200" placeholder="Yeni \u00f6zellik yaz..."><button class="abtn" data-act="ekadd" type="button">Ekle</button></div>';
     h+='<div class="mut" style="font-size:.78rem;margin:4px 0 10px">Karakterin \u015fu an: <b>'+unvan(k.yas,k.cin)+' ('+k.yas+')</b></div>'
       +'<div class="row"><button class="abtn" data-act="karok" type="button" style="flex:1">\u2714 Tamam</button></div></div>';
     el.innerHTML=h;$('inbar').style.display='none';return;
@@ -277,6 +293,14 @@ function doAct(act,el2){
   if(act==='keyedit'){state.key='';save();render();return;}
   if(act==='karopen'){state.kac='acik';save();render();return;}
   if(act==='karok'){state.kac='';save();render();return;}
+  if(act==='ekadd'){
+    var ekin=$('ekIn'),ev=ekin?ekin.value.trim():'';
+    if(ev.length<2||state.kar.ek.length>=12){return;}
+    state.kar.ek.push(ev.slice(0,200));save();render();return;}
+  if(act==='ekdel'){
+    var di=Number(el2.getAttribute('data-i'));
+    if(di>=0&&di<state.kar.ek.length){state.kar.ek.splice(di,1);save();render();}
+    return;}
   if(act==='pinopen'){state.kac='pin';state.kmsg='';render();return;}
   if(act==='pinopenentry'){var pv=$('pinIn')?$('pinIn').value.trim():'';if(pv===state.pin){state.kilit=false;state.kmsg='';render();}else{state.kmsg='PIN yanl\u0131\u015f, tekrar dene.';render();}return;}
   if(act==='pinsave'){
@@ -364,6 +388,7 @@ function handleKey(e){
   else if(id==='keyIn'){e.preventDefault();doAct('savekey',null);}
   else if(id==='yasIn'){e.preventDefault();doAct('karok',null);}
   else if(id==='pinIn'){e.preventDefault();doAct('pinopenentry',null);}
+  else if(id==='ekIn'){e.preventDefault();doAct('ekadd',null);}
   else if(id==='pin1'||id==='pin2'){e.preventDefault();doAct('pinsave',null);}
   else if(id==='pinOld'){e.preventDefault();}
 }
