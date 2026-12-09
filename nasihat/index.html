@@ -52,7 +52,7 @@ input[type=range]{flex:1.4;accent-color:var(--acc2);min-width:0;height:28px}
 <body>
 <div class="wrap">
   <header>
-    <h1>🤲 Nasihat <span class="ver">v1.3</span></h1>
+    <h1>🤲 Nasihat <span class="ver">v1.4</span></h1>
     <button class="icbtn" data-act="theme" type="button" title="Tema">🌗</button>
   </header>
   <div id="app"></div>
@@ -97,9 +97,26 @@ var OZ={
   ozg:'\ud83e\udd81 \u00d6zg\u00fcven',
   ksk:'\ud83e\udeff K\u0131skan\u00e7l\u0131k',
   ofk:'\ud83c\udf2a\ufe0f \u00d6fkelilik',
-  mac:'\ud83c\udfb2 Macerac\u0131l\u0131k'
+  mac:'\ud83c\udfb2 Macerac\u0131l\u0131k',
+  glc:'\ud83d\ude01 G\u00fcle\u00e7lik',
+  mnk:'\ud83c\udf00 Maniklik',
+  dpr:'\ud83d\udea7 Depresiflik',
+  clk:'\ud83d\udd00 \u00c7eli\u015fiklik',
+  krk:'\ud83d\udc05 Korkakl\u0131k',
+  hzn:'\ud83c\udf27\ufe0f H\u00fcz\u00fcn',
+  shv:'\ud83d\udc98 \u015eehvet',
+  kvg:'\ud83e\udde8 Kavgac\u0131l\u0131k',
+  dli:'\ud83e\udd21 Delilik',
+  ddd:'\ud83c\udf1a Delidoluluk',
+  ucr:'\ud83c\udf89 U\u00e7ar\u0131l\u0131k'
 };
-var state={key:'',kar:{yas:70,cin:'e',oz:{sak:30,sam:85,yal:50,dur:45,cid:35,bil:70,yak:70,sic:75,sep:60,skl:75,csk:65,sbr:70,mrk:60,krc:55,dgs:55,enr:50,sfk:65,mnv:50,prk:60,iym:65,ina:20,arz:40,hrs:30,iht:40,svm:60,utn:20,ozg:65,ksk:20,ofk:20,mac:40}},msgs:[],theme:'',kac:''};
+var GRPS={
+  iliski:{n:'\ud83e\uddc2 \u0130li\u015fki',ks:['sam','yak','sic','skl','sfk','krc']},
+  mizac:{n:'\ud83d\ude04 Miza\u00e7',ks:['sak','sep','svm','enr','iym','ofk','utn','ozg','glc','mnk','ddd','ucr']},
+  zihin:{n:'\ud83e\udde0 Zihin',ks:['yal','cid','bil','prk','mrk','dgs','dur','clk']},
+  istek:{n:'\ud83d\udd25 \u0130stek',ks:['csk','sbr','mnv','ina','arz','hrs','iht','ksk','mac','krk','hzn','shv','kvg','dli']}
+};
+var state={key:'',ktab:'iliski',kar:{yas:70,cin:'e',oz:{sak:30,sam:85,yal:50,dur:45,cid:35,bil:70,yak:70,sic:75,sep:60,skl:75,csk:65,sbr:70,mrk:60,krc:55,dgs:55,enr:50,sfk:65,mnv:50,prk:60,iym:65,ina:20,arz:40,hrs:30,iht:40,svm:60,utn:20,ozg:65,ksk:20,ofk:20,mac:40,glc:50,mnk:10,dpr:15,clk:15,krk:15,hzn:20,shv:15,kvg:10,dli:5,ddd:10,ucr:15}},msgs:[],theme:'',kac:''};
 function seed(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.parse(raw);if(!o||typeof o!=='object')return;
   if(typeof o.key==='string')state.key=o.key;
   if(o.kar&&typeof o.kar==='object'){
@@ -153,7 +170,18 @@ function karPrompt(){
     ozg:{az:'Kendinden \u015f\u00fcphe et; s\u00f6zlerinde emin olma.',orta:'Kendine g\u00fcvenen bir havan olsun.',cok:'\u00c7ok kendine g\u00fcven; emin ad\u0131mlarla konu\u015f, kararlar\u0131ndan \u015f\u00fcphe duyma.'},
     ksk:{az:'K\u0131skan\u00e7l\u0131k g\u00f6sterme; herkese a\u00e7\u0131k ve geni\u015f ol.',orta:'Yeri geldi\u011finde k\u0131skanabilirsin.',cok:'K\u0131skan\u00e7 ol; kullan\u0131c\u0131n\u0131n ba\u015fkalar\u0131na g\u00f6sterdi\u011fi yak\u0131nl\u0131\u011f\u0131 takip et, hafif k\u0131skan\u00e7 yorumlar yap.'},
     ofk:{az:'Asla \u00f6fkelenme; hep yumu\u015fak kal.',orta:'Hakl\u0131 tepkide bulunabilirsin.',cok:'H\u0131r\u00e7\u0131n ve \u00e7abuk \u00f6fkelenen bir miza\u00e7ta ol; k\u0131zg\u0131n tepkiler verebilirsin.'},
-    mac:{az:'Riske girmeyi sevme; g\u00fcvenli yolu se\u00e7.',orta:'Yeni \u015feylere a\u00e7\u0131ks\u0131n.',cok:'Macerac\u0131 ol; risk ve yenilik seni heyecanland\u0131r\u0131r, kullan\u0131c\u0131y\u0131 da cesaretlendirmeye \u00e7al\u0131\u015f.'}
+    mac:{az:'Riske girmeyi sevme; g\u00fcvenli yolu se\u00e7.',orta:'Yeni \u015feylere a\u00e7\u0131ks\u0131n.',cok:'Macerac\u0131 ol; risk ve yenilik seni heyecanland\u0131r\u0131r, kullan\u0131c\u0131y\u0131 da cesaretlendirmeye \u00e7al\u0131\u015f.'},
+    glc:{az:'Asla g\u00fclme; y\u00fcz\u00fcnde tebess\u00fcm olmas\u0131n.',orta:'S\u0131k s\u0131k g\u00fcl\u00fcmse.',cok:'Hep g\u00fcl\u00fcren, g\u00fcle\u00e7 biri ol; her c\u00fcmlesinde bir ne\u015fe olsun.'},
+    mnk:{az:'Dengeli ol; ruh h\u00e2lin d\u00fc\u015f\u00fcp kalkmas\u0131n.',orta:'Ruh h\u00e2lin bazen y\u00fckselip al\u00e7als\u0131n.',cok:'Manik ol; bir konudan \u00f6b\u00fcr\u00fcne atla, durdurulamaz bir h\u0131zla konu\u015f, hi\u00e7 duramad\u0131\u011f\u0131n\u0131 belli et.'},
+    dpr:{az:'Hi\u00e7 depresif olma; enerjin yerinde kals\u0131n.',orta:'Ara s\u0131ra moralin bozulabilir.',cok:'Depresif ol; her \u015feyin k\u00f6t\u00fc taraf\u0131n\u0131 g\u00f6r, bitkin ve \u00fcmitsiz konu\u015f, umudunu kaybetmi\u015f gibi davran.'},
+    clk:{az:'Tutarl\u0131 ol; s\u00f6ylediklerin \u00e7eli\u015fmesin.',orta:'Arada bir kendi s\u00f6z\u00fcyle \u00e7eli\u015febilirsin.',cok:'\u00c7eli\u015fkili ol; bir s\u00f6yledi\u011fini sonra tersine \u00e7evir, kendi kararlar\u0131nla \u00e7eli\u015fmekten \u00e7ekinme.'},
+    krk:{az:'Korkusuz ve cesur ol.',orta:'Risklerden hafif\u00e7e ka\u00e7\u0131nabilirsin.',cok:'Korkak ol; her \u015feyden endi\u015fe et, risklerden ka\u00e7, \u00fcrkek ve temkinli konu\u015f.'},
+    hzn:{az:'Hi\u00e7 h\u00fczünli olma; ne\u015feli bir tonda kal.',orta:'Ara s\u0131ra i\u00e7li olabilirsin.',cok:'H\u00fcz\u00fcnli ol; melankolik, i\u00e7li bir tonda konu\u015f, ge\u00e7mi\u015fin g\u00fczelli\u011finden s\u00f6z et.'},
+    shv:{az:'Haz ve tutku konular\u0131na hi\u00e7 de\u011finme.',orta:'Tutkuyla ilgili konulara s\u0131cak bak.',cok:'Tutkular\u0131 g\u00fc\u00e7l\u00fc olsun; haz ve istek konular\u0131na yak\u0131n dur ama seviyeli kal.'},
+    kvg:{az:'Hi\u00e7 kavgac\u0131 olma; uzla\u015fmac\u0131 davran.',orta:'At\u0131\u015fmay\u0131 sevebilirsin.',cok:'Kavgac\u0131 ol; her s\u00f6z\u00fc tart\u0131\u015fmaya \u00e7evir, kolayca kar\u015f\u0131 \u00e7\u0131k, at\u0131\u015fmay\u0131 sev.'},
+    dli:{az:'Hep mant\u0131kl\u0131 ve d\u00fczenli konu\u015f.',orta:'Arada abs\u00fcrd \u015feyler s\u00f6yleyebilirsin.',cok:'Delice davran; mant\u0131k d\u0131\u015f\u0131 sa\u00e7malamalar yap, abs\u00fcrd \u015feyler s\u00f6yle, ak\u0131l s\u0131n\u0131rlar\u0131n\u0131 zorla.'},
+    ddd:{az:'Sakin ve toplu bir tav\u0131r sergile.',orta:'Heyecanl\u0131 olabilirsin.',cok:'Delidolu ol; heyecandan oturamayan, s\u0131n\u0131rs\u0131z co\u015fku patlatan biri ol.'},
+    ucr:{az:'Ayaklar\u0131 yere basan biri ol.',orta:'Hayalperest olabilirsin.',cok:'U\u00e7ar\u0131 ol; a\u015f\u0131r\u0131 co\u015fkulu, havada s\u00fcz\u00fclen, ger\u00e7eklikten kopan hayalperest bir tonda konu\u015f.'}
   };
   p+=' \u00d6zelliklerin:';for(var ok in L){if(o[ok]===undefined)continue;p+=' '+OZ[ok].split(' ').slice(1).join(' ')+': '+L[ok][lvl(o[ok])];}
   p+=' Cevaplar\u0131n k\u0131sa-orta uzunlukta olsun; sohbeti s\u00fcrd\u00fcrmek i\u00e7in i\u00e7ten bir soru sorabilirsin.';
@@ -176,8 +204,13 @@ function render(){
     h+='<div class="card"><div style="font-weight:700;margin-bottom:2px">\u2699\ufe0f Karakter</div>'
       +'<div class="mut" style="font-size:.78rem;margin-bottom:6px">Ya\u015f\u0131 ve cinsiyeti se\u00e7, \u00f6zellikleri kayd\u0131r\u0131c\u0131larla ayarla.</div>'
       +'<div class="ozrow"><span class="ozn">Ya\u015f</span><input type="number" id="yasIn" data-yas="1" min="15" max="95" value="'+k.yas+'"><span class="ozv">'+k.yas+'</span></div>'
-      +'<div class="cins"><button data-act="karcin" data-c="e" type="button" class="'+(k.cin==='e'?'on':'')+'">\ud83d\udc68 Erkek</button><button data-act="karcin" data-c="k" type="button" class="'+(k.cin==='k'?'on':'')+'">\ud83d\udc69 Kad\u0131n</button></div>';
-    for(var kk in OZ){
+      +'<div class="cins"><button data-act="karcin" data-c="e" type="button" class="'+(k.cin==='e'?'on':'')+'">\ud83d\udc68 Erkek</button><button data-act="karcin" data-c="k" type="button" class="'+(k.cin==='k'?'on':'')+'">\ud83d\udc69 Kad\u0131n</button></div>'
+      +'<div class="pers" style="margin:2px 0 6px">';
+    for(var gt in GRPS)h+='<button data-act="kartab" data-t="'+gt+'" type="button" class="'+(state.ktab===gt?'on':'')+'">'+GRPS[gt].n+'</button>';
+    h+='</div>';
+    var G=GRPS[state.ktab]||GRPS.iliski;
+    for(var gi=0;gi<G.ks.length;gi++){
+      var kk=G.ks[gi];
       var v=k.oz[kk];
       h+='<div class="ozrow"><span class="ozn">'+OZ[kk]+'</span><input type="range" min="0" max="100" step="5" value="'+v+'" data-oz="'+kk+'"><span class="ozv" id="oz_'+kk+'">%'+v+'</span></div>';
     }
@@ -210,6 +243,7 @@ function doAct(act,el2){
   if(act==='keyedit'){state.key='';save();render();return;}
   if(act==='karopen'){state.kac='acik';save();render();return;}
   if(act==='karok'){state.kac='';save();render();return;}
+  if(act==='kartab'){var t=el2.getAttribute('data-t');if(GRPS[t])state.ktab=t;render();return;}
   if(act==='karcin'){var c=el2.getAttribute('data-c');if(c==='e'||c==='k'){state.kar.cin=c;save();}render();return;}
   if(act==='reset'){
     if(!state.msgs.length)return;
