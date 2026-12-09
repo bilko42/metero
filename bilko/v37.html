@@ -168,7 +168,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.24</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.25</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -791,14 +791,16 @@ function renderEsma(){
   el.innerHTML=h+'</div>';
 }
 function quizStopTm(){if(quiz&&quiz.tm){clearInterval(quiz.tm);quiz.tm=null;}}
-function quizStart(){
-  var order=[],i;for(i=0;i<ESMA.length;i++)order.push(i);
-  shufArr(order);
-  if(esmaQNum>0&&esmaQNum<ESMA.length)order=order.slice(0,esmaQNum);
+function quizStart(order){
+  var o=[],i;
+  if(order&&order.length){o=order.slice(0);shufArr(o);}
+  else{for(i=0;i<ESMA.length;i++)o.push(i);shufArr(o);
+    if(esmaQNum>0&&esmaQNum<ESMA.length)o=o.slice(0,esmaQNum);}
   quizStopTm();
-  quiz={dir:esmaQDir,order:order,i:0,ok:0,bad:0,answered:false,cur:null,pick:-1,sec:esmaQSec,tm:null,deadline:0,timeout:false};
+  quiz={dir:esmaQDir,order:o,i:0,ok:0,bad:0,answered:false,cur:null,pick:-1,sec:esmaQSec,tm:null,deadline:0,timeout:false,wrong:[],streak:0,best:0};
   quizBuild();esmaView='sinav';renderEsma();
 }
+function quizStartWrong(){var w=quiz?quiz.wrong.slice(0):[];if(quiz){esmaQDir=quiz.dir;esmaQSec=quiz.sec;}quizStart(w.length?w:null);}
 function quizArmTimer(){
   quizStopTm();
   if(!quiz.sec)return;
@@ -809,7 +811,7 @@ function quizTick(){
   if(!quiz||quiz.answered)return;
   var left=quiz.deadline-Date.now();
   if(left<=0){
-    quizStopTm();quiz.answered=true;quiz.timeout=true;quiz.bad++;
+    quizStopTm();quiz.answered=true;quiz.timeout=true;quiz.bad++;if(quiz.cur)quiz.wrong.push(quiz.cur.ci);quiz.streak=0;
     renderEsma();quizAdvTimer();return;}
   var tb=$('qtimebar'),tt=$('qtimetxt');
   if(tb)tb.style.width=Math.max(0,Math.round(left/(quiz.sec*1000)*100))+'%';
@@ -830,9 +832,14 @@ function quizBuild(){
 function quizBestKey(){return 'q'+(quiz?quiz.dir:'ai')+(quiz&&quiz.sec?quiz.sec:'x')+'n'+(quiz?quiz.order.length:ESMA.length);}
 function quizBestGet(){try{return JSON.parse(localStorage.getItem('bilko_quiz_best')||'{}');}catch(e){return{};}}
 function quizBestSet(ok){var b=quizBestGet(),k=quizBestKey();
-  if(!b[k]||ok>b[k].ok){b[k]={ok:ok};try{localStorage.setItem('bilko_quiz_best',JSON.stringify(b));}catch(e){}
+  if(!b[k]||ok>b[k].ok){b[k]={ok:(b[k]&&b[k].st)||0,st:(b[k]&&b[k].st)||0};b[k].ok=ok;try{localStorage.setItem('bilko_quiz_best',JSON.stringify(b));}catch(e){}
     return true;}
   return false;}
+function quizBestStreakSave(s){var b=quizBestGet(),k=quizBestKey(),cur=b[k]||{},rec=s>(cur.st||0);
+  b[k]={ok:Math.max(cur.ok||0,0),st:Math.max(cur.st||0,s|0)};
+  try{localStorage.setItem('bilko_quiz_best',JSON.stringify(b));}catch(e){}
+  return rec&&s>0;}
+function quizBestStreakGet(){var b=quizBestGet(),k=quizBestKey();return (b[k]&&b[k].st)||0;}
 function renderQuiz(el){
   var h=esmaHead(),i;
   if(!quiz){
@@ -865,16 +872,22 @@ function renderQuiz(el){
     var n=quiz.order.length,pct=Math.round(quiz.ok*100/n);
     var ms=pct>=85?'Maşallah, süper! 🎉':(pct>=60?'Gayet iyi, devam!':'Tekrar dene, öğreniriz 💪');
     var rec=quizBestSet(quiz.ok),bk=quizBestGet()[quizBestKey()],best=bk?bk.ok:quiz.ok;
+    var srec=quiz.best>0?quizBestStreakSave(quiz.best):false;
+    var sbest=quiz.best>0?quizBestStreakGet():0;
     var recHtml=rec?'<div style="color:var(--gold);font-weight:700;margin-top:6px">🏆 Yeni rekor!</div>'
       :'<div class="mut" style="margin-top:6px">🏆 Rekorun: '+best+'/'+n+'</div>';
+    if(quiz.best>0)recHtml+=srec?'<div style="color:var(--gold);font-weight:700">🔥 Yeni seri rekoru!</div>'
+      :'<div class="mut">🔥 Serin: '+quiz.best+' · rekorun '+sbest+'</div>';
     h+='<div class="qask"><div style="font-size:1.4rem;font-weight:700">'+quiz.ok+' / '+n+'</div>'
       +'<div class="mut" style="margin:4px 0">%'+pct+' · '+ms+'</div>'+recHtml
-      +'<div style="margin-top:10px"><button class="qopt" data-act="quizretry" type="button">🔄 Tekrar (aynı mod)</button>'
+      +'<div style="margin-top:10px">'
+      +(quiz.wrong.length?'<button class="qopt" data-act="quizwrong" type="button">❌ Yanlışlarla Tekrar ('+quiz.wrong.length+')</button>':'')
+      +'<button class="qopt" data-act="quizretry" type="button">🔄 Tekrar (aynı mod)</button>'
       +'<button class="qopt" data-act="quizexit" type="button">☷ Mod seçimine dön</button></div></div>';
     el.innerHTML=h+'</div>';return;
   }
   var q=quiz.cur,e=ESMA[q.ci],ar=q.dir==='ai';
-  h+='<div class="mut" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Soru '+(quiz.i+1)+'/'+ESMA.length+'</span><span>✅ '+quiz.ok+' &nbsp;❌ '+quiz.bad+'</span></div>';
+  h+='<div class="mut" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Soru '+(quiz.i+1)+'/'+ESMA.length+'</span><span>✅ '+quiz.ok+' &nbsp;❌ '+quiz.bad+(quiz.streak>0?' &nbsp;<span style="color:var(--gold);font-weight:700">🔥 '+quiz.streak+'</span>':'')+'</span></div>';
   if(quiz.sec>0)h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="flex:1;height:8px;background:var(--card2);border-radius:999px;overflow:hidden"><div id="qtimebar" style="height:100%;width:100%;background:var(--gold);border-radius:999px"></div></div><span class="mut" id="qtimetxt" style="font-size:.8rem">'+quiz.sec+' sn</span></div>';
   if(quiz.timeout)h+='<div class="mut" style="text-align:center;margin-bottom:8px">⏰ Süre doldu!</div>';
   if(ar){
@@ -1328,8 +1341,11 @@ function doAct(el){
   else if(act==='quizsec'){esmaQSec=+el.getAttribute('data-t')||0;renderEsma();}
   else if(act==='quizstart'){quizStart();}
   else if(act==='quizans'){if(quiz&&!quiz.answered){quizStopTm();var qk=+el.getAttribute('data-k');quiz.pick=qk;quiz.answered=true;
-    if(quiz.cur.opts[qk]===quiz.cur.ci)quiz.ok++;else quiz.bad++;renderEsma();quizAdvTimer();}}
+    if(quiz.cur.opts[qk]===quiz.cur.ci){quiz.ok++;quiz.streak++;if(quiz.streak>quiz.best){quiz.best=quiz.streak;
+      if(quiz.best%5===0&&navigator.vibrate){try{navigator.vibrate(80);}catch(e){}}}}
+    else{quiz.bad++;quiz.wrong.push(quiz.cur.ci);quiz.streak=0;}renderEsma();quizAdvTimer();}}
   else if(act==='quizretry'){quizStopTm();if(quiz){esmaQDir=quiz.dir;esmaQSec=quiz.sec;}quizStart();}
+  else if(act==='quizwrong'){quizStopTm();quizStartWrong();}
   else if(act==='quizexit'){quizStopTm();quiz=null;renderEsma();}
   else if(act==='esmapick'){esmaSel=+el.getAttribute('data-i');renderEsma();}
   else if(act==='esmaclose'){esmaSel=-1;renderEsma();}
