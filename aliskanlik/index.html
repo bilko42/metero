@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e7490">
+<meta name="description" content="Alışkanlık Takipçisi — günlük alışkanlıklarını işaretle, serini koru. Çevrimdışı çalışır.">
+<title>Alışkanlık Takipçisi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#0b1b20;--card:#12262d;--card2:#1a333c;--line:#24444f;--tx:#e8f4f6;--mut:#8fb3ba;--acc:#22b8cf;--gold:#f2c14e;--red:#ef5350;--ok:#4cbf84}
+:root.light{--bg:#f2f7f8;--card:#ffffff;--card2:#e6eff1;--line:#d3e2e6;--tx:#132b32;--mut:#5c7d84;--acc:#0e7490;--gold:#b8860b;--ok:#2e8b57}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.45}
+.wrap{max-width:492px;margin:0 auto;padding:12px 12px 96px}
+header{display:flex;align-items:center;gap:8px;padding:6px 0 10px}
+header h1{font-size:1.05rem;margin:0;flex:1}
+.ver{font-size:.68rem;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:2px 7px}
+.icbtn{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:10px;width:34px;height:34px;font-size:1rem;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.mut{color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text]{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 10px;font-size:.95rem;min-width:0}
+button{font-family:inherit}
+.abtn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+.emgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.empick{background:var(--card2);border:1px solid var(--line);border-radius:9px;font-size:1.05rem;padding:5px 9px;cursor:pointer}
+.empick.on{border-color:var(--acc);background:rgba(34,184,207,.18)}
+.hab{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
+.hab.done{border-color:var(--ok);background:rgba(76,191,132,.08)}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;color:transparent}
+.hab.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.hi{flex:1;min-width:0}
+.hn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb{font-size:.72rem;color:var(--mut);margin-top:1px}
+.st{font-size:.78rem;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.delb{background:none;border:1px solid var(--red);color:var(--red);border-radius:9px;padding:6px 10px;font-size:.8rem;cursor:pointer}
+.grid{display:flex;gap:6px;margin-top:8px}
+.gd{flex:1;text-align:center}
+.gd span{display:block;font-size:.62rem;color:var(--mut);margin-bottom:4px}
+.gc{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--mut)}
+.gc.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.gc.tdy{border-color:var(--acc)}
+.empty{text-align:center;color:var(--mut);padding:22px 10px}
+.celebrate{background:var(--ok);color:#fff;border-radius:12px;padding:10px;text-align:center;font-weight:700;margin-bottom:10px}
+.stat2{display:flex;gap:8px;margin-top:8px}
+.stat2>div{flex:1;text-align:center;padding:7px 2px;background:var(--card2);border-radius:10px}
+.stat2 b{display:block;font-size:1.15rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.stat2 span{font-size:.68rem;color:var(--mut)}
+.bnav{position:fixed;bottom:0;left:0;right:0;max-width:492px;margin:0 auto;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.bnav button{flex:1;background:none;border:0;color:var(--mut);font-size:.72rem;padding:6px 0;cursor:pointer;border-radius:10px}
+.bnav button .bi{display:block;font-size:1.15rem;margin-bottom:2px}
+.bnav button.on{color:var(--acc);font-weight:700}
+.namelab{font-size:.72rem;color:var(--mut);margin:10px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>✅ Alışkanlık Takipçisi <span class="ver">v1.0</span></h1>
+    <button class="icbtn" id="themeB" data-act="theme" type="button" title="Tema">🌗</button>
+  </header>
+  <div id="app"></div>
+</div>
+<nav class="bnav" id="bnav">
+  <button data-act="tab" data-tab="bugun" type="button"><span class="bi">☀️</span>Bugün</button>
+  <button data-act="tab" data-tab="gecmis" type="button"><span class="bi">📅</span>Geçmiş</button>
+  <button data-act="tab" data-tab="istat" type="button"><span class="bi">📊</span>İstatistik</button>
+</nav>
+<script>
+(function(){
+'use strict';
+var LS='aliskanlik_v1';
+var EMOJIS=['\ud83d\udcd6','\ud83d\udca7','\ud83c\udfc3','\ud83e\uddf9','\ud83d\udecf\ufe0f','\ud83d\udcff','\ud83c\udf4e','\u270d\ufe0f','\ud83e\uddd8','\ud83d\udcda','\ud83d\udcaa','\ud83c\udf0a'];
+var state={habits:[],theme:'',edit:false,tab:'bugun'};
+function seed(){
+  try{var raw=localStorage.getItem(LS);if(!raw)return;
+    var o=JSON.parse(raw);if(!o||typeof o!=='object')return;
+    if(Array.isArray(o.habits))state.habits=o.habits.filter(function(h){return h&&h.t;});
+    if(o.theme==='acik')state.theme='acik';
+    if(o.edit)state.edit=!!o.edit;
+  }catch(e){}
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify({habits:state.habits,theme:state.theme}));}catch(e){}}
+function normState(){state.habits=state.habits.filter(function(h){return h&&typeof h.t==='string'&&h.d&&typeof h.d==='object';});}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function ymd(ts){var d=new Date(ts);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function t0(){var d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+function DAYMS(){return 86400000;}
+var DAYNAMES=['Paz','Pzt','Sal','\u00c7ar','Per','Cum','Cmt'];
+function dayLabel(ts){var d=new Date(ts);return DAYNAMES[d.getDay()];}
+function streakOf(h){
+  var today=t0(),i,n=0,start=ymd(today);
+  if(h.d[start])i=today;else{i=today-DAYMS();if(!h.d[ymd(i)])return 0;}
+  while(h.d[ymd(i)]){n++;i-=DAYMS();}
+  return n;
+}
+function bestStreak(h){
+  var keys=[];for(var k in h.d)if(h.d[k])keys.push(k);
+  if(!keys.length)return 0;
+  keys.sort();
+  var best=0,cur=0,prev=null;
+  for(var i=0;i<keys.length;i++){
+    var curTs=new Date(keys[i]+'T12:00:00').getTime();
+    if(prev!==null&&curTs-prev<=DAYMS()+1){cur++;}else{cur=1;}
+    if(cur>best)best=cur;prev=curTs;
+  }
+  return best;
+}
+function totalOf(h){var n=0;for(var k in h.d)if(h.d[k])n++;return n;}
+function last30Of(h){var n=0,i=t0();for(var j=0;j<30;j++){if(h.d[ymd(i-j)])n++;}return n;}
+function doneToday(){var t=ymd(t0());return state.habits.filter(function(h){return h.d[t];}).length;}
+function applyTheme(){document.documentElement.className=state.theme==='acik'?'light':'';}
+function render(){
+  var el=$('app');if(!el)return;
+  if(state.tab==='bugun')renderBugun(el);
+  else if(state.tab==='gecmis')renderGecmis(el);
+  else renderIstat(el);
+  var bn=$('bnav');if(bn){var bs=bn.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-tab')===state.tab?'on':'';}
+}
+function habitCard(h,i,edit){
+  var t=ymd(t0()),done=!!h.d[t],s=streakOf(h),b=bestStreak(h);
+  var stxt='';
+  if(s>0)stxt='\ud83d\udd25 '+s+' g\u00fcn';
+  if(b>0)stxt+=(stxt?' \u00b7 ':'')+'\ud83c\udfc6 '+b;
+  return '<div class="hab'+(done?' done':'')+'" data-act="toggle" data-i="'+i+'">'
+    +'<div class="chk">'+(done?'\u2713':'')+'</div>'
+    +'<div class="hi"><div class="hn">'+esc(h.e||'\u2705')+' '+esc(h.t)+'</div>'
+    +'<div class="hb">'+(stxt?esc(stxt):'<span style="opacity:.7">seri ba\u015flat</span>')+'</div></div>'
+    +(edit?'<button class="delb" data-act="delhab" data-i="'+i+'" type="button">Sil</button>':'')
+    +'</div>';
+}
+function renderBugun(el){
+  var h='',t=ymd(t0());
+  h+='<div class="card"><div class="namelab" style="margin-top:0">BUG\u00dcN \u00b7 '+fmtToday()+'</div>';
+  if(!state.habits.length)h+='<div class="empty">Hen\u00fcz al\u0131\u015fkanl\u0131k yok.<br>A\u015fa\u011f\u0131dan ilkini ekle \ud83d\udc47</div>';
+  else{
+    var dn=doneToday(),n=state.habits.length;
+    if(dn===n)h+='<div class="celebrate">\ud83c\udf89 Bug\u00fcn tamam! '+n+'/'+n+'</div>';
+    else h+='<div class="mut" style="margin-bottom:8px">'+dn+' / '+n+' tamamland\u0131</div>';
+    for(var i=0;i<state.habits.length;i++)h+=habitCard(state.habits[i],i,state.edit);
+    h+='<div class="row" style="margin-top:6px"><button class="icbtn" data-act="edittoggle" type="button" title="D\u00fczenle">\u270f\ufe0f</button>'
+      +'<span class="mut" style="font-size:.78rem">'+(state.edit?'Silmek istedi\u011fine dokun':'D\u00fczenlemek i\u00e7in dokun')+'</span></div>';
+  }
+  h+='<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">'
+    +'<div class="namelab" style="margin-top:0">YEN\u0130 ALI\u015eKANLIK</div>'
+    +'<div class="row"><input type="text" id="habIn" maxlength="40" placeholder="\u00d6rn: G\u00fcnde 10 sayfa kitap">'
+    +'<button class="abtn" data-act="addhab" type="button">Ekle</button></div>'
+    +'<div class="emgrid">';
+  for(var j=0;j<EMOJIS.length;j++)h+='<button class="empick'+(addEmoji===EMOJIS[j]?' on':'')+'" data-act="empick" data-e="'+EMOJIS[j]+'" type="button">'+EMOJIS[j]+'</button>';
+  h+='</div></div></div>';
+  el.innerHTML=h;
+}
+var MONTHS=['Ocak','\u015eubat','Mart','Nisan','May\u0131s','Haziran','Temmuz','A\u011fustos','Eyl\u00fcl','Ekim','Kas\u0131m','Aral\u0131k'];
+function fmtToday(){var d=new Date();return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();}
+function renderGecmis(el){
+  var h='<div class="card"><div class="namelab" style="margin-top:0">SON 7 G\u00dcN</div>';
+  if(!state.habits.length){h+='<div class="empty">\u00d6nce al\u0131\u015fkanl\u0131k ekle.</div></div>';el.innerHTML=h;return;}
+  var today=t0(),days=[],j;
+  for(j=6;j>=0;j--){var ts=today-j*DAYMS();days.push({ts:ts,k:ymd(ts),l:dayLabel(ts),n:new Date(ts).getDate()});}
+  for(var i=0;i<state.habits.length;i++){
+    var hb=state.habits[i];
+    h+='<div style="margin-bottom:10px"><div class="hn" style="font-size:.9rem">'+esc(hb.e||'\u2705')+' '+esc(hb.t)+'</div><div class="grid">';
+    for(j=0;j<days.length;j++){
+      var on=!!hb.d[days[j].k];
+      h+='<div class="gd"><span>'+days[j].l+'</span><div class="gc'+(on?' on':'')+(j===6?' tdy':'')+'">'+(on?'\u2713':days[j].n)+'</div></div>';
+    }
+    h+='</div></div>';
+  }
+  h+='</div>';
+  el.innerHTML=h;
+}
+function renderIstat(el){
+  var h='<div class="card"><div class="namelab" style="margin-top:0">\u0130STAT\u0130ST\u0130K</div>';
+  if(!state.habits.length){h+='<div class="empty">\u00d6nce al\u0131\u015fkanl\u0131k ekle.</div></div>';el.innerHTML=h;return;}
+  for(var i=0;i<state.habits.length;i++){
+    var hb=state.habits[i],tot=totalOf(hb),l30=last30Of(hb),b=bestStreak(hb),s=streakOf(hb);
+    var pct=Math.round(l30/30*100);
+    h+='<div style="margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px">'
+      +'<div class="hn">'+esc(hb.e||'\u2705')+' '+esc(hb.t)+'</div>'
+      +'<div class="stat2">'
+      +'<div><b>'+tot+'</b><span>toplam g\u00fcn</span></div>'
+      +'<div><b>%'+pct+'</b><span>son 30 g\u00fcn</span></div>'
+      +'<div><b>'+b+'</b><span>en uzun seri</span></div>'
+      +'<div><b>'+(s>0?'\ud83d\udd25'+s:'\u2014')+'</b><span>g\u00fcncel seri</span></div>'
+      +'</div></div>';
+  }
+  h+='</div>';
+  el.innerHTML=h;
+}
+var addEmoji='\ud83d\udcd6';
+function doAct(act,el2){
+  if(act==='tab'){state.tab=el2.getAttribute('data-tab')||'bugun';render();return;}
+  if(act==='theme'){state.theme=state.theme==='acik'?'':'acik';save();applyTheme();render();return;}
+  if(act==='edittoggle'){state.edit=!state.edit;render();return;}
+  if(act==='empick'){addEmoji=el2.getAttribute('data-e')||'\ud83d\udcd6';var inp=$('habIn');render();var inp2=$('habIn');if(inp2&&inp&&inp.value)inp2.value=inp.value;return;}
+  if(act==='addhab'){
+    var inp3=$('habIn');var v=inp3?inp3.value.trim():'';
+    if(!v){if(inp3)inp3.focus();return;}
+    state.habits.push({id:Date.now(),e:addEmoji,t:v.slice(0,40),c:Date.now(),d:{}});
+    addEmoji='\ud83d\udcd6';state.tab='bugun';save();normState();render();return;}
+  if(act==='toggle'){
+    if(state.edit)return;
+    var i=+el2.getAttribute('data-i'),hb=state.habits[i];if(!hb)return;
+    var k=ymd(t0());
+    if(hb.d[k])delete hb.d[k];else hb.d[k]=1;
+    save();render();return;}
+  if(act==='delhab'){
+    var j=+el2.getAttribute('data-j')||+el2.getAttribute('data-i'),hb2=state.habits[j];if(!hb2)return;
+    if(!confirm('"'+hb2.t+'" al\u0131\u015fkanl\u0131\u011f\u0131 ve t\u00fcm ge\u00e7mi\u015fi silinsin mi?'))return;
+    state.habits.splice(j,1);state.edit=state.habits.length>0&&state.edit;save();render();return;}
+}
+function handleClick(e){
+  var el2=e.target&&e.target.closest?e.target.closest('[data-act]'):null;
+  if(!el2)return;
+  var act=el2.getAttribute('data-act');
+  doAct(act,el2);
+}
+function init(){
+  seed();normState();applyTheme();render();
+  if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js');}catch(e){}}
+}
+document.addEventListener('click',handleClick);
+init();
+})();
+</script>
+</body>
+</html>
