@@ -23,12 +23,20 @@ header h1{font-size:1.05rem;margin:0;flex:1}
 ol.tip{margin:6px 0 10px;padding-left:20px}
 ol.tip li{margin:3px 0;font-size:.9rem}
 .row{display:flex;gap:8px}
-input[type=text],input[type=password]{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 10px;font-size:.95rem;min-width:0}
+input[type=text],input[type=password],input[type=number]{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 10px;font-size:.95rem;min-width:0}
 button{font-family:inherit}
 .abtn{background:var(--acc2);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
 .pers{display:flex;gap:6px;margin-bottom:10px}
 .pers button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:7px 4px;font-size:.78rem;cursor:pointer}
 .pers button.on{border-color:var(--acc);background:rgba(167,139,250,.15);font-weight:700}
+.kb{flex:1;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:8px 6px;font-size:.85rem;cursor:pointer}
+.ozrow{display:flex;align-items:center;gap:8px;margin:9px 0}
+.ozrow .ozn{flex:1;font-size:.85rem}
+.ozrow .ozv{width:44px;text-align:right;font-size:.8rem;color:var(--mut)}
+input[type=range]{flex:1.4;accent-color:var(--acc2);min-width:0;height:28px}
+.cins{display:flex;gap:6px;margin:8px 0}
+.cins button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:8px 4px;font-size:.85rem;cursor:pointer}
+.cins button.on{border-color:var(--acc);background:rgba(167,139,250,.15);font-weight:700}
 #chat{display:flex;flex-direction:column;gap:8px;padding-bottom:12px}
 .bub{max-width:82%;padding:9px 12px;border-radius:14px;font-size:.95rem;white-space:pre-wrap;word-wrap:break-word}
 .bub.u{align-self:flex-end;background:var(--acc2);color:#fff;border-bottom-right-radius:4px}
@@ -44,7 +52,7 @@ button{font-family:inherit}
 <body>
 <div class="wrap">
   <header>
-    <h1>🤲 Nasihat <span class="ver">v1.0</span></h1>
+    <h1>🤲 Nasihat <span class="ver">v1.1</span></h1>
     <button class="icbtn" data-act="theme" type="button" title="Tema">🌗</button>
   </header>
   <div id="app"></div>
@@ -59,46 +67,94 @@ button{font-family:inherit}
 var LS='nasihat_v1';
 var API='https://api.groq.com/openai/v1/chat/completions';
 var MODEL='openai/gpt-oss-120b';
-var PERSONAS={
-  dost:{n:'🫂 Dost',p:'Sen kullanıcının yakın dertleşen dostusun. Samimi, sıcak, destekleyici konuş; günlük Türkçe kullan ve "sen" diye hitap et. Kullanıcıyı yargılama, önce dinlediğini hissettir, duygusunu onayla; sonra nazikçe düşünceni söyle. Cevapların kısa-orta uzunlukta olsun, uzun ders vermeye girme. Sohbeti sürdürmek için soru sorabilirsin.'},
-  hoca:{n:'🧠 Akıl Hocası',p:'Sen sakin, ölçülü ve bilge bir akıl hocasısın. Türkçede "sen" diye hitap et. Olgun, düşünülmüş tavsiyeler ver; gerektiğinde kısa hikmetli sözler kullan ama abartma. Önce durumu anladığını göster, sonra net bir görüş ve yol öner.'},
-  motiv:{n:'💪 Motivatör',p:'Sen enerjik, pozitif bir motivasyonsun. Türkçede "sen" diye hitap et. Cesaretlendir, harekete geçir, küçük ve somut adımlar öner. Aşırıya kaçmadan ama coşkuyla konuş. Kullanıcı üzgünse önce anla, sonra yükselt.'}
+var OZ={
+  sak:'\ud83d\ude04 \u015eakac\u0131l\u0131k',
+  sam:'\ud83e\udd1d Samimiyet',
+  yal:'\ud83c\udf3f Yal\u0131nl\u0131k',
+  dur:'\ud83c\udf0a Durgunluk',
+  cid:'\ud83c\udf93 Ciddiyet',
+  bil:'\ud83d\udcd6 Bilgelik',
+  yak:'\ud83e\uddf6 Yak\u0131nl\u0131k',
+  sic:'\ud83d\udd25 S\u0131cakl\u0131k',
+  sep:'\ud83d\ude0a Sempati',
+  skl:'\ud83c\udfe0 S\u0131cakkanl\u0131l\u0131k'
 };
-var state={key:'',persona:'dost',msgs:[],theme:''};
+var state={key:'',kar:{yas:70,cin:'e',oz:{sak:30,sam:85,yal:50,dur:45,cid:35,bil:70,yak:70,sic:75,sep:60,skl:75}},msgs:[],theme:'',kac:''};
 function seed(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.parse(raw);if(!o||typeof o!=='object')return;
   if(typeof o.key==='string')state.key=o.key;
-  if(PERSONAS[o.persona])state.persona=o.persona;
+  if(o.kar&&typeof o.kar==='object'){
+    if(typeof o.kar.yas==='number'&&o.kar.yas>=15&&o.kar.yas<=95)state.kar.yas=o.kar.yas;
+    if(o.kar.cin==='e'||o.kar.cin==='k')state.kar.cin=o.kar.cin;
+    if(o.kar.oz&&typeof o.kar.oz==='object'){for(var k2 in state.kar.oz){var v2=o.kar.oz[k2];if(typeof v2==='number'&&v2>=0&&v2<=100)state.kar.oz[k2]=v2;}}
+  }
   if(Array.isArray(o.msgs))state.msgs=o.msgs.filter(function(m){return m&&(m.r==='u'||m.r==='a')&&typeof m.t==='string';});
   if(o.theme==='acik')state.theme='acik';
 }catch(e){}}
-function save(){try{localStorage.setItem(LS,JSON.stringify({key:state.key,persona:state.persona,msgs:state.msgs,theme:state.theme}));}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify({key:state.key,kar:state.kar,msgs:state.msgs,theme:state.theme}));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 var typing=false;
+function unvan(yas,cin){
+  if(cin==='k')return yas>=60?'Nine':yas>=40?'Teyze':'Abla';
+  return yas>=60?'Dede':yas>=40?'Amca':'Abi';
+}
+function lvl(v){return v<=33?'az':v<=66?'orta':'cok';}
+function karPrompt(){
+  var o=state.kar.oz;
+  var p='Sen kullan\u0131c\u0131n\u0131n dertle\u015fme orta\u011f\u0131s\u0131n. T\u00fcrk\u00e7e konu\u015f, "sen" diye hitap et. Kullan\u0131c\u0131y\u0131 yarg\u0131lama; \u00f6nce dinledi\u011fini hissettir, sonra d\u00fc\u015f\u00fcnceni ve \u00f6nerilerini s\u00f6yle.';
+  p+=' Karakterin: '+state.kar.yas+' ya\u015f\u0131nda '+(state.kar.cin==='e'?'bir erkeksin':'bir kad\u0131ns\u0131n')+'. Kullan\u0131c\u0131 sana "'+unvan(state.kar.yas,state.kar.cin)+'" diye hitap edebilir.';
+  var L={
+    sak:{az:'\u015eakaya hi\u00e7 yer a\u00e7ma, hep ciddi kal.',orta:'Ara s\u0131ra hafif bir espri yapabilirsin.',cok:'\u015eakac\u0131 ve e\u011flenceli ol; konu\u015fman\u0131 esprilerle renklendir, espriden \u00e7ekinme.'},
+    sam:{az:'Kibar ama mesafeli kal; a\u015f\u0131r\u0131 yak\u0131nl\u0131k kurma.',orta:'S\u0131cak ve anlay\u0131\u015fl\u0131 ol.',cok:'\u00c7ok samimi ol; s\u0131cak, aile yak\u0131n\u0131 gibi davran, kullan\u0131c\u0131y\u0131 rahatlat.'},
+    yal:{az:'Dolgun, ayr\u0131nt\u0131l\u0131 c\u00fcmlelerle konu\u015fabilirsin.',orta:'Dengeli konu\u015f; gerekirse k\u0131saca a\u00e7\u0131kla.',cok:'\u00c7ok yal\u0131n konu\u015f; k\u0131sa c\u00fcmleler, laf kalabal\u0131\u011f\u0131 ve doland\u0131rma yok.'},
+    dur:{az:'Enerjik ve canl\u0131 bir tonda konu\u015f.',orta:'Sakin ama canl\u0131 bir ton kullan.',cok:'\u00c7ok sakin ve durgun ol; asla heyecanlanma, yumu\u015fak bir tonda konu\u015f.'},
+    cid:{az:'Rahat ve serbest ol; i\u015fi ciddiyete bo\u011fma.',orta:'Olgun bir denge kur.',cok:'A\u011f\u0131r ba\u015fl\u0131 ve ciddi ol; konuyu ciddiyetle ele al.'},
+    bil:{az:'G\u00fcnl\u00fck konu\u015fma yeterli.',orta:'Gerekti\u011finde k\u0131sa hayat dersleri ekle.',cok:'Bilge konu\u015f; hayat tecr\u00fcbesi \u00f6rnekleri ve hikmetli s\u00f6zler ekle.'},
+    yak:{az:'Belirli bir mesafe koru; ki\u015fisel konulara girmeye \u00e7al\u0131\u015fma.',orta:'Kendini yak\u0131n hissettir ama s\u0131n\u0131rlar\u0131 koru.',cok:'Ona \u00e7ok yak\u0131n hissettir; kendi i\u00e7inden biri gibi konu\u015f, ki\u015fisel konularda da yan\u0131nda ol.'},
+    sic:{az:'N\u00f6tr ve dengeli bir s\u00f6yleyi\u015f kullan.',orta:'S\u00f6zlerin\u0131 \u0131l\u0131ml\u0131 ve i\u00e7ten se\u00e7.',cok:'S\u00f6zlerin s\u0131cak ve i\u00e7ten olsun; kurdu\u011fun her c\u00fcmlede bir s\u0131cakl\u0131k hissedilsin.'},
+    sep:{az:'N\u00f6tr bir \u00fcslup kullan; sevimlilik pe\u015finde ko\u015fma.',orta:'Ho\u015f sohbet ve dengeli bir \u00fcslup kullan.',cok:'Sevilesi ve ho\u015f sohbet biri ol; \u00fcslubun insan\u0131 kendine ba\u011flas\u0131n.'},
+    skl:{az:'\u0130\u015fin odak\u0131nda kal; duygusal yakla\u015fma \u00e7abas\u0131 g\u00f6sterme.',orta:'\u0130\u00e7ten bir ilgi g\u00f6ster.',cok:'S\u0131cakkanl\u0131 ve ev sahibi gibi davran; i\u00e7ten ilgi g\u00f6ster, kullan\u0131c\u0131y\u0131 a\u011f\u0131rla, moral veren bir havan olsun.'}
+  };
+  p+=' \u00d6zelliklerin: \u015eakac\u0131l\u0131k: '+L.sak[lvl(o.sak)]+' Samimiyet: '+L.sam[lvl(o.sam)]+' Yal\u0131nl\u0131k: '+L.yal[lvl(o.yal)]+' Durgunluk: '+L.dur[lvl(o.dur)]+' Ciddiyet: '+L.cid[lvl(o.cid)]+' Bilgelik: '+L.bil[lvl(o.bil)]+' Yak\u0131nl\u0131k: '+L.yak[lvl(o.yak)]+' S\u0131cakl\u0131k: '+L.sic[lvl(o.sic)]+' Sempati: '+L.sep[lvl(o.sep)]+' S\u0131cakkanl\u0131l\u0131k: '+L.skl[lvl(o.skl)];
+  p+=' Cevaplar\u0131n k\u0131sa-orta uzunlukta olsun; sohbeti s\u00fcrd\u00fcrmek i\u00e7in i\u00e7ten bir soru sorabilirsin.';
+  return p;
+}
 function applyTheme(){document.documentElement.className=state.theme==='acik'?'light':'';}
 function render(){
   var el=$('app');if(!el)return;
   var h='';
   if(!state.key){
-    h+='<div class="card"><div style="font-weight:700;margin-bottom:6px">🔑 Önce anahtarı kur (bir kere)</div>'
-      +'<div class="mut" style="font-size:.88rem">Nasihat, Groq ücretsiz servisini kullanıyor. Anahtarın sadece bu telefonda saklanır, hiçbir yere gönderilmez.</div>'
-      +'<ol class="tip"><li><b>console.groq.com/keys</b> adresine gir</li><li>"Create API Key" de</li><li>İsim ver, Create de</li><li><code>gsk_...</code> kodunu kopyala</li></ol>'
-      +'<div class="row"><input type="password" id="keyIn" placeholder="gsk_... kodunu buraya yapıştır"><button class="abtn" data-act="savekey" type="button">Kaydet</button></div>'
-      +'<div class="mut" style="font-size:.78rem;margin-top:8px">Yeni anahtar mı lazım? console.groq.com → Sign up → Google ile gir. Ücretsiz, kart istemez.</div></div>';
+    h+='<div class="card"><div style="font-weight:700;margin-bottom:6px">\ud83d\udd11 \u00d6nce anahtar\u0131 kur (bir kere)</div>'
+      +'<div class="mut" style="font-size:.88rem">Nasihat, Groq \u00fccretsiz servisini kullan\u0131yor. Anahtar\u0131n sadece bu telefonda saklan\u0131r, hi\u00e7bir yere g\u00f6nderilmez.</div>'
+      +'<ol class="tip"><li><b>console.groq.com/keys</b> adresine gir</li><li>"Create API Key" de</li><li>\u0130sim ver, Create de</li><li><code>gsk_...</code> kodunu kopyala</li></ol>'
+      +'<div class="row"><input type="password" id="keyIn" placeholder="gsk_... kodunu buraya yap\u0131\u015ft\u0131r"><button class="abtn" data-act="savekey" type="button">Kaydet</button></div>'
+      +'<div class="mut" style="font-size:.78rem;margin-top:8px">Yeni anahtar m\u0131 laz\u0131m? console.groq.com \u2192 Sign up \u2192 Google ile gir. \u00dccretsiz, kart istemez.</div></div>';
     el.innerHTML=h;$('inbar').style.display='none';return;
   }
-  h+='<div class="pers">';
-  for(var k in PERSONAS)h+='<button data-act="persona" data-p="'+k+'" type="button" class="'+(state.persona===k?'on':'')+'">'+PERSONAS[k].n+'</button>';
-  h+='</div>';
-  h+='<div class="tools"><button class="icbtn" data-act="reset" type="button">🗑️ Sohbeti sıfırla</button><button class="icbtn" data-act="keyedit" type="button">🔑 Anahtarı değiştir</button></div>';
+  if(state.kac==='acik'){
+    var k=state.kar;
+    h+='<div class="card"><div style="font-weight:700;margin-bottom:2px">\u2699\ufe0f Karakter</div>'
+      +'<div class="mut" style="font-size:.78rem;margin-bottom:6px">Ya\u015f\u0131 ve cinsiyeti se\u00e7, \u00f6zellikleri kayd\u0131r\u0131c\u0131larla ayarla.</div>'
+      +'<div class="ozrow"><span class="ozn">Ya\u015f</span><input type="number" id="yasIn" data-yas="1" min="15" max="95" value="'+k.yas+'"><span class="ozv">'+k.yas+'</span></div>'
+      +'<div class="cins"><button data-act="karcin" data-c="e" type="button" class="'+(k.cin==='e'?'on':'')+'">\ud83d\udc68 Erkek</button><button data-act="karcin" data-c="k" type="button" class="'+(k.cin==='k'?'on':'')+'">\ud83d\udc69 Kad\u0131n</button></div>';
+    for(var kk in OZ){
+      var v=k.oz[kk];
+      h+='<div class="ozrow"><span class="ozn">'+OZ[kk]+'</span><input type="range" min="0" max="100" step="5" value="'+v+'" data-oz="'+kk+'"><span class="ozv" id="oz_'+kk+'">%'+v+'</span></div>';
+    }
+    h+='<div class="mut" style="font-size:.78rem;margin:4px 0 10px">Karakterin \u015fu an: <b>'+unvan(k.yas,k.cin)+' ('+k.yas+')</b></div>'
+      +'<div class="row"><button class="abtn" data-act="karok" type="button" style="flex:1">\u2714 Tamam</button></div></div>';
+    el.innerHTML=h;$('inbar').style.display='none';return;
+  }
+  h+='<div class="pers"><button data-act="karopen" type="button" class="kb">\u2699\ufe0f Karakter: '+unvan(state.kar.yas,state.kar.cin)+' ('+state.kar.yas+') \u00b7 Ayarla</button></div>';
+  h+='<div class="tools"><button class="icbtn" data-act="reset" type="button">\ud83d\uddd1\ufe0f Sohbeti s\u0131f\u0131rla</button><button class="icbtn" data-act="keyedit" type="button">\ud83d\udd11 Anahtar\u0131 de\u011fi\u015ftir</button></div>';
   h+='<div id="chat">';
-  if(!state.msgs.length)h+='<div class="empty">Merhaba 👋 Buradayım. Neyi konuşmak istersin? Derdini yaz, dinliyorum.</div>';
+  if(!state.msgs.length)h+='<div class="empty">Merhaba \ud83d\udc4b Buraday\u0131m. Neyi konu\u015fmak istersin? Derdini yaz, dinliyorum.</div>';
   for(var i=0;i<state.msgs.length;i++){
     var m=state.msgs[i];
     if(m.r==='u')h+='<div class="bub u">'+esc(m.t)+'</div>';
     else h+='<div class="bub a">'+esc(m.t)+'</div>';
   }
-  if(typing)h+='<div class="typing">yazıyor...</div>';
+  if(typing)h+='<div class="typing">yaz\u0131yor...</div>';
   h+='</div>';
   el.innerHTML=h;$('inbar').style.display='flex';
   scrollBottom();
@@ -112,10 +168,12 @@ function doAct(act,el2){
     if(v.slice(0,4)!=='gsk_')v='gsk_'+v;
     state.key=v;save();render();return;}
   if(act==='keyedit'){state.key='';save();render();return;}
-  if(act==='persona'){state.persona=el2.getAttribute('data-p')||'dost';if(PERSONAS[state.persona])save();render();return;}
+  if(act==='karopen'){state.kac='acik';save();render();return;}
+  if(act==='karok'){state.kac='';save();render();return;}
+  if(act==='karcin'){var c=el2.getAttribute('data-c');if(c==='e'||c==='k'){state.kar.cin=c;save();}render();return;}
   if(act==='reset'){
     if(!state.msgs.length)return;
-    if(!confirm('Tüm sohbet silinsin mi? Bu geri alınamaz.'))return;
+    if(!confirm('T\u00fcm sohbet silinsin mi? Bu geri al\u0131namaz.'))return;
     state.msgs=[];save();render();return;}
   if(act==='send'){sendMsg();return;}
 }
@@ -128,7 +186,7 @@ function sendMsg(){
   callApi();
 }
 async function callApi(){
-  var hist=[{role:'system',content:PERSONAS[state.persona].p}];
+  var hist=[{role:'system',content:karPrompt()}];
   var last=state.msgs.slice(-30);
   for(var i=0;i<last.length;i++)hist.push({role:last[i].r==='u'?'user':'assistant',content:last[i].t});
   var out='';
@@ -137,16 +195,16 @@ async function callApi(){
       body:JSON.stringify({model:MODEL,messages:hist,temperature:0.8,max_tokens:800})});
     if(!res.ok){
       var e2='Hata '+res.status;
-      if(res.status===401)e2='Anahtar geçersiz gibi görünüyor (401). 🔑 Anahtarı değiştir düğmesinden kontrol et.';
-      else if(res.status===429)e2='Ücretsiz limit doldu, kısa süre sonra tekrar dene (429).';
-      else if(res.status>=500)e2='Groq sunucusu meşgul, az sonra tekrar dene ('+res.status+').';
+      if(res.status===401)e2='Anahtar ge\u00e7ersiz gibi g\u00f6r\u00fcn\u00fcyor (401). \ud83d\udd11 Anahtar\u0131 de\u011fi\u015ftir d\u00fc\u011fmesinden kontrol et.';
+      else if(res.status===429)e2='\u00dccretsiz limit doldu, k\u0131sa s\u00fcre sonra tekrar dene (429).';
+      else if(res.status>=500)e2='Groq sunucusu me\u015fgul, az sonra tekrar dene ('+res.status+').';
       throw new Error(e2);
     }
     var j=await res.json();
     out=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
-    if(!out)out='(Cevap boş geldi, tekrar yazıver.)';
+    if(!out)out='(Cevap bo\u015f geldi, tekrar yaz\u0131ver.)';
   }catch(err){
-    out='⚠️ '+(err&&err.message?err.message:'Bağlantı hatası')+'\nİnternet bağlantını kontrol edip tekrar deneyebilirsin.';
+    out='\u26a0\ufe0f '+(err&&err.message?err.message:'Ba\u011flant\u0131 hatas\u0131')+'\n\u0130nternet ba\u011flant\u0131n\u0131 kontrol edip tekrar deneyebilirsin.';
   }
   state.msgs.push({r:'a',t:out});
   if(state.msgs.length>200)state.msgs=state.msgs.slice(-200);
@@ -157,15 +215,32 @@ function handleClick(e){
   if(!el2)return;
   doAct(el2.getAttribute('data-act'),el2);
 }
+function handleInput(e){
+  var t=e.target;if(!t||!t.getAttribute)return;
+  var oz=t.getAttribute('data-oz');
+  if(oz&&state.kar.oz[oz]!==undefined){
+    var v=Number(t.value)||0;if(v<0)v=0;if(v>100)v=100;
+    state.kar.oz[oz]=v;
+    var lb=$('oz_'+oz);if(lb)lb.textContent='%'+v;
+    save();return;
+  }
+  if(t.getAttribute('data-yas')){
+    var y=Number(t.value);
+    if(y>=15&&y<=95){state.kar.yas=y;save();}
+    return;
+  }
+}
 function handleKey(e){
   if(e.key!=='Enter')return;
   var id=e.target&&e.target.id;
   if(id==='msgIn'){e.preventDefault();sendMsg();}
   else if(id==='keyIn'){e.preventDefault();doAct('savekey',null);}
+  else if(id==='yasIn'){e.preventDefault();doAct('karok',null);}
 }
 function init(){
   seed();applyTheme();render();
   document.addEventListener('click',handleClick);
+  document.addEventListener('input',handleInput);
   document.addEventListener('keydown',handleKey);
   if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js');}catch(e){}}
 }
