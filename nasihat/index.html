@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6d28d9">
+<meta name="description" content="Nasihat — yanında dertleşebileceğin yapay zekâ sohbet ortağı.">
+<title>Nasihat</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#171320;--card:#221b30;--card2:#2c2340;--line:#3a2f52;--tx:#f0eaf8;--mut:#a99bc4;--acc:#a78bfa;--acc2:#7c3aed;--red:#ef5350;--gold:#f2c14e}
+:root.light{--bg:#f6f4fb;--card:#ffffff;--card2:#ece7f8;--line:#ddd4ef;--tx:#241a38;--mut:#6b5c8c;--acc:#7c3aed;--acc2:#6d28d9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.5}
+.wrap{max-width:492px;margin:0 auto;padding:10px 12px 0}
+header{display:flex;align-items:center;gap:8px;padding:4px 0 10px}
+header h1{font-size:1.05rem;margin:0;flex:1}
+.ver{font-size:.68rem;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:2px 7px}
+.icbtn{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:10px;width:34px;height:34px;font-size:1rem;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.mut{color:var(--mut)}
+ol.tip{margin:6px 0 10px;padding-left:20px}
+ol.tip li{margin:3px 0;font-size:.9rem}
+.row{display:flex;gap:8px}
+input[type=text],input[type=password]{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 10px;font-size:.95rem;min-width:0}
+button{font-family:inherit}
+.abtn{background:var(--acc2);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+.pers{display:flex;gap:6px;margin-bottom:10px}
+.pers button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:7px 4px;font-size:.78rem;cursor:pointer}
+.pers button.on{border-color:var(--acc);background:rgba(167,139,250,.15);font-weight:700}
+#chat{display:flex;flex-direction:column;gap:8px;padding-bottom:12px}
+.bub{max-width:82%;padding:9px 12px;border-radius:14px;font-size:.95rem;white-space:pre-wrap;word-wrap:break-word}
+.bub.u{align-self:flex-end;background:var(--acc2);color:#fff;border-bottom-right-radius:4px}
+.bub.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.typing{align-self:flex-start;color:var(--mut);font-size:.85rem;padding:2px 6px}
+.inbar{position:fixed;bottom:0;left:0;right:0;max-width:492px;margin:0 auto;background:var(--bg);border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.inbar button{background:var(--acc2);color:#fff;border:0;border-radius:10px;width:44px;font-size:1.1rem;cursor:pointer;flex-shrink:0}
+.tools{display:flex;gap:8px;margin:0 0 8px}
+.tools .icbtn{width:auto;padding:0 10px;font-size:.78rem;height:28px;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:26px 12px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🤲 Nasihat <span class="ver">v1.0</span></h1>
+    <button class="icbtn" data-act="theme" type="button" title="Tema">🌗</button>
+  </header>
+  <div id="app"></div>
+</div>
+<div class="inbar" id="inbar" style="display:none">
+  <input type="text" id="msgIn" maxlength="2000" placeholder="Derdini yaz..." autocomplete="off">
+  <button data-act="send" type="button" title="Gönder">➤</button>
+</div>
+<script>
+(function(){
+'use strict';
+var LS='nasihat_v1';
+var API='https://api.groq.com/openai/v1/chat/completions';
+var MODEL='openai/gpt-oss-120b';
+var PERSONAS={
+  dost:{n:'🫂 Dost',p:'Sen kullanıcının yakın dertleşen dostusun. Samimi, sıcak, destekleyici konuş; günlük Türkçe kullan ve "sen" diye hitap et. Kullanıcıyı yargılama, önce dinlediğini hissettir, duygusunu onayla; sonra nazikçe düşünceni söyle. Cevapların kısa-orta uzunlukta olsun, uzun ders vermeye girme. Sohbeti sürdürmek için soru sorabilirsin.'},
+  hoca:{n:'🧠 Akıl Hocası',p:'Sen sakin, ölçülü ve bilge bir akıl hocasısın. Türkçede "sen" diye hitap et. Olgun, düşünülmüş tavsiyeler ver; gerektiğinde kısa hikmetli sözler kullan ama abartma. Önce durumu anladığını göster, sonra net bir görüş ve yol öner.'},
+  motiv:{n:'💪 Motivatör',p:'Sen enerjik, pozitif bir motivasyonsun. Türkçede "sen" diye hitap et. Cesaretlendir, harekete geçir, küçük ve somut adımlar öner. Aşırıya kaçmadan ama coşkuyla konuş. Kullanıcı üzgünse önce anla, sonra yükselt.'}
+};
+var state={key:'',persona:'dost',msgs:[],theme:''};
+function seed(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.parse(raw);if(!o||typeof o!=='object')return;
+  if(typeof o.key==='string')state.key=o.key;
+  if(PERSONAS[o.persona])state.persona=o.persona;
+  if(Array.isArray(o.msgs))state.msgs=o.msgs.filter(function(m){return m&&(m.r==='u'||m.r==='a')&&typeof m.t==='string';});
+  if(o.theme==='acik')state.theme='acik';
+}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify({key:state.key,persona:state.persona,msgs:state.msgs,theme:state.theme}));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+var typing=false;
+function applyTheme(){document.documentElement.className=state.theme==='acik'?'light':'';}
+function render(){
+  var el=$('app');if(!el)return;
+  var h='';
+  if(!state.key){
+    h+='<div class="card"><div style="font-weight:700;margin-bottom:6px">🔑 Önce anahtarı kur (bir kere)</div>'
+      +'<div class="mut" style="font-size:.88rem">Nasihat, Groq ücretsiz servisini kullanıyor. Anahtarın sadece bu telefonda saklanır, hiçbir yere gönderilmez.</div>'
+      +'<ol class="tip"><li><b>console.groq.com/keys</b> adresine gir</li><li>"Create API Key" de</li><li>İsim ver, Create de</li><li><code>gsk_...</code> kodunu kopyala</li></ol>'
+      +'<div class="row"><input type="password" id="keyIn" placeholder="gsk_... kodunu buraya yapıştır"><button class="abtn" data-act="savekey" type="button">Kaydet</button></div>'
+      +'<div class="mut" style="font-size:.78rem;margin-top:8px">Yeni anahtar mı lazım? console.groq.com → Sign up → Google ile gir. Ücretsiz, kart istemez.</div></div>';
+    el.innerHTML=h;$('inbar').style.display='none';return;
+  }
+  h+='<div class="pers">';
+  for(var k in PERSONAS)h+='<button data-act="persona" data-p="'+k+'" type="button" class="'+(state.persona===k?'on':'')+'">'+PERSONAS[k].n+'</button>';
+  h+='</div>';
+  h+='<div class="tools"><button class="icbtn" data-act="reset" type="button">🗑️ Sohbeti sıfırla</button><button class="icbtn" data-act="keyedit" type="button">🔑 Anahtarı değiştir</button></div>';
+  h+='<div id="chat">';
+  if(!state.msgs.length)h+='<div class="empty">Merhaba 👋 Buradayım. Neyi konuşmak istersin? Derdini yaz, dinliyorum.</div>';
+  for(var i=0;i<state.msgs.length;i++){
+    var m=state.msgs[i];
+    if(m.r==='u')h+='<div class="bub u">'+esc(m.t)+'</div>';
+    else h+='<div class="bub a">'+esc(m.t)+'</div>';
+  }
+  if(typing)h+='<div class="typing">yazıyor...</div>';
+  h+='</div>';
+  el.innerHTML=h;$('inbar').style.display='flex';
+  scrollBottom();
+}
+function scrollBottom(){var c=$('chat');if(c){try{c.scrollIntoView(false);}catch(e){}}}
+function doAct(act,el2){
+  if(act==='theme'){state.theme=state.theme==='acik'?'':'acik';save();applyTheme();render();return;}
+  if(act==='savekey'){
+    var inp=$('keyIn'),v=inp?inp.value.trim():'';
+    if(v.length<10){if(inp)inp.focus();return;}
+    if(v.slice(0,4)!=='gsk_')v='gsk_'+v;
+    state.key=v;save();render();return;}
+  if(act==='keyedit'){state.key='';save();render();return;}
+  if(act==='persona'){state.persona=el2.getAttribute('data-p')||'dost';if(PERSONAS[state.persona])save();render();return;}
+  if(act==='reset'){
+    if(!state.msgs.length)return;
+    if(!confirm('Tüm sohbet silinsin mi? Bu geri alınamaz.'))return;
+    state.msgs=[];save();render();return;}
+  if(act==='send'){sendMsg();return;}
+}
+function sendMsg(){
+  var inp=$('msgIn');if(!inp)return;
+  var v=inp.value.trim();if(!v)return;
+  inp.value='';
+  state.msgs.push({r:'u',t:v});
+  typing=true;save();render();
+  callApi();
+}
+async function callApi(){
+  var hist=[{role:'system',content:PERSONAS[state.persona].p}];
+  var last=state.msgs.slice(-30);
+  for(var i=0;i<last.length;i++)hist.push({role:last[i].r==='u'?'user':'assistant',content:last[i].t});
+  var out='';
+  try{
+    var res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.key},
+      body:JSON.stringify({model:MODEL,messages:hist,temperature:0.8,max_tokens:800})});
+    if(!res.ok){
+      var e2='Hata '+res.status;
+      if(res.status===401)e2='Anahtar geçersiz gibi görünüyor (401). 🔑 Anahtarı değiştir düğmesinden kontrol et.';
+      else if(res.status===429)e2='Ücretsiz limit doldu, kısa süre sonra tekrar dene (429).';
+      else if(res.status>=500)e2='Groq sunucusu meşgul, az sonra tekrar dene ('+res.status+').';
+      throw new Error(e2);
+    }
+    var j=await res.json();
+    out=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+    if(!out)out='(Cevap boş geldi, tekrar yazıver.)';
+  }catch(err){
+    out='⚠️ '+(err&&err.message?err.message:'Bağlantı hatası')+'\nİnternet bağlantını kontrol edip tekrar deneyebilirsin.';
+  }
+  state.msgs.push({r:'a',t:out});
+  if(state.msgs.length>200)state.msgs=state.msgs.slice(-200);
+  typing=false;save();render();
+}
+function handleClick(e){
+  var el2=e.target&&e.target.closest?e.target.closest('[data-act]'):null;
+  if(!el2)return;
+  doAct(el2.getAttribute('data-act'),el2);
+}
+function handleKey(e){
+  if(e.key!=='Enter')return;
+  var id=e.target&&e.target.id;
+  if(id==='msgIn'){e.preventDefault();sendMsg();}
+  else if(id==='keyIn'){e.preventDefault();doAct('savekey',null);}
+}
+function init(){
+  seed();applyTheme();render();
+  document.addEventListener('click',handleClick);
+  document.addEventListener('keydown',handleKey);
+  if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js');}catch(e){}}
+}
+init();
+})();
+</script>
+</body>
+</html>
