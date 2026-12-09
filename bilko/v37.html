@@ -168,7 +168,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.26</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.27</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -381,12 +381,22 @@ function renderBar(){
   if(zp)zp.className='sbtn zplus'+(state.tab==='ekle'?' on':'');
   if(zb)zb.className='sbtn zbtn'+(state.tab==='list'?' on':'');
 }
+function uyarHtml(){
+  if((state.uyrT||0)>=dnumToday())return '';
+  var miss=[];
+  for(var i=0;i<state.ziks.length;i++){if(todayCount(state.ziks[i])===0)miss.push(state.ziks[i].name);}
+  if(!miss.length)return '';
+  var names=miss.slice(0,3).map(esc).join(', ');
+  if(miss.length>3)names+=' ve '+(miss.length-3)+' tane daha';
+  return '<div class="card" style="border-color:var(--gold)"><div class="row" style="justify-content:space-between;align-items:center"><b>⏳ Bugün okunmayan zikirler</b><button class="fsb" data-act="uyrkapa" type="button" aria-label="Bugün gösterme">✕</button></div><div class="mut" style="margin:6px 0 8px">'+names+'</div><button class="btn gold wide" data-act="uyrgit" type="button">📿 Okumaya Git</button></div>';
+}
 function renderHome(){
   var el=$('s-home');if(!el)return;
+  var uyar=uyarHtml();
   var day=Math.floor(Date.now()/DAYMS);
   var i=((day+state.photoOff)%PHOTOS.length+PHOTOS.length)%PHOTOS.length;
   var p=PHOTOS[i];
-  el.innerHTML='<div class="card" style="padding:8px"><img class="aksa" src="'+p.f+'" alt="'+esc(p.t)+'">'
+  el.innerHTML=uyar+'<div class="card" style="padding:8px"><img class="aksa" src="'+p.f+'" alt="'+esc(p.t)+'">'
     +'<div class="row" style="margin-top:8px;justify-content:center;align-items:center;gap:10px">'
     +'<button class="fsb" data-act="pprev" type="button" aria-label="\u00d6nceki foto">\u2039</button>'
     +'<div style="text-align:center"><div style="font-weight:700;font-size:1.05rem">🕌 '+esc(p.t)+'</div>'
@@ -425,7 +435,7 @@ function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,stat:{mode:'gun',shift:0,from:'',to:''}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,stat:{mode:'gun',shift:0,from:'',to:''}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -459,6 +469,7 @@ function normState(s){
     gitok:String(s.gitok||''),
     gistid:String(s.gistid||''),
     gdate:Math.max(0,+s.gdate||0),
+    uyrT:Math.max(0,+s.uyrT||0),
     stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),from:String(st.from||''),to:String(st.to||'')}
   };
 }
@@ -747,7 +758,7 @@ var ESMA=[
 ["الْعَظِيمُ","El-Azîm","Azamet sahibi"],
 ["الْغَفُورُ","El-Gafûr","Mağfiret eden"],
 ["الشَّكُورُ","Eş-Şekûr","Şükre mükâfat veren"],
-["الْعَلِيُّ","El-Aliyy","Çok yüce"],
+["الْعَلِيُّ","El-Aliyy","Yüece olan, yükseklikte eşsiz"],
 ["الْكَبِيرُ","El-Kebîr","En büyük"],
 ["الْحَفِيظُ","El-Hafîz","Koruyup saklayan"],
 ["الْمُقِيتُ","El-Mukît","Rızık verip besleyen"],
@@ -789,7 +800,7 @@ var ESMA=[
 ["الظَّاهِرُ","Ez-Zâhir","Aşikâr"],
 ["الْبَاطِنُ","El-Bâtın","Gizli"],
 ["الْوَالِي","El-Vâlî","Hâkim ve mutasarrıf"],
-["الْمُتَعَالِي","El-Müteâlî","Çok yüce"],
+["الْمُتَعَالِي","El-Müteâlî","Çok yüce, her şeyden yüce"],
 ["الْبَرُّ","El-Berr","İyilik eden"],
 ["التَّوَّابُ","Et-Tevvâb","Tövbeleri kabul eden"],
 ["الْمُنْتَقِمُ","El-Müntakım","İntikam alan"],
@@ -1383,6 +1394,8 @@ function doAct(el){
   else if(act==='esmaview'){esmaView=el.getAttribute('data-v')==='sinav'?'sinav':'liste';if(esmaView==='liste'){quizStopTm();quiz=null;esmaSel=-1;}renderEsma();}
   else if(act==='sndcycle'){state.snd=((state.snd||0)+1)%4;save();renderMenu();}
   else if(act==='bnvtg'){state.bnT=state.bnT===0?1:0;save();bnavApply();}
+  else if(act==='uyrkapa'){state.uyrT=dnumToday();save();renderHome();}
+  else if(act==='uyrgit'){state.tab='list';mOpen=false;pushHist();save();render();}
   else if(act==='quizdir'){esmaQDir=el.getAttribute('data-dir')||'ai';renderEsma();}
   else if(act==='quiznum'){var qn=el.getAttribute('data-n');if(qn==='ozel')esmaQOzel=true;else{esmaQOzel=false;esmaQNum=Math.min(99,Math.max(1,+qn||99));}renderEsma();}
   else if(act==='quizsec'){esmaQSec=+el.getAttribute('data-t')||0;renderEsma();}
