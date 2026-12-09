@@ -155,6 +155,7 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .bnav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:9;
   transition:transform .22s,opacity .22s}
 .bnav.bhide{transform:translateX(-50%) translateY(90px);opacity:0}
+.bnvTg{position:fixed;bottom:48px;right:max(18px,calc((100% - 492px)/2 + 9px));width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:11px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .bmid{display:flex;gap:6px;pointer-events:auto}
 .bnav .sbtn{pointer-events:auto;width:44px;height:44px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .aksa{width:100%;border-radius:12px;display:block}
@@ -167,7 +168,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.23</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.24</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -215,6 +216,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
   </div>
   <button class="sbtn" id="hFwd" data-act="hfwd" type="button">›</button>
 </div>
+<button class="bnvTg" id="bnvTg" data-act="bnvtg" type="button" title="Alt barı aç/kapat">&#9662;</button>
 
 
 <script>
@@ -423,7 +425,7 @@ function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,stat:{mode:'gun',shift:0,from:'',to:''}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,bnT:1,stat:{mode:'gun',shift:0,from:'',to:''}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -453,6 +455,7 @@ function normState(s){
     theme:s.theme==='acik'?'acik':'koyu',
     snd:(function(){var n=parseInt(s.snd,10);if(isNaN(n)||n<0||n>3)n=1;return n;})(),
     bak:Math.max(0,+s.bak||0),
+    bnT:(function(){var n=parseInt(s.bnT,10);if(isNaN(n))n=1;return n===0?0:1;})(),
     stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),from:String(st.from||''),to:String(st.to||'')}
   };
 }
@@ -981,13 +984,17 @@ function renderMenu(){
   setSwLine();
 }
 var lastSY=0,bnavAcc=0;
-function bnavReset(){var b=document.querySelector('.bnav');if(!b)return;if(b.className.indexOf('bhide')>-1)b.className=b.className.replace(/\s*bhide/g,'');lastSY=window.pageYOffset||0;bnavAcc=0;}
+function bnavApply(){var b=document.querySelector('.bnav'),t=document.getElementById('bnvTg');if(!b)return;
+  if(state.bnT===0){if(b.className.indexOf('bhide')<0)b.className+=' bhide';if(t)t.textContent='\u25b4';}
+  else{if(b.className.indexOf('bhide')>-1)b.className=b.className.replace(/\s*bhide/g,'');if(t)t.textContent='\u25be';}
+  lastSY=window.pageYOffset||0;bnavAcc=0;}
+function bnavReset(){var b=document.querySelector('.bnav');if(!b)return;lastSY=window.pageYOffset||0;bnavAcc=0;if(state.bnT===0)return;if(b.className.indexOf('bhide')>-1)b.className=b.className.replace(/\s*bhide/g,'');}
 function bnavPaint(){var b=document.querySelector('.bnav');if(!b)return;
   var y=window.pageYOffset||0,dy=y-lastSY;
   if(dy>0){if(bnavAcc<0)bnavAcc=0;bnavAcc+=dy;}
   else if(dy<0){if(bnavAcc>0)bnavAcc=0;bnavAcc+=dy;}
   if(y>60&&bnavAcc>14){if(b.className.indexOf('bhide')<0)b.className+=' bhide';}
-  else if(bnavAcc<-14||y<60){if(b.className.indexOf('bhide')>-1)b.className=b.className.replace(/\s*bhide/g,'');}
+  else if(bnavAcc<-14||y<60){if(state.bnT!==0&&b.className.indexOf('bhide')>-1)b.className=b.className.replace(/\s*bhide/g,'');}
   lastSY=y;}
 function render(){
   bnavReset();
@@ -1315,6 +1322,7 @@ function doAct(el){
   if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;pushHist();save();render();}
   else if(act==='esmaview'){esmaView=el.getAttribute('data-v')==='sinav'?'sinav':'liste';if(esmaView==='liste'){quizStopTm();quiz=null;esmaSel=-1;}renderEsma();}
   else if(act==='sndcycle'){state.snd=((state.snd||0)+1)%4;save();renderMenu();}
+  else if(act==='bnvtg'){state.bnT=state.bnT===0?1:0;save();bnavApply();}
   else if(act==='quizdir'){esmaQDir=el.getAttribute('data-dir')||'ai';renderEsma();}
   else if(act==='quiznum'){var qn=el.getAttribute('data-n');if(qn==='ozel')esmaQOzel=true;else{esmaQOzel=false;esmaQNum=Math.min(99,Math.max(1,+qn||99));}renderEsma();}
   else if(act==='quizsec'){esmaQSec=+el.getAttribute('data-t')||0;renderEsma();}
@@ -1415,6 +1423,7 @@ function init(){
   applyTheme();
   applyFont();
   renderFsDots();
+  bnavApply();
   if(document.addEventListener){
     document.addEventListener('click',handleClick);
     document.addEventListener('change',handleChange);
