@@ -167,7 +167,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.22</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.23</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -980,12 +980,14 @@ function renderMenu(){
   var sl=$('sndLbl');if(sl)sl.textContent='Tesbih sesi: '+SNDNM[state.snd||0];
   setSwLine();
 }
-var lastSY=0;
-function bnavReset(){var b=document.querySelector('.bnav');if(!b)return;if(b.className.indexOf('bhide')>-1)b.className=b.className.replace(/\s*bhide/g,'');lastSY=window.pageYOffset||0;}
+var lastSY=0,bnavAcc=0;
+function bnavReset(){var b=document.querySelector('.bnav');if(!b)return;if(b.className.indexOf('bhide')>-1)b.className=b.className.replace(/\s*bhide/g,'');lastSY=window.pageYOffset||0;bnavAcc=0;}
 function bnavPaint(){var b=document.querySelector('.bnav');if(!b)return;
-  var y=window.pageYOffset||0;
-  if(y>lastSY+8&&y>90){if(b.className.indexOf('bhide')<0)b.className+=' bhide';}
-  else if(y<lastSY-8||y<90){if(b.className.indexOf('bhide')>-1)b.className=b.className.replace(/\s*bhide/g,'');}
+  var y=window.pageYOffset||0,dy=y-lastSY;
+  if(dy>0){if(bnavAcc<0)bnavAcc=0;bnavAcc+=dy;}
+  else if(dy<0){if(bnavAcc>0)bnavAcc=0;bnavAcc+=dy;}
+  if(y>60&&bnavAcc>14){if(b.className.indexOf('bhide')<0)b.className+=' bhide';}
+  else if(bnavAcc<-14||y<60){if(b.className.indexOf('bhide')>-1)b.className=b.className.replace(/\s*bhide/g,'');}
   lastSY=y;}
 function render(){
   bnavReset();
@@ -1164,9 +1166,10 @@ function renderEkle(){
     +'<label>Hedef (isteğe bağlı)</label><input type="number" id="fGoal" min="1" placeholder="örn. 99">'
     +'<label>Süre — dakika (isteğe bağlı, boş = süresiz)</label><input type="number" id="fTimer" min="1" placeholder="örn. 5">'
     +'<label>Geçmiş okuma yükle (isteğe bağlı)</label>'
-    +'<div class="row"><label style="margin:0;display:flex;align-items:center;gap:6px;flex:1"><input type="radio" name="gm" value="siz" checked>Tarihsiz</label>'
-    +'<label style="margin:0;display:flex;align-items:center;gap:6px;flex:1"><input type="radio" name="gm" value="tarih">Tarih aralıklı</label></div>'
-    +'<div id="fGmFields" style="margin-top:8px"><input type="number" id="fBase" min="0" placeholder="Tarihsiz miktar, örn. 500"></div>'
+    +'<div class="row"><label style="margin:0;display:flex;align-items:center;gap:6px;flex:1"><input type="radio" name="gm" value="tarih" checked>Tarih aralıklı</label>'
+    +'<label style="margin:0;display:flex;align-items:center;gap:6px;flex:1"><input type="radio" name="gm" value="siz">Tarihsiz</label></div>'
+    +'<div id="fGmFields" style="margin-top:8px"><div class="row"><input type="number" id="fAmt" min="1" placeholder="miktar, örn. 500"></div>'
+    +'<div class="row" style="margin-top:8px"><input type="date" id="fFrom" value="'+ymdOf(dnumToday())+'"><input type="date" id="fTo" value="'+ymdOf(dnumToday())+'"></div></div>'
     +'<div style="margin-top:14px"><button class="btn gold wide" type="submit">Zikri Ekle</button></div></form>'
     +'<div class="mut" style="margin-top:10px">Hedef ve süre sonradan Sayaç sekmesinden de ayarlanabilir.</div></div>';
   var radios=document.querySelectorAll('input[name=gm]');
@@ -1423,6 +1426,7 @@ function init(){
     window.addEventListener('online',function(){setSwLine();});
     window.addEventListener('offline',function(){setSwLine();});
     window.addEventListener('scroll',bnavPaint,{passive:true});
+    document.addEventListener('scroll',bnavPaint,{passive:true});
     var sl=$('s-list');
     sl.addEventListener('touchstart',dragStart,{passive:true});
     document.addEventListener('touchmove',dragMove,{passive:false});
