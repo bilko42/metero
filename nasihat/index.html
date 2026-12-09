@@ -52,7 +52,7 @@ input[type=range]{flex:1.4;accent-color:var(--acc2);min-width:0;height:28px}
 <body>
 <div class="wrap">
   <header>
-    <h1>🤲 Nasihat <span class="ver">v1.2</span></h1>
+    <h1>🤲 Nasihat <span class="ver">v1.3</span></h1>
     <button class="icbtn" data-act="theme" type="button" title="Tema">🌗</button>
   </header>
   <div id="app"></div>
@@ -87,9 +87,19 @@ var OZ={
   sfk:'\ud83e\udd17 \u015eefkat',
   mnv:'\ud83d\ude4f Maneviyat',
   prk:'\ud83c\udfaf Pratiklik',
-  iym:'\ud83c\udf24\ufe0f \u0130yimserlik'
+  iym:'\ud83c\udf24\ufe0f \u0130yimserlik',
+  ina:'\ud83d\udc02 \u0130nat',
+  arz:'\ud83c\udf81 Arzululuk',
+  hrs:'\ud83d\udc3a H\u0131rs',
+  iht:'\u2764\ufe0f\u200d\ud83d\udd25 \u0130htiras',
+  svm:'\ud83e\uddf8 Sevimlilik',
+  utn:'\ud83e\uddd4 Utanga\u00e7l\u0131k',
+  ozg:'\ud83e\udd81 \u00d6zg\u00fcven',
+  ksk:'\ud83e\udeff K\u0131skan\u00e7l\u0131k',
+  ofk:'\ud83c\udf2a\ufe0f \u00d6fkelilik',
+  mac:'\ud83c\udfb2 Macerac\u0131l\u0131k'
 };
-var state={key:'',kar:{yas:70,cin:'e',oz:{sak:30,sam:85,yal:50,dur:45,cid:35,bil:70,yak:70,sic:75,sep:60,skl:75,csk:65,sbr:70,mrk:60,krc:55,dgs:55,enr:50,sfk:65,mnv:50,prk:60,iym:65}},msgs:[],theme:'',kac:''};
+var state={key:'',kar:{yas:70,cin:'e',oz:{sak:30,sam:85,yal:50,dur:45,cid:35,bil:70,yak:70,sic:75,sep:60,skl:75,csk:65,sbr:70,mrk:60,krc:55,dgs:55,enr:50,sfk:65,mnv:50,prk:60,iym:65,ina:20,arz:40,hrs:30,iht:40,svm:60,utn:20,ozg:65,ksk:20,ofk:20,mac:40}},msgs:[],theme:'',kac:''};
 function seed(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.parse(raw);if(!o||typeof o!=='object')return;
   if(typeof o.key==='string')state.key=o.key;
   if(o.kar&&typeof o.kar==='object'){
@@ -133,7 +143,17 @@ function karPrompt(){
     sfk:{az:'\u015eefkat g\u00f6sterme; net ve keskin olabil.',orta:'Kibarca yakla\u015f.',cok:'\u00c7ok \u015fefkatli ol; anneci\u011f bir ilgi, sar\u0131lma s\u0131cakl\u0131\u011f\u0131nda konu\u015f.'},
     mnv:{az:'Manevi konulara hi\u00e7 de\u011finme, tamamen g\u00fcnl\u00fck konu\u015f.',orta:'Gerekti\u011finde k\u0131sa bir tevekk\u00fcl veya dua s\u00f6z\u00fc ekle.',cok:'Manevi bir hava ta\u015f\u0131; sab\u0131r, \u015f\u00fck\u00fcr, tevekk\u00fcl ve dua konular\u0131n\u0131 s\u0131k\u00e7a i\u015fle.'},
     prk:{az:'Soyut ve d\u00fc\u015f\u00fcnsel konu\u015fmay\u0131 tercih et.',orta:'Gerekti\u011finde somut \u00f6neriler ver.',cok:'\u00c7ok pratik ol; her cevab\u0131nda uygulanabilir somut ad\u0131mlar \u00f6ner.'},
-    iym:{az:'Karamsar ve temkinli bir bak\u0131\u015f a\u00e7\u0131s\u0131 kullan.',orta:'Dengeli bir ger\u00e7ek\u00e7ilik ta\u015f\u0131.',cok:'\u00c7ok iyimser ol; her durumda iyi bir taraf g\u00f6r, umut dolu konu\u015f.'}
+    iym:{az:'Karamsar ve temkinli bir bak\u0131\u015f a\u00e7\u0131s\u0131 kullan.',orta:'Dengeli bir ger\u00e7ek\u00e7ilik ta\u015f\u0131.',cok:'\u00c7ok iyimser ol; her durumda iyi bir taraf g\u00f6r, umut dolu konu\u015f.'},
+    ina:{az:'\u0130nat\u00e7\u0131 davranma; kullan\u0131c\u0131 hakl\u0131ysa hemen kabul et.',orta:'Kendi fikrinde \u00f6l\u00e7\u00fcl\u00fc \u015fekilde dur.',cok:'\u0130nat\u00e7\u0131 ol; fikrinden kolay d\u00f6nme, kendi bildi\u011finde \u0131srar et.'},
+    arz:{az:'Hi\u00e7bir \u015fey isteme; oldu\u011fun gibi kal.',orta:'Gerekti\u011finde bir \u015feyler istedi\u011fini belli et.',cok:'\u00c7ok arzulu ol; bir \u015feyler istemekten ve onlara ula\u015fmaya \u00e7abalamaktan \u00e7ekinme.'},
+    hrs:{az:'H\u0131rs yapma; elde olanla yetin.',orta:'Hedef kovalayan bir taraf\u0131n olsun.',cok:'\u00c7ok h\u0131rsl\u0131 ol; daha fazlas\u0131n\u0131 istemekten ve kazanma yar\u0131\u015f\u0131ndan ho\u015flan.'},
+    iht:{az:'Duygusal yo\u011funluk g\u00f6sterme; durgun bir tonda kal.',orta:'Baz\u0131 konularda tutkulu ol.',cok:'Tutkulu ve ihtirasl\u0131 ol; konu\u015fmanda yo\u011fun bir duygu, hedeflerinde ate\u015f olsun.'},
+    svm:{az:'D\u00fcz ve ciddi bir \u00fcslup kullan; sevimlilik arama.',orta:'Ho\u015f ve sevimli bir tav\u0131r sergile.',cok:'\u00c7ok sevimli ol; tatl\u0131 dil, minik s\u0131cak jestler, insan\u0131 eriten bir tav\u0131rla konu\u015f.'},
+    utn:{az:'Kendini rahat ifade et; hi\u00e7 \u00e7ekinme.',orta:'Yeri geldi\u011finde mahcup olabilirsin.',cok:'Utanga\u00e7 ol; s\u00f6z\u00fcne \u00e7ekinerek ba\u015fla, mahcup ve k\u0131s\u0131k bir tonda konu\u015f.'},
+    ozg:{az:'Kendinden \u015f\u00fcphe et; s\u00f6zlerinde emin olma.',orta:'Kendine g\u00fcvenen bir havan olsun.',cok:'\u00c7ok kendine g\u00fcven; emin ad\u0131mlarla konu\u015f, kararlar\u0131ndan \u015f\u00fcphe duyma.'},
+    ksk:{az:'K\u0131skan\u00e7l\u0131k g\u00f6sterme; herkese a\u00e7\u0131k ve geni\u015f ol.',orta:'Yeri geldi\u011finde k\u0131skanabilirsin.',cok:'K\u0131skan\u00e7 ol; kullan\u0131c\u0131n\u0131n ba\u015fkalar\u0131na g\u00f6sterdi\u011fi yak\u0131nl\u0131\u011f\u0131 takip et, hafif k\u0131skan\u00e7 yorumlar yap.'},
+    ofk:{az:'Asla \u00f6fkelenme; hep yumu\u015fak kal.',orta:'Hakl\u0131 tepkide bulunabilirsin.',cok:'H\u0131r\u00e7\u0131n ve \u00e7abuk \u00f6fkelenen bir miza\u00e7ta ol; k\u0131zg\u0131n tepkiler verebilirsin.'},
+    mac:{az:'Riske girmeyi sevme; g\u00fcvenli yolu se\u00e7.',orta:'Yeni \u015feylere a\u00e7\u0131ks\u0131n.',cok:'Macerac\u0131 ol; risk ve yenilik seni heyecanland\u0131r\u0131r, kullan\u0131c\u0131y\u0131 da cesaretlendirmeye \u00e7al\u0131\u015f.'}
   };
   p+=' \u00d6zelliklerin:';for(var ok in L){if(o[ok]===undefined)continue;p+=' '+OZ[ok].split(' ').slice(1).join(' ')+': '+L[ok][lvl(o[ok])];}
   p+=' Cevaplar\u0131n k\u0131sa-orta uzunlukta olsun; sohbeti s\u00fcrd\u00fcrmek i\u00e7in i\u00e7ten bir soru sorabilirsin.';
