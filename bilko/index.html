@@ -168,7 +168,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.25</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.26</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -425,7 +425,7 @@ function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now()};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,bnT:1,stat:{mode:'gun',shift:0,from:'',to:''}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,stat:{mode:'gun',shift:0,from:'',to:''}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -456,6 +456,9 @@ function normState(s){
     snd:(function(){var n=parseInt(s.snd,10);if(isNaN(n)||n<0||n>3)n=1;return n;})(),
     bak:Math.max(0,+s.bak||0),
     bnT:(function(){var n=parseInt(s.bnT,10);if(isNaN(n))n=1;return n===0?0:1;})(),
+    gitok:String(s.gitok||''),
+    gistid:String(s.gistid||''),
+    gdate:Math.max(0,+s.gdate||0),
     stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),from:String(st.from||''),to:String(st.to||'')}
   };
 }
@@ -645,6 +648,49 @@ function sndPlay(){
 function bakInfo(){
   var t0=dnumToday(),h=new Date().getHours(),b=state.bak||0;
   return{due:(b<t0&&h>=22)||(b<t0-1),diff:t0-b};
+}
+var GHAPI='https://api.github.com/gists';
+function ghHeaders(){return{'Authorization':'token '+state.gitok,'Accept':'application/vnd.github+json','Content-Type':'application/json'};}
+function bulutPayload(){return JSON.stringify({app:'zikirmatik',v:1,date:new Date().toISOString(),state:state});}
+function bulutPush(cb){
+  var has=!!state.gistid;
+  var body=has?JSON.stringify({files:{'zikirmatik_yedek.json':{content:bulutPayload()}}}):JSON.stringify({description:'Zikirmatik otomatik yedegi (gizli)',public:false,files:{'zikirmatik_yedek.json':{content:bulutPayload()}}});
+  fetch(GHAPI+(has?'/'+state.gistid:''),{method:has?'PATCH':'POST',headers:ghHeaders(),body:body}).then(function(r){
+    return r.json().then(function(j){return{ok:r.ok,j:j};});
+  }).then(function(res){
+    if(res.ok&&res.j&&res.j.id){state.gistid=String(res.j.id);state.gdate=dnumToday();state.bak=dnumToday();save();if(cb)cb('ok');}
+    else if(cb)cb((res.j&&res.j.message)?res.j.message:'hata');
+  })['catch'](function(){if(cb)cb('internet yok');});
+}
+function bulutPull(cb){
+  if(!state.gistid){if(cb)cb('yedek yok','');return;}
+  fetch(GHAPI+'/'+state.gistid,{headers:ghHeaders()}).then(function(r){
+    return r.json().then(function(j){return{ok:r.ok,j:j};});
+  }).then(function(res){
+    if(!res.ok){if(cb)cb((res.j&&res.j.message)?res.j.message:'hata','');return;}
+    var f=res.j&&res.j.files&&res.j.files['zikirmatik_yedek.json'];
+    if(cb)cb('ok',f?f.content:'');
+  })['catch'](function(){if(cb)cb('internet yok','');});
+}
+function bulutAuto(){
+  if(!state.gitok)return;
+  if((state.gdate||0)>=dnumToday())return;
+  bulutPush(function(res){if(res==='ok'&&state.tab==='yedek')renderYedek();});
+}
+function bulutCardHtml(){
+  if(!state.gitok)return '<div class="card"><h2>☁️ Otomatik Bulut Yedeği</h2>'
+    +'<div class="mut">Her gün uygulamayı ilk açtığınızda verileriniz sessizce GitHub hesabınızdaki <b>gizli</b> bir not defterine (Gist) yazılır. Dosya birikmez, telefon değişse bile yedeğiniz kaybolmaz. Tamamen ücretsizdir.</div>'
+    +'<div class="mut" style="margin-top:8px"><b>Kurulum (2 dakika):</b><br>1. Telefonunuzda github.com/settings/tokens adresini açın (GitHub hesabınızla giriş yapın).<br>2. “Generate new token” → “Generate new token (classic)” seçin.<br>3. Not kısmına “Zikirmatik” yazın, listede <b>gist</b> kutusunu işaretleyin, en altta “Generate token” düğmesine basın.<br>4. Çıkan uzun anahtarı (ghp… ile başlar) kopyalayıp aşağıya yapıştırın.</div>'
+    +'<textarea id="gkTok" style="margin-top:8px" placeholder="ghp… ile başlayan anahtarı buraya yapıştırın"></textarea>'
+    +'<button class="btn wide" style="margin-top:8px" data-act="gksave" type="button">☁️ Anahtarı Kaydet ve Başlat</button></div>';
+  var gd=(state.gdate||0)<=0?'hiç':((state.gdate||0)>=dnumToday()?'bugün ✓':(dnumToday()-(state.gdate||0)===1?'dün':(dnumToday()-(state.gdate||0))+' gün önce'));
+  return '<div class="card" style="border-color:var(--gold)"><h2>☁️ Otomatik Bulut Yedeği</h2>'
+    +'<div class="mut">Etkin ✓ — Her gün ilk açılışta otomatik yedekleniyor. Son otomatik yedek: <b style="color:var(--gold)">'+gd+'</b></div>'
+    +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
+    +'<button class="btn gold wide" data-act="bulutpush" type="button">☁️ Şimdi Yedekle</button>'
+    +'<button class="btn ghost wide" data-act="bulutpull" type="button">⬇️ Buluttan Geri Yükle</button>'
+    +'<button class="btn ghost wide" data-act="gksil" type="button">🗑️ Otomatik yedeği kapat</button></div>'
+    +'<div class="mut" style="margin-top:10px">Yedek GitHub hesabınızda gizli olarak saklanır; sadece sizin anahtarınızla okunabilir. “Kapat” derseniz anahtar telefonunuzdan silinir, GitHub’daki son yedek kalır.</div></div>';
 }
 function addLog(z,n){
   sndPlay();
@@ -1269,7 +1315,8 @@ function renderYedek(){
     +'<div class="row" style="margin-top:8px">'
     +'<button class="btn wide" data-act="bkrestore" type="button">Geri Yükle</button>'
     +'<label class="btn ghost wide" style="text-align:center" for="bkFile">📁 Dosya Seç</label>'
-    +'<input type="file" id="bkFile" accept=".json,.txt" data-ch="bkfile" style="display:none"></div></div>';
+    +'<input type="file" id="bkFile" accept=".json,.txt" data-ch="bkfile" style="display:none"></div></div>'
+    +bulutCardHtml();
 }
 
 var drag=null,justDragged=false;
@@ -1419,6 +1466,10 @@ function doAct(el){
     if(ta&&ta.value.replace(/^\s+|\s+$/g,''))restoreFromText(ta.value);
     else alert('Önce yedek metnini yapıştırın veya dosya seçin.');
   }
+  else if(act==='gksave'){var tk=$('gkTok');var gk=tk?String(tk.value||'').replace(/^\s+|\s+$/g,''):'';if(!gk){alert('Önce anahtarı yapıştırın.');return;}state.gitok=gk;save();renderYedek();alert('Bulut yedeği açıldı ✓ İlk yedek şimdi alınıyor…');bulutPush(function(res){alert(res==='ok'?'İlk bulut yedeği alındı ✓':'Yedek alınamadı: '+res+' (anahtarı ve internet bağlantısını kontrol edin)');if(res==='ok')renderYedek();});}
+  else if(act==='gksil'){if(!confirm('Otomatik bulut yedeği kapatılsın mı? Anahtar telefonunuzdan silinecek.'))return;state.gitok='';save();renderYedek();}
+  else if(act==='bulutpush'){if(!state.gitok)return;alert('Yedekleniyor…');bulutPush(function(res){alert(res==='ok'?'Bulut yedeği alındı ✓':'Yedek alınamadı: '+res);if(res==='ok')renderYedek();});}
+  else if(act==='bulutpull'){if(!state.gitok){alert('Önce anahtarı kaydedin.');return;}bulutPull(function(res,content){if(res!=='ok'){alert('Yedek okunamadı: '+res);return;}if(!content){alert('Bulutta henüz yedek yok. Önce “Şimdi Yedekle” deneyin.');return;}restoreFromText(content);});}
 }
 function handleChange(e){
   var el=e.target,ch=el.getAttribute&&el.getAttribute('data-ch');
@@ -1462,6 +1513,7 @@ function init(){
     document.addEventListener('mouseup',dragEnd);
   }
   render();
+  bulutAuto();
 }
 
 init();
