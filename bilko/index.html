@@ -176,7 +176,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.33</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.34</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -1145,8 +1145,8 @@ function renderSayac(){
     +'<button class="ib" data-act="tedit" data-id="'+z.id+'" type="button" title="Süreyi düzenle">⏱</button>'
     +'<button class="ib" data-act="znext" type="button" aria-label="Sonraki zikir">›</button></div>';
   var kpc=stageColor(z.goal>0?Math.min(100,c/z.goal*100):0);
-  h+='<div class="kpi"><div><b style="color:'+kpc+'">'+fmt(td)+'</b><span>Bugün</span></div><div><b style="color:#42a5f5">'+fmt(c)+'</b><span>Toplam</span></div>'
-    +(z.goal>0?'<div><b style="color:var(--orange)">'+fmt(Math.max(0,z.goal-c))+'</b><span>Kalan</span></div>':'')
+  h+='<div class="kpi"><div><b style="color:'+kpc+'">'+fmt(td)+'</b><span>Bugün</span></div><div><b style="color:'+kpc+'">'+fmt(c)+'</b><span>Okunan</span></div>'
+    +(z.goal>0?'<div><b style="color:#26c6da">'+fmt(Math.max(0,z.goal-c))+'</b><span>Kalan</span></div>':'')
     +(z.timer>0?'<div><b style="color:#ab47bc">'+fmt(sessCount(z))+'</b><span>Bu tur</span></div>':'')
     +(z.goal>0?'<div><b>'+fmt(z.goal)+'</b><span>Hedef</span></div>':'')+'</div>'
     +'<button class="btn gold wide" data-act="addopen" type="button" style="margin-top:10px">➕ Zikir Ekle</button>'
