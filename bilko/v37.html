@@ -160,6 +160,11 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .dellink{background:none;border:none;color:var(--red);font-size:.75rem;cursor:pointer;
   text-decoration:underline;padding:6px 10px}
 .sbtn.zplus.on,.sbtn.zbtn.on{color:var(--gold);border-color:var(--gold)}
+#zemin{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+#zemin svg{width:100%;height:100%;display:block}
+#zemin{color:#d4af37}
+html.light #zemin{color:#a97f2a;opacity:.30}
+header,main{position:relative;z-index:1}
 .bnav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:9;
   transition:transform .22s,opacity .22s}
 .bnav.bhide{transform:translateX(-50%) translateY(90px);opacity:0}
@@ -174,10 +179,11 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 </style>
 </head>
 <body>
+<div id="zemin" aria-hidden="true"></div>
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.39</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.40</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <div style="display:flex;gap:6px;justify-content:center;margin:2px 0 8px"><span class="msil" data-sil="kabe"></span><span class="msil" data-sil="aksa"></span><span class="msil" data-sil="ayasofya"></span></div>
@@ -400,19 +406,53 @@ function uyarHtml(){
   if(miss.length>3)names+=' ve '+(miss.length-3)+' tane daha';
   return '<div class="card" style="border-color:var(--gold)"><b>⏳ Bugün okunmayan zikirler</b><div class="mut" style="margin:6px 0 8px">'+names+'</div><div class="row"><button class="btn gold wide" data-act="uyrgit" type="button">📿 Okumaya Git</button><button class="btn ghost wide" data-act="uyrkapa" type="button">🔕 Bugün kapat</button></div></div>';
 }
+function zeminSvg(){
+  var stars='';
+  for(var i=0;i<34;i++){var sx=(i*97)%500+10,sy=(i*151)%880+30,sr=(i%3)*0.7+0.9;stars+='<circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="#ffffff" opacity=".38"/>';}
+  var g=''
+   +'<circle cx="432" cy="84" r="20" fill="#f3e6b8" opacity=".9"/><circle cx="440" cy="78" r="18" fill="#0f1420"/>'
+   +'<rect x="120" y="280" width="280" height="10" fill="#0f1420"/>'
+   +'<rect x="170" y="92" width="180" height="188" rx="4" fill="#0f1420"/>'
+   +'<rect x="170" y="125" width="180" height="18" fill="#d4af37" opacity=".7"/>'
+   +'<rect x="170" y="101" width="180" height="6" fill="#d4af37" opacity=".4"/>'
+   +'<rect x="246" y="155" width="28" height="112" rx="13" fill="#d4af37" opacity=".55"/>'
+   +'<path d="M260 48 l11 15 -11 15 -11 -15 z" fill="#d4af37" opacity=".6"/>'
+   +'<rect x="257" y="78" width="6" height="14" fill="#0f1420"/>'
+   +'<rect x="100" y="566" width="320" height="10" fill="#0f1420"/>'
+   +'<rect x="135" y="478" width="250" height="88" rx="4" fill="#0f1420"/>'
+   +'<rect x="195" y="440" width="130" height="40" fill="#0f1420"/>'
+   +'<path d="M195 442 Q195 378 260 372 Q325 378 325 442 Z" fill="#0f1420"/>'
+   +'<rect x="257" y="340" width="6" height="34" fill="#0f1420"/>'
+   +'<circle cx="260" cy="332" r="8" fill="#d4af37" opacity=".7"/>'
+   +'<rect x="368" y="415" width="14" height="153" rx="5" fill="#0f1420"/>'
+   +'<path d="M368 415 h14 l-7 -30 z" fill="#0f1420"/>'
+   +'<rect x="372.5" y="379" width="5" height="7" fill="#d4af37" opacity=".65"/>'
+   +'<rect x="150" y="528" width="220" height="38" fill="#d4af37" opacity=".3"/>'
+   +'<rect x="0" y="948" width="520" height="12" fill="#0f1420"/>'
+   +'<rect x="130" y="862" width="260" height="86" rx="3" fill="#0f1420"/>'
+   +'<path d="M130 864 Q130 776 260 770 Q390 776 390 864 Z" fill="#0f1420"/>'
+   +'<path d="M96 890 Q96 846 156 842 Q146 890 140 896 Z" fill="#0f1420"/>'
+   +'<path d="M424 890 Q424 846 364 842 Q374 890 380 896 Z" fill="#0f1420"/>'
+   +'<rect x="257" y="742" width="6" height="28" fill="#0f1420"/>'
+   +'<circle cx="260" cy="734" r="7" fill="#d4af37" opacity=".7"/>'
+   +'<rect x="138" y="792" width="13" height="156" rx="4" fill="#0f1420"/>'
+   +'<path d="M138 792 h13 l-6.5 -24 z" fill="#0f1420"/>'
+   +'<rect x="141.5" y="764" width="6" height="6" fill="#d4af37" opacity=".65"/>'
+   +'<rect x="366" y="792" width="13" height="156" rx="4" fill="#0f1420"/>'
+   +'<path d="M366 792 h13 l-6.5 -24 z" fill="#0f1420"/>'
+   +'<rect x="369.5" y="764" width="6" height="6" fill="#d4af37" opacity=".65"/>';
+  return '<svg viewBox="0 0 520 960" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs><linearGradient id="zg" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0" stop-color="currentColor" stop-opacity=".10"/>'
+    +'<stop offset="1" stop-color="currentColor" stop-opacity=".87"/></linearGradient></defs>'
+    +'<rect width="520" height="960" fill="url(#zg)"/>'+stars+g+'</svg>';
+}
 function renderHome(){
   var el=$('s-home');if(!el)return;
   var uyar=uyarHtml();
-  var day=Math.floor(Date.now()/DAYMS);
-  var i=((day+state.photoOff)%SILUET.length+SILUET.length)%SILUET.length;
-  var p=SILUET[i];
-  el.innerHTML=uyar+'<div class="card" style="padding:8px"><div style="line-height:0">'+siluetSvg(p.k)+'</div>'
-    +'<div class="row" style="margin-top:8px;justify-content:center;align-items:center;gap:10px">'
-    +'<button class="fsb" data-act="pprev" type="button" aria-label="\u00d6nceki foto">\u2039</button>'
-    +'<div style="text-align:center"><div style="font-weight:700;font-size:1.05rem">🕌 '+esc(p.t)+'</div>'
-    +'<div class="mut" style="font-size:.8rem">'+(i+1)+' / '+SILUET.length+' \u00b7 her g\u00fcn bir sil\u00fcet</div></div>'
-    +'<button class="fsb" data-act="pnext" type="button" aria-label="Sonraki foto">\u203a</button></div>'
-    +'<div class="mut" style="margin-top:4px;text-align:center">S günlük söz · Z+ ekle · Z zikirler · M menü</div></div>';
+  el.innerHTML=uyar+'<div class="card" style="text-align:center">'
+    +'<div style="font-weight:700;font-size:1.05rem">\uD83D\uDD4C Zikirmatik</div>'
+    +'<div class="mut" style="margin-top:4px">S g\u00fcnl\u00fck s\u00f6z \u00b7 Z+ ekle \u00b7 Z zikirler \u00b7 M men\u00fc</div></div>';
 }
 function renderNav(){
   var hb=$('hBack'),hf=$('hFwd');
@@ -1624,6 +1664,7 @@ function handleChange(e){
 }
 
 function init(){
+  var ze=$('zemin');if(ze)ze.innerHTML=zeminSvg();
   state=load();
   state.tab='home';
   hist=[{tab:state.tab,active:state.active}];hp=0;
