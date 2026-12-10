@@ -176,7 +176,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.37</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.38</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -529,9 +529,11 @@ function zikirBitis(z){
 }
 var HOLIDAYS=[[0,1],[3,23],[4,1],[4,19],[6,15],[7,30],[9,29]];
 function isWeekend(n){var dow=numToDate(n).getDay();return dow===0||dow===6;}
-function isHoliday(n){var d=numToDate(n),i,m=d.getMonth(),dd=d.getDate();for(i=0;i<HOLIDAYS.length;i++)if(HOLIDAYS[i][0]===m&&HOLIDAYS[i][1]===dd)return true;return false;}
+var bayCache={};
+function bayramGun(n){if(bayCache[n]!==undefined)return bayCache[n];var dt=numToDate(n);dt.setHours(12,0,0,0);var h=hijriOfTs(dt.getTime()),r=false;if(h)r=(h.m===10&&h.d<=3)||(h.m===12&&h.d>=10&&h.d<=13);bayCache[n]=r;return r;}
+function isHoliday(n){var d=numToDate(n),i,m=d.getMonth(),dd=d.getDate();for(i=0;i<HOLIDAYS.length;i++)if(HOLIDAYS[i][0]===m&&HOLIDAYS[i][1]===dd)return true;return bayramGun(n);}
 function gunSayisi(z,a,b){if(!z.hd&&!z.tt)return b-a;var n=0,d;for(d=a;d<b;d++){if(z.hd&&isWeekend(d))continue;if(z.tt&&isHoliday(d))continue;n++;}return n;}
-function hdLabel(z){var p=[];if(z.hd)p.push('hafta sonu');if(z.tt)p.push('tatiller');return p.join(' ve ');}
+function hdLabel(z){var p=[];if(z.hd)p.push('hafta sonu');if(z.tt)p.push('tatil ve bayramlar');return p.join(' ve ');}
 function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var i=0;i<z.logs.length;i++)if(z.logs[i][0]>=sess.startTs)s+=z.logs[i][1];return Math.max(0,s);}
 
 function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
