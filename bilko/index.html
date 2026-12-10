@@ -168,7 +168,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.28</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.29</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -388,7 +388,7 @@ function uyarHtml(){
   if(!miss.length)return '';
   var names=miss.slice(0,3).map(esc).join(', ');
   if(miss.length>3)names+=' ve '+(miss.length-3)+' tane daha';
-  return '<div class="card" style="border-color:var(--gold)"><div class="row" style="justify-content:space-between;align-items:center"><b>⏳ Bugün okunmayan zikirler</b><button class="fsb" data-act="uyrkapa" type="button" aria-label="Bugün gösterme">✕</button></div><div class="mut" style="margin:6px 0 8px">'+names+'</div><button class="btn gold wide" data-act="uyrgit" type="button">📿 Okumaya Git</button></div>';
+  return '<div class="card" style="border-color:var(--gold)"><b>⏳ Bugün okunmayan zikirler</b><div class="mut" style="margin:6px 0 8px">'+names+'</div><div class="row"><button class="btn gold wide" data-act="uyrgit" type="button">📿 Okumaya Git</button><button class="btn ghost wide" data-act="uyrkapa" type="button">🔕 Bugün kapat</button></div></div>';
 }
 function renderHome(){
   var el=$('s-home');if(!el)return;
@@ -513,6 +513,11 @@ function streakOf(z){
 function todayCount(z){var n=dnumToday(),s=0;for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])===n)s+=z.logs[i][1];return Math.max(0,s);}
 function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
 function logCount(z){return z.logs.length;}
+function zikirBitis(z){
+  var t=dnumToday(),mx=0;
+  for(var i=0;i<z.logs.length;i++){var d=dnumOfTs(z.logs[i][0]);if(d>mx)mx=d;}
+  return mx>t?mx:0;
+}
 function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var i=0;i<z.logs.length;i++)if(z.logs[i][0]>=sess.startTs)s+=z.logs[i][1];return Math.max(0,s);}
 
 function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
@@ -1101,6 +1106,7 @@ function renderList(){
     var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)+' · %'+Math.floor(Math.min(100,c/z.goal*100))):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
     var sr=streakOf(z);
     if(sr>=2)sub=(sub?sub+' · ':'')+'🔥 '+sr+' gün';
+    if(z.goal>0&&c<z.goal){var bt=zikirBitis(z);if(bt)sub=(sub?sub+' · ':'')+'📅 günde ~'+fmt(Math.ceil((z.goal-c)/(bt-dnumToday())));}
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
       +'<span class="grip">⠿</span>'
       +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' zikir'+(sub?' · '+esc(sub):'')+'</div>'
@@ -1131,6 +1137,15 @@ function renderSayac(){
     +(z.base>0?'<div><b>'+fmt(z.base)+'</b><span>Tarihsiz</span></div>':'')+'</div>';
   if(z.goal>0&&c>=z.goal)h+='<div class="celebrate">🎉 Maşallah! Hedef tamamlandı</div>';
   if(z.goal>0)h+=progressBar(c/z.goal*100);
+  if(z.goal>0&&c<z.goal){
+    var kalan=z.goal-c,bt=zikirBitis(z);
+    var pb='<div class="tbox" style="margin-top:10px"><b>📅 Bitirme planı</b>';
+    if(bt){var kg=bt-dnumToday();pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · günde ~'+fmt(Math.ceil(kalan/kg))+' (kalan '+kg+' gün)</div>';}
+    pb+='<label style="margin-top:8px">Kaç günde bitirmek istersin?</label>'
+      +'<input type="number" id="plnGun" data-ch="plnGun" min="1" placeholder="gün sayısı, örn. 7">'
+      +'<div class="mut" id="plnOut" style="margin-top:6px">Gün sayısı yazınca hesaplar.</div></div>';
+    h+=pb;
+  }
   var bgs=badgesOf(),bh='<div class="badges">';
   for(var bi=0;bi<bgs.length;bi++)bh+='<span class="bdg'+(bgs[bi].ok?' on':'')+'" title="'+esc(bgs[bi].t)+'">'+bgs[bi].ic+' '+esc(bgs[bi].t)+'</span>';
   h+=bh+'</div>';
@@ -1490,6 +1505,14 @@ function handleChange(e){
   else if(ch==='qnum'){var qv=parseInt(el.value,10);if(!isNaN(qv))esmaQNum=Math.min(99,Math.max(1,qv));renderEsma();}
   else if(ch==='from'){state.stat.from=el.value;if(state.stat.to)renderSayac();}
   else if(ch==='to'){state.stat.to=el.value;if(state.stat.from)renderSayac();}
+  else if(ch==='plnGun'){
+    var zp=active();
+    if(zp&&zp.goal>0){
+      var kalan3=zp.goal-count(zp),gn=parseInt(el.value,10);
+      var out=$('plnOut');
+      if(out&&!isNaN(gn)&&gn>=1&&kalan3>0)out.textContent='Günde '+fmt(Math.ceil(kalan3/gn))+' okursan '+fmt(gn)+' gün içinde biter.';
+    }
+  }
   else if(ch==='bkfile'){
     var f=el.files&&el.files[0];
     if(f){var r=new FileReader();r.onload=function(){restoreFromText(String(r.result),f.name);};r.readAsText(f);el.value='';}
