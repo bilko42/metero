@@ -162,7 +162,7 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .sbtn.zplus.on,.sbtn.zbtn.on{color:var(--gold);border-color:var(--gold)}
 #zemin{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
 #zemin svg{width:100%;height:100%;display:block}
-#zemin{color:#d4af37;opacity:.20}
+#zemin{color:#d4af37}
 html.light #zemin{color:#a97f2a;opacity:.30}
 header,main{position:relative;z-index:1}
 .bnav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:9;
@@ -444,7 +444,7 @@ function zeminSvg(){
   return '<svg viewBox="0 0 520 960" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
     +'<defs><linearGradient id="zg" x1="0" y1="0" x2="0" y2="1">'
     +'<stop offset="0" stop-color="currentColor" stop-opacity=".10"/>'
-    +'<stop offset="1" stop-color="currentColor" stop-opacity=".50"/></linearGradient></defs>'
+    +'<stop offset="1" stop-color="currentColor" stop-opacity=".87"/></linearGradient></defs>'
     +'<rect width="520" height="960" fill="url(#zg)"/>'+stars+g+'</svg>';
 }
 function renderHome(){
