@@ -183,7 +183,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.42</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.43</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <div style="display:flex;gap:6px;justify-content:center;margin:2px 0 8px"><span class="msil" data-sil="kabe"></span><span class="msil" data-sil="aksa"></span><span class="msil" data-sil="ayasofya"></span></div>
@@ -580,8 +580,9 @@ function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var 
 
 function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
 function progressBar(pct){
-  var p=Math.max(0,Math.min(100,Math.floor(pct||0)));
-  return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+stageColor(p)+'"></div><span class="ppct">'+p+'%</span></div>';
+  var v=Math.max(0,Math.min(100,+pct||0));
+  var t=v.toFixed(2).replace('.',',');
+  return'<div class="pbar"><div class="pfill" style="width:'+v+'%;background:'+stageColor(v)+'"></div><span class="ppct">%'+t+'</span></div>';
 }
 var FSTEPS=[10,12,14,16,18,20,22,24,26];
 function applyFont(){document.documentElement.style.fontSize=FSTEPS[state.fs]+'px';}
