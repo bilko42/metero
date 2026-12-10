@@ -93,6 +93,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .btn.gold{background:var(--gold);color:#06231d}
 .btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:500}
 .btn.wide{width:100%}
+.hdrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:15px}
+.hdchk{width:28px;height:28px;flex:0 0 28px;border-radius:8px;border:1.5px solid var(--line);background:var(--card2);color:#06231d;font-size:17px;font-weight:700;cursor:pointer;line-height:1;padding:0}
+.hdchk.on{background:var(--acc);border-color:var(--acc)}
+.hdchk.on:after{content:'\2713';color:#06231d}
 .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
   border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .item.dragging{opacity:.92;border-color:var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);transform:scale(1.03);position:relative;z-index:5}
@@ -432,7 +436,7 @@ function fmtDay(n){return numToDate(n).toLocaleDateString('tr-TR',{day:'numeric'
 function fmtDayY(n){return numToDate(n).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});}
 function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==3)return null;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d||m<1||m>12||d<1||d>31)return null;return dnum(y,m-1,d);}
 
-function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0};}
+function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
   return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,stat:{mode:'gun',shift:0,from:'',to:''}};
@@ -447,7 +451,7 @@ function normState(s){
       id:String(d.id||uid()),name:String(d.name).slice(0,80),
       goal:Math.max(0,+d.goal||0),timer:Math.max(0,+d.timer||0),base:Math.max(0,+d.base||0),
       logs:Array.isArray(d.logs)?d.logs.filter(function(l){return l&&isFinite(+l[0])&&isFinite(+l[1]);}).map(function(l){return[+l[0],+l[1]];}) : [],
-      created:+d.created||Date.now(),bit:Math.max(0,+d.bit||0),hd:d.hd?1:0
+      created:+d.created||Date.now(),bit:Math.max(0,+d.bit||0),hd:d.hd?1:0,tt:d.tt?1:0
     });
   }
   if(!z.length)z=[newZik('Sübhanallah',{goal:33})];
@@ -521,8 +525,10 @@ function zikirBitis(z){
   return mx>t?mx:0;
 }
 var HOLIDAYS=[[0,1],[3,23],[4,1],[4,19],[6,15],[7,30],[9,29]];
-function offDay(n){var d=numToDate(n),dow=d.getDay(),i;if(dow===0||dow===6)return true;var m=d.getMonth(),dd=d.getDate();for(i=0;i<HOLIDAYS.length;i++)if(HOLIDAYS[i][0]===m&&HOLIDAYS[i][1]===dd)return true;return false;}
-function gunSayisi(z,a,b){if(!z.hd)return b-a;var n=0,d;for(d=a;d<b;d++)if(!offDay(d))n++;return n;}
+function isWeekend(n){var dow=numToDate(n).getDay();return dow===0||dow===6;}
+function isHoliday(n){var d=numToDate(n),i,m=d.getMonth(),dd=d.getDate();for(i=0;i<HOLIDAYS.length;i++)if(HOLIDAYS[i][0]===m&&HOLIDAYS[i][1]===dd)return true;return false;}
+function gunSayisi(z,a,b){if(!z.hd&&!z.tt)return b-a;var n=0,d;for(d=a;d<b;d++){if(z.hd&&isWeekend(d))continue;if(z.tt&&isHoliday(d))continue;n++;}return n;}
+function hdLabel(z){var p=[];if(z.hd)p.push('hafta sonu');if(z.tt)p.push('tatiller');return p.join(' ve ');}
 function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var i=0;i<z.logs.length;i++)if(z.logs[i][0]>=sess.startTs)s+=z.logs[i][1];return Math.max(0,s);}
 
 function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
@@ -1146,11 +1152,12 @@ function renderSayac(){
     var kalan=z.goal-c,bt=zikirBitis(z),t0=dnumToday();
     var pb='<div class="tbox" style="margin-top:10px"><b>📅 Bitirme planı</b>';
     if(bt>t0){var kg=gunSayisi(z,t0,bt);
-      if(kg>0)pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · günde ~'+fmt(Math.ceil(kalan/kg))+' (kalan '+kg+' gün'+(z.hd?', hafta sonu ve tatiller hariç':'')+')</div>';
+      if(kg>0)pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · günde ~'+fmt(Math.ceil(kalan/kg))+' (kalan '+kg+' gün'+(hdLabel(z)?', '+hdLabel(z)+' hariç':'')+')</div>';
       else pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · bu aralikta müsait (tatilsiz) gün yok</div>';}
     else if(bt===t0)pb+='<div class="mut" style="margin-top:4px">Bugün son gün · kalan '+fmt(kalan)+' · bugün '+fmt(kalan)+' okursan bitirirsin</div>';
     else if(bt>0)pb+='<div class="mut" style="margin-top:4px">Bitiş tarihi ('+fmtDayY(bt)+') geçti · kalan '+fmt(kalan)+'</div>';
-    pb+='<button class="btn ghost wide" style="margin-top:8px" data-act="hday" data-id="'+z.id+'" type="button">'+(z.hd?'✅ Hafta sonu ve resmî tatiller hariç (açık)':'🗓️ Hafta sonu ve resmî tatiller hariç')+'</button>';
+    pb+='<div class="hdrow"><button class="hdchk'+(z.hd?' on':'')+'" data-act="hday" data-id="'+z.id+'" type="button" aria-label="Hafta sonu hari\u00e7"></button><span>🗓️ Hafta sonu (Cts–Paz) hariç hesaba katılmasın</span></div>'
+      +'<div class="hdrow"><button class="hdchk'+(z.tt?' on':'')+'" data-act="tday" data-id="'+z.id+'" type="button" aria-label="Resm\u00ee tatiller hari\u00e7"></button><span>🏖️ Resmî tatiller hesaba katılmasın</span></div>';
     pb+='<label style="margin-top:8px">Kaç günde bitirmek istersin?</label>'
       +'<input type="number" id="plnGun" data-ch="plnGun" min="1" placeholder="gün sayısı, örn. 7">'
       +'<div class="mut" id="plnOut" style="margin-top:6px">Gün sayısı yazınca hesaplar.</div></div>';
@@ -1468,6 +1475,7 @@ function doAct(el){
   else if(act==='addclose'){addOpen=false;addKind=null;renderSayac();}
   else if(act==='amtdel')amtChange(-1);
   else if(act==='hday'&&z){z.hd=z.hd?0:1;save();renderSayac();renderList();}
+  else if(act==='tday'&&z){z.tt=z.tt?0:1;save();renderSayac();renderList();}
   else if(act==='goal'&&z){
     var v=prompt('Hedef miktar (boş veya 0 = hedefsiz):',z.goal>0?z.goal:'');
     if(v!==null){var g=parseInt(v,10);z.goal=isNaN(g)||g<=0?0:g;save();renderSayac();renderList();}
@@ -1522,7 +1530,7 @@ function handleChange(e){
     if(zp&&zp.goal>0){
       var kalan3=zp.goal-count(zp),gn=parseInt(el.value,10);
       var out=$('plnOut');
-      if(out&&!isNaN(gn)&&gn>=1&&kalan3>0)out.textContent='Günde '+fmt(Math.ceil(kalan3/gn))+' okursan '+fmt(gn)+' gün içinde biter.'+(zp.hd?' (hafta sonu ve tatiller hariç)':'');
+      if(out&&!isNaN(gn)&&gn>=1&&kalan3>0)out.textContent='Günde '+fmt(Math.ceil(kalan3/gn))+' okursan '+fmt(gn)+' gün içinde biter.'+(hdLabel(zp)?' ('+hdLabel(zp)+' hariç)':'');
     }
   }
   else if(ch==='bkfile'){
