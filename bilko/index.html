@@ -175,7 +175,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.31</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.32</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -563,7 +563,7 @@ var addOpen=false,addKind=null;
 function addFlowHtml(){
   if(!addOpen)return'';
   if(addKind==='siz')return'<div class="tbox" style="margin:10px 0 0"><div class="mut" style="margin-bottom:8px">Tarihsiz: toplama eklenir, grafiğe girmez.</div>'
-    +'<div class="row"><input type="number" id="amtIn" min="1" value="33">'
+    +'<div class="row"><input type="number" id="amtIn" min="1" placeholder="miktar">'
     +'<button class="btn wide" data-act="amtadd" type="button">Ekle</button>'
     +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
     +'<button class="dellink" data-act="addkind" data-kind="tarih" type="button" style="color:var(--mut)">Tarihli eklemek istersen dokun</button>'
@@ -571,7 +571,7 @@ function addFlowHtml(){
   return'<div class="tbox" style="margin:10px 0 0"><div class="mut" style="margin-bottom:8px">Tarihli: istatistiğe ve grafiğe dahil edilir.</div>'
     +'<div class="row"><div style="flex:1"><label style="margin:0 0 4px">Başlangıç</label><input type="date" id="addFrom" value="'+ymdOf(dnumToday())+'"></div>'
     +'<div style="flex:1"><label style="margin:0 0 4px">Bitiş</label><input type="date" id="addTo" value="'+ymdOf(dnumToday())+'"></div></div>'
-    +'<div class="row" style="margin-top:8px"><input type="number" id="amtIn" min="1" value="33">'
+    +'<div class="row" style="margin-top:8px"><input type="number" id="amtIn" min="1" placeholder="miktar">'
     +'<button class="btn wide" data-act="amtadd" type="button">Ekle</button>'
     +'<button class="btn ghost wide" data-act="amtdel" type="button">Sil</button></div>'
     +'<button class="dellink" data-act="addkind" data-kind="siz" type="button" style="color:var(--mut)">Tarihsiz eklemek istersen dokun</button>'
@@ -1140,14 +1140,13 @@ function renderSayac(){
   var z=active();
   if(!z){$('s-sayac').innerHTML='<div class="empty">Seçili zikir yok.<br>“Zikirler” sekmesinden bir zikir seçin.</div>';return;}
   var c=count(z),td=todayCount(z);
-  var h='<div class="card"><div class="znav"><button class="ib" data-act="zprev" type="button" aria-label="Önceki zikir">‹</button><h2 style="margin:0">'+esc(z.name)+'</h2><button class="ib" data-act="znext" type="button" aria-label="Sonraki zikir">›</button></div>'
-    +'<div class="mut" style="margin-top:4px">Hedef '+(z.goal>0?fmt(z.goal):'yok')+' · Süre '+(z.timer>0?z.timer+' dk':'yok')
-    +'  <button class="ib" data-act="goal" data-id="'+z.id+'" type="button" title="Hedefi düzenle">🎯</button>'
-    +' <button class="ib" data-act="tedit" data-id="'+z.id+'" type="button" title="Süreyi düzenle">⏱</button></div>';
+  var h='<div class="card"><div class="znav"><button class="ib" data-act="zprev" type="button" aria-label="Önceki zikir">‹</button><h2 style="margin:0">'+esc(z.name)+'</h2><button class="ib" data-act="goal" data-id="'+z.id+'" type="button" title="Hedefi düzenle">🎯</button>'
+    +'<button class="ib" data-act="tedit" data-id="'+z.id+'" type="button" title="Süreyi düzenle">⏱</button>'
+    +'<button class="ib" data-act="znext" type="button" aria-label="Sonraki zikir">›</button></div>';
   h+='<div class="kpi"><div><b>'+fmt(td)+'</b><span>Bugün</span></div><div><b>'+fmt(c)+'</b><span>Toplam</span></div>'
     +(z.goal>0?'<div><b>'+fmt(Math.max(0,z.goal-c))+'</b><span>Kalan</span></div>':'')
     +(z.timer>0?'<div><b>'+fmt(sessCount(z))+'</b><span>Bu tur</span></div>':'')
-    +(z.base>0?'<div><b>'+fmt(z.base)+'</b><span>Tarihsiz</span></div>':'')+'</div>'
+    +(z.goal>0?'<div><b>'+fmt(z.goal)+'</b><span>Hedef</span></div>':'')+'</div>'
     +'<button class="btn gold wide" data-act="addopen" type="button" style="margin-top:10px">➕ Zikir Ekle</button>'
     +'<div id="addFlow" style="margin-top:8px">'+addFlowHtml()+'</div>';
   if(z.goal>0&&c>=z.goal)h+='<div class="celebrate">🎉 Maşallah! Hedef tamamlandı</div>';
@@ -1302,6 +1301,7 @@ function renderEkle(){
       if(b2===null||b2<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
       if(!futureConfirm(b2))return;
       spreadLogs(z,n,a,b2);
+      z.bit=Math.max(z.bit||0,b2);
     }else{
       var b=parseInt($('fBase').value,10);
       if(!isNaN(b)&&b>0)z.base=b;
