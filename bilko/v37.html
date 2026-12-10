@@ -93,6 +93,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .btn.gold{background:var(--gold);color:#06231d}
 .btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:500}
 .btn.wide{width:100%}
+.hdrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:15px}
+.hdchk{width:28px;height:28px;flex:0 0 28px;border-radius:8px;border:1.5px solid var(--line);background:var(--card2);color:#06231d;font-size:17px;font-weight:700;cursor:pointer;line-height:1;padding:0}
+.hdchk.on{background:var(--acc);border-color:var(--acc)}
+.hdchk.on:after{content:'\2713';color:#06231d}
 .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
   border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .item.dragging{opacity:.92;border-color:var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);transform:scale(1.03);position:relative;z-index:5}
@@ -1152,8 +1156,8 @@ function renderSayac(){
       else pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · bu aralikta müsait (tatilsiz) gün yok</div>';}
     else if(bt===t0)pb+='<div class="mut" style="margin-top:4px">Bugün son gün · kalan '+fmt(kalan)+' · bugün '+fmt(kalan)+' okursan bitirirsin</div>';
     else if(bt>0)pb+='<div class="mut" style="margin-top:4px">Bitiş tarihi ('+fmtDayY(bt)+') geçti · kalan '+fmt(kalan)+'</div>';
-    pb+='<button class="btn ghost wide" style="margin-top:8px" data-act="hday" data-id="'+z.id+'" type="button">'+(z.hd?'✅ Hafta sonu hariç (açık)':'🗓️ Hafta sonu (Cts–Paz) hariç')+'</button>'
-      +'<button class="btn ghost wide" style="margin-top:6px" data-act="tday" data-id="'+z.id+'" type="button">'+(z.tt?'✅ Resmî tatiller hariç (açık)':'🏖️ Resmî tatiller hariç')+'</button>';
+    pb+='<div class="hdrow"><button class="hdchk'+(z.hd?' on':'')+'" data-act="hday" data-id="'+z.id+'" type="button" aria-label="Hafta sonu hari\u00e7"></button><span>🗓️ Hafta sonu (Cts–Paz) hariç hesaba katılmasın</span></div>'
+      +'<div class="hdrow"><button class="hdchk'+(z.tt?' on':'')+'" data-act="tday" data-id="'+z.id+'" type="button" aria-label="Resm\u00ee tatiller hari\u00e7"></button><span>🏖️ Resmî tatiller hesaba katılmasın</span></div>';
     pb+='<label style="margin-top:8px">Kaç günde bitirmek istersin?</label>'
       +'<input type="number" id="plnGun" data-ch="plnGun" min="1" placeholder="gün sayısı, örn. 7">'
       +'<div class="mut" id="plnOut" style="margin-top:6px">Gün sayısı yazınca hesaplar.</div></div>';
