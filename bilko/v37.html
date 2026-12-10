@@ -1152,9 +1152,8 @@ function renderSayac(){
       else pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · bu aralikta müsait (tatilsiz) gün yok</div>';}
     else if(bt===t0)pb+='<div class="mut" style="margin-top:4px">Bugün son gün · kalan '+fmt(kalan)+' · bugün '+fmt(kalan)+' okursan bitirirsin</div>';
     else if(bt>0)pb+='<div class="mut" style="margin-top:4px">Bitiş tarihi ('+fmtDayY(bt)+') geçti · kalan '+fmt(kalan)+'</div>';
-    pb+='<div class="row" style="margin-top:8px;gap:8px">'
-      +'<button class="btn ghost wide" data-act="hday" data-id="'+z.id+'" type="button">'+(z.hd?'✅ Hafta sonu hariç (açık)':'🗓️ Hafta sonu (Cts–Paz) hariç')+'</button>'
-      +'<button class="btn ghost wide" data-act="tday" data-id="'+z.id+'" type="button">'+(z.tt?'✅ Resmî tatiller hariç (açık)':'🏖️ Resmî tatiller hariç')+'</button></div>';
+    pb+='<button class="btn ghost wide" style="margin-top:8px" data-act="hday" data-id="'+z.id+'" type="button">'+(z.hd?'✅ Hafta sonu hariç (açık)':'🗓️ Hafta sonu (Cts–Paz) hariç')+'</button>'
+      +'<button class="btn ghost wide" style="margin-top:6px" data-act="tday" data-id="'+z.id+'" type="button">'+(z.tt?'✅ Resmî tatiller hariç (açık)':'🏖️ Resmî tatiller hariç')+'</button>';
     pb+='<label style="margin-top:8px">Kaç günde bitirmek istersin?</label>'
       +'<input type="number" id="plnGun" data-ch="plnGun" min="1" placeholder="gün sayısı, örn. 7">'
       +'<div class="mut" id="plnOut" style="margin-top:6px">Gün sayısı yazınca hesaplar.</div></div>';
