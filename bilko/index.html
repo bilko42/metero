@@ -41,9 +41,9 @@ body{
 header h1{font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin:0}
 .trow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .tbtns{display:flex;gap:8px}
-.sbtn{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;
-  width:36px;height:36px;font-size:.95rem;font-weight:700;cursor:pointer;flex-shrink:0}
-.sbtn.on{color:var(--gold);border-color:var(--gold)}
+.sbtn{background:linear-gradient(135deg,#2f9e5f,#1f7a44);border:none;color:rgba(255,255,255,.88);border-radius:10px;
+  width:36px;height:36px;font-size:.95rem;font-weight:700;cursor:pointer;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.sbtn.on{color:#ffe082;box-shadow:0 0 0 2px rgba(255,224,130,.45)}
 .mmenu{display:none;flex-direction:column;background:var(--card);border:1px solid var(--line);
   border-radius:14px;margin:10px 0 12px;overflow:hidden}
 .mmenu button{display:flex;align-items:center;gap:10px;background:transparent;border:none;
@@ -87,10 +87,10 @@ textarea{height:130px;font-size:.75rem;resize:vertical;font-family:ui-monospace,
 input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
-.btn{display:inline-block;background:var(--acc);color:#06231d;border:none;border-radius:12px;
-  padding:11px 16px;font-size:.875rem;font-weight:700;cursor:pointer}
+.btn{display:inline-block;background:linear-gradient(135deg,#42a5f5,#1d4ed8);color:#fff;border:none;border-radius:14px;
+  padding:11px 16px;font-size:.875rem;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(29,78,216,.28)}
 .btn:active{transform:scale(.97)}
-.btn.gold{background:var(--gold);color:#06231d}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--acc));color:#06231d;box-shadow:0 3px 10px rgba(47,158,95,.32)}
 .btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:500}
 .btn.wide{width:100%}
 .hdrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:15px}
@@ -114,7 +114,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .ib.del{color:var(--red)}
 .ib.qm{color:var(--tx)}
 .ib.qp{color:#43a047;font-weight:700}
-.pbar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
+.pbar{position:relative;height:14px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
+.ppct{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.62rem;font-weight:700;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.75);line-height:1;pointer-events:none}
 html.light .pbar{background:rgba(0,0,0,.1)}
 .celebrate{background:var(--dgreen);color:#fff;border-radius:12px;padding:10px;text-align:center;font-weight:600;margin-top:10px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -162,7 +163,7 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .bnav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:9;
   transition:transform .22s,opacity .22s}
 .bnav.bhide{transform:translateX(-50%) translateY(90px);opacity:0}
-.bnvTg{position:fixed;bottom:48px;right:max(18px,calc((100% - 492px)/2 + 9px));width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:11px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.bnvTg{position:fixed;bottom:50px;right:max(14px,calc((100% - 492px)/2 + 5px));width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#42a5f5,#1d4ed8);border:none;color:#fff;font-size:15px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;z-index:10;box-shadow:0 3px 12px rgba(0,0,0,.38)}
 .bmid{display:flex;gap:6px;pointer-events:auto}
 .bnav .sbtn{pointer-events:auto;width:44px;height:44px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .aksa{width:100%;border-radius:12px;display:block}
@@ -175,7 +176,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.32</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.33</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -537,7 +538,7 @@ function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var 
 function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
 function progressBar(pct){
   var p=Math.max(0,Math.min(100,Math.floor(pct||0)));
-  return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+stageColor(p)+'"></div></div>';
+  return'<div class="pbar"><div class="pfill" style="width:'+p+'%;background:'+stageColor(p)+'"></div><span class="ppct">'+p+'%</span></div>';
 }
 var FSTEPS=[10,12,14,16,18,20,22,24,26];
 function applyFont(){document.documentElement.style.fontSize=FSTEPS[state.fs]+'px';}
@@ -1143,9 +1144,10 @@ function renderSayac(){
   var h='<div class="card"><div class="znav"><button class="ib" data-act="zprev" type="button" aria-label="Önceki zikir">‹</button><h2 style="margin:0">'+esc(z.name)+'</h2><button class="ib" data-act="goal" data-id="'+z.id+'" type="button" title="Hedefi düzenle">🎯</button>'
     +'<button class="ib" data-act="tedit" data-id="'+z.id+'" type="button" title="Süreyi düzenle">⏱</button>'
     +'<button class="ib" data-act="znext" type="button" aria-label="Sonraki zikir">›</button></div>';
-  h+='<div class="kpi"><div><b>'+fmt(td)+'</b><span>Bugün</span></div><div><b>'+fmt(c)+'</b><span>Toplam</span></div>'
-    +(z.goal>0?'<div><b>'+fmt(Math.max(0,z.goal-c))+'</b><span>Kalan</span></div>':'')
-    +(z.timer>0?'<div><b>'+fmt(sessCount(z))+'</b><span>Bu tur</span></div>':'')
+  var kpc=stageColor(z.goal>0?Math.min(100,c/z.goal*100):0);
+  h+='<div class="kpi"><div><b style="color:'+kpc+'">'+fmt(td)+'</b><span>Bugün</span></div><div><b style="color:#42a5f5">'+fmt(c)+'</b><span>Toplam</span></div>'
+    +(z.goal>0?'<div><b style="color:var(--orange)">'+fmt(Math.max(0,z.goal-c))+'</b><span>Kalan</span></div>':'')
+    +(z.timer>0?'<div><b style="color:#ab47bc">'+fmt(sessCount(z))+'</b><span>Bu tur</span></div>':'')
     +(z.goal>0?'<div><b>'+fmt(z.goal)+'</b><span>Hedef</span></div>':'')+'</div>'
     +'<button class="btn gold wide" data-act="addopen" type="button" style="margin-top:10px">➕ Zikir Ekle</button>'
     +'<div id="addFlow" style="margin-top:8px">'+addFlowHtml()+'</div>';
