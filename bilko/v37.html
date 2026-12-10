@@ -176,7 +176,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.36</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.37</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -436,9 +436,9 @@ function dnum(y,m,d){return Math.floor(Date.UTC(y,m,d,12)/DAYMS);}
 function dnumOfTs(t){var x=new Date(t);return dnum(x.getFullYear(),x.getMonth(),x.getDate());}
 function dnumToday(){return dnumOfTs(Date.now());}
 function numToDate(n){var u=new Date(n*DAYMS);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate());}
-function fmtDay(n){return numToDate(n).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});}
-function fmtDayY(n){return numToDate(n).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});}
-function parseYmd(v){if(!v)return null;var p=String(v).split('-');if(p.length!==3)return null;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d||m<1||m>12||d<1||d>31)return null;return dnum(y,m-1,d);}
+function fmtDay(n){var d=numToDate(n);return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2);}
+function fmtDayY(n){var d=numToDate(n);return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();}
+function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(m2)return dnum(+m2[3],+m2[2]-1,+m2[1]);var p=String(v).split('-');if(p.length!==3)return null;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d||m<1||m>12||d<1||d>31)return null;return dnum(y,m-1,d);}
 
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0};}
 function seed(){
@@ -1081,7 +1081,7 @@ function renderQuote(){
   var base=Math.floor(Date.now()/DAYMS)+state.quoteOff;
   var q=QUOTES[((base%n)+n)%n];
   var d=new Date(Date.now()+state.quoteOff*DAYMS);
-  $('qDay').textContent='Günün Sözü ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  $('qDay').textContent='Günün Sözü ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();
   $('qList').innerHTML='<div class="qi">“'+esc(q.t)+'”<span>— '+esc(q.s)+'</span></div>';
 }
 function paintSwLine(el,cached){
@@ -1506,12 +1506,12 @@ function doAct(el){
   else if(act==='hday'&&z){z.hd=z.hd?0:1;save();renderSayac();renderList();}
   else if(act==='tday'&&z){z.tt=z.tt?0:1;save();renderSayac();renderList();}
   else if(act==='bitedit'&&z){
-    var cur=z.bit?ymdOf(z.bit):'';
-    var v=prompt('Bitiş tarihi (YYYY-AA-GG, boş bırakırsan plan tarihsiz olur):',cur);
+    var cur=z.bit?fmtDayY(z.bit):'';
+    var v=prompt('Bitiş tarihi (GG.AA.YYYY, boş bırakırsan plan tarihsiz olur):',cur);
     if(v!==null){
       var sv=String(v).replace(/^\s+|\s+$/g,'');
       if(!sv){z.bit=0;save();renderSayac();renderList();}
-      else{var nb=parseYmd(sv);if(nb===null)alert('Tarih okunamadı. Örnek: 2026-12-31');else{z.bit=Math.max(0,nb);save();renderSayac();renderList();}}
+      else{var nb=parseYmd(sv);if(nb===null)alert('Tarih okunamadı. Örnek: 31.12.2026');else{z.bit=Math.max(0,nb);save();renderSayac();renderList();}}
     }
   }
   else if(act==='goal'&&z){
