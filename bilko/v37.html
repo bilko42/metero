@@ -176,7 +176,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.35</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.36</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
@@ -1189,7 +1189,7 @@ function renderSayac(){
   if(z.goal>0)h+=progressBar(c/z.goal*100);
   if(z.goal>0&&c<z.goal){
     var kalan=z.goal-c,bt=zikirBitis(z),t0=dnumToday();
-    var pb='<div class="tbox" style="margin-top:10px"><b>📅 Bitirme planı</b>';
+    var pb='<div class="tbox" style="margin-top:10px"><b>📅 Bitirme planı</b>'+(bt>0?' <span class="mut">· Bitiş: '+fmtDayY(bt)+'</span>':'');
     if(bt>t0){var kg=gunSayisi(z,t0,bt);
       if(kg>0)pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · günde ~'+fmt(Math.ceil(kalan/kg))+' (kalan '+kg+' gün'+(hdLabel(z)?', '+hdLabel(z)+' hariç':'')+')</div>';
       else pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · bu aralikta müsait (tatilsiz) gün yok</div>';}
@@ -1200,6 +1200,7 @@ function renderSayac(){
       +'<div class="mut" id="plnOut" style="margin-top:6px">Gün sayısı yazınca hesaplar.</div>';
     pb+='<div class="hdrow sm"><button class="hdchk'+(z.hd?' on':'')+'" data-act="hday" data-id="'+z.id+'" type="button" aria-label="Hafta sonu hari\u00e7"></button><span>Hafta sonu (Cts–Paz) hariç</span></div>'
       +'<div class="hdrow sm"><button class="hdchk'+(z.tt?' on':'')+'" data-act="tday" data-id="'+z.id+'" type="button" aria-label="Resm\u00ee tatiller hari\u00e7"></button><span>Resmî tatiller hariç</span></div>'
+      +'<button class="dellink" data-act="bitedit" data-id="'+z.id+'" type="button" style="color:var(--mut);margin-top:8px">📅 Bitiş tarihini düzenle</button>'
       +'</div>';
     h+=pb;
   }
@@ -1504,6 +1505,15 @@ function doAct(el){
   else if(act==='amtdel')amtChange(-1);
   else if(act==='hday'&&z){z.hd=z.hd?0:1;save();renderSayac();renderList();}
   else if(act==='tday'&&z){z.tt=z.tt?0:1;save();renderSayac();renderList();}
+  else if(act==='bitedit'&&z){
+    var cur=z.bit?ymdOf(z.bit):'';
+    var v=prompt('Bitiş tarihi (YYYY-AA-GG, boş bırakırsan plan tarihsiz olur):',cur);
+    if(v!==null){
+      var sv=String(v).replace(/^\s+|\s+$/g,'');
+      if(!sv){z.bit=0;save();renderSayac();renderList();}
+      else{var nb=parseYmd(sv);if(nb===null)alert('Tarih okunamadı. Örnek: 2026-12-31');else{z.bit=Math.max(0,nb);save();renderSayac();renderList();}}
+    }
+  }
   else if(act==='goal'&&z){
     var v=prompt('Hedef miktar (boş veya 0 = hedefsiz):',z.goal>0?z.goal:'');
     if(v!==null){var g=parseInt(v,10);z.goal=isNaN(g)||g<=0?0:g;save();renderSayac();renderList();}
