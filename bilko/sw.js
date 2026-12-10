@@ -1,12 +1,12 @@
 /* Zikirmatik servis çalışanı — çevrimdışı kullanım */
-var CACHE='zikirmatik-v6';
+var CACHE='zikirmatik-v7';
 var ASSETS=[
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png','./aksa.jpg','./aksa-qibli.jpg','./aksa-avlu.jpg','./aksa-sabah.jpg','./aksa-siluet.jpg','./aksa-gece.jpg','./aksa-zeytin.jpg'
+  './apple-touch-icon.png'
 ];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));

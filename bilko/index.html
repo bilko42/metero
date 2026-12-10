@@ -166,7 +166,8 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .bnvTg{position:fixed;bottom:50px;right:max(14px,calc((100% - 492px)/2 + 5px));width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#42a5f5,#1d4ed8);border:none;color:#fff;font-size:15px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;z-index:10;box-shadow:0 3px 12px rgba(0,0,0,.38)}
 .bmid{display:flex;gap:6px;pointer-events:auto}
 .bnav .sbtn{pointer-events:auto;width:44px;height:44px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3)}
-.aksa{width:100%;border-radius:12px;display:block}
+.aksa svg,.msil svg{width:100%;height:auto;display:block;border-radius:12px}
+.msil{flex:1;line-height:0;max-width:72px}
 html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .hlogo{width:26px;height:26px;vertical-align:-7px;margin-right:6px;border-radius:6px}
 .ver{color:var(--mut);font-size:.72rem;font-weight:400;margin-left:6px;letter-spacing:0}
@@ -176,9 +177,10 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.38</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.39</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
+    <div style="display:flex;gap:6px;justify-content:center;margin:2px 0 8px"><span class="msil" data-sil="kabe"></span><span class="msil" data-sil="aksa"></span><span class="msil" data-sil="ayasofya"></span></div>
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
     <button data-act="tab" data-tab="sayac" type="button"><span class="ic">👆</span>Sayaç</button>
     <button data-act="tab" data-tab="ekle" type="button"><span class="ic">➕</span>Ekle</button>
@@ -402,13 +404,13 @@ function renderHome(){
   var el=$('s-home');if(!el)return;
   var uyar=uyarHtml();
   var day=Math.floor(Date.now()/DAYMS);
-  var i=((day+state.photoOff)%PHOTOS.length+PHOTOS.length)%PHOTOS.length;
-  var p=PHOTOS[i];
-  el.innerHTML=uyar+'<div class="card" style="padding:8px"><img class="aksa" src="'+p.f+'" alt="'+esc(p.t)+'">'
+  var i=((day+state.photoOff)%SILUET.length+SILUET.length)%SILUET.length;
+  var p=SILUET[i];
+  el.innerHTML=uyar+'<div class="card" style="padding:8px"><div style="line-height:0">'+siluetSvg(p.k)+'</div>'
     +'<div class="row" style="margin-top:8px;justify-content:center;align-items:center;gap:10px">'
     +'<button class="fsb" data-act="pprev" type="button" aria-label="\u00d6nceki foto">\u2039</button>'
     +'<div style="text-align:center"><div style="font-weight:700;font-size:1.05rem">🕌 '+esc(p.t)+'</div>'
-    +'<div class="mut" style="font-size:.8rem">'+(i+1)+' / '+PHOTOS.length+' \u00b7 her g\u00fcn bir foto</div></div>'
+    +'<div class="mut" style="font-size:.8rem">'+(i+1)+' / '+SILUET.length+' \u00b7 her g\u00fcn bir sil\u00fcet</div></div>'
     +'<button class="fsb" data-act="pnext" type="button" aria-label="Sonraki foto">\u203a</button></div>'
     +'<div class="mut" style="margin-top:4px;text-align:center">S günlük söz · Z+ ekle · Z zikirler · M menü</div></div>';
 }
@@ -769,15 +771,54 @@ function addLog(z,n){
   }
   save();
 }
-var PHOTOS=[
-  {f:'aksa.jpg',t:'Kubbet-i Sahra'},
-  {f:'aksa-qibli.jpg',t:'Mescid-i Aksa'},
-  {f:'aksa-avlu.jpg',t:'Aksa avlusu'},
-  {f:'aksa-sabah.jpg',t:'G\u00fcn do\u011fumunda Kubbet-i Sahra'},
-  {f:'aksa-siluet.jpg',t:'Kudüs silüeti'},
-  {f:'aksa-gece.jpg',t:'Kubbet-i Sahra \u2014 gece'},
-  {f:'aksa-zeytin.jpg',t:'Zeytinda\u011f\u0131ndan Aksa'}
+var SILUET=[
+  {k:'kabe',t:'K\u00e2be-i Muazzama'},
+  {k:'aksa',t:'Mescid-i Aksa'},
+  {k:'ayasofya',t:'Ayasofya Camii'}
 ];
+function siluetSvg(kind,w){
+  var W=w||200,stars='';
+  for(var i=0;i<14;i++){var sx=(i*53)%190+8,sy=(i*37)%46+6,sr=(i%3)*0.5+0.7;stars+='<circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="rgba(255,255,255,.55)"/>';}
+  var g='';
+  if(kind==='kabe'){
+    g='<rect x="42" y="106" width="116" height="5" rx="2" fill="#0b1220"/>'
+     +'<rect x="56" y="46" width="88" height="62" rx="2" fill="#0b1220"/>'
+     +'<rect x="56" y="62" width="88" height="9" fill="#d4af37"/>'
+     +'<rect x="56" y="50" width="88" height="3" fill="#d4af37" opacity=".35"/>'
+     +'<rect x="92" y="78" width="16" height="30" rx="7" fill="#d4af37" opacity=".9"/>'
+     +'<path d="M100 18 l5 8 -5 8 -5 -8 z" fill="#d4af37" opacity=".8"/>';
+  }else if(kind==='aksa'){
+    g='<rect x="34" y="106" width="132" height="5" rx="2" fill="#0b1220"/>'
+     +'<rect x="58" y="76" width="84" height="32" rx="2" fill="#0b1220"/>'
+     +'<path d="M58 76 h12 v-6 h-12 z M130 76 h12 v-6 h-12 z" fill="#0b1220"/>'
+     +'<rect x="74" y="60" width="52" height="18" fill="#0b1220"/>'
+     +'<path d="M74 62 Q74 34 100 32 Q126 34 126 62 Z" fill="#0b1220"/>'
+     +'<rect x="98" y="22" width="4" height="10" fill="#0b1220"/>'
+     +'<circle cx="100" cy="18" r="4" fill="#d4af37"/>'
+     +'<rect x="146" y="40" width="7" height="68" rx="3" fill="#0b1220"/>'
+     +'<path d="M146 40 h7 l-3.5 -12 z" fill="#0b1220"/>'
+     +'<rect x="147.5" y="24" width="4" height="5" fill="#d4af37"/>'
+     +'<path d="M66 100 q8 -14 16 0 z M78 100 q8 -14 16 0 z M106 100 q8 -14 16 0 z" fill="#d4af37" opacity=".45"/>';
+  }else{
+    g='<rect x="30" y="106" width="140" height="5" rx="2" fill="#0b1220"/>'
+     +'<rect x="62" y="72" width="76" height="36" rx="2" fill="#0b1220"/>'
+     +'<path d="M62 74 Q62 40 100 38 Q138 40 138 74 Z" fill="#0b1220"/>'
+     +'<path d="M46 78 Q46 60 64 58 Q60 78 58 80 Z" fill="#0b1220"/>'
+     +'<path d="M154 78 Q154 60 136 58 Q140 78 142 80 Z" fill="#0b1220"/>'
+     +'<rect x="98" y="28" width="4" height="10" fill="#0b1220"/>'
+     +'<circle cx="100" cy="24" r="4" fill="#d4af37"/>'
+     +'<rect x="36" y="52" width="7" height="56" rx="3" fill="#0b1220"/>'
+     +'<path d="M36 52 h7 l-3.5 -14 z" fill="#0b1220"/>'
+     +'<rect x="157" y="52" width="7" height="56" rx="3" fill="#0b1220"/>'
+     +'<path d="M157 52 h7 l-3.5 -14 z" fill="#0b1220"/>'
+     +'<path d="M76 108 q10 -20 24 0 z" fill="#d4af37" opacity=".4"/>';
+  }
+  return '<svg viewBox="0 0 200 122" width="'+W+'" height="'+Math.round(W*0.61)+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="sil\u00fcet">'
+    +'<defs><linearGradient id="sg'+kind+'" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0" stop-color="#1b2a4a"/><stop offset="1" stop-color="#0a1120"/></linearGradient></defs>'
+    +'<rect width="200" height="122" rx="10" fill="url(#sg'+kind+')"/>'+stars
+    +'<circle cx="168" cy="26" r="10" fill="#f3e6b8" opacity=".9"/><circle cx="172" cy="23" r="9" fill="#1b2a4a"/>'+g+'</svg>';
+}
 var ESMA=[
 ["الرَّحْمَنُ","Er-Rahmân","Merhameti sınırsız olan"],
 ["الرَّحِيمُ","Er-Rahîm","Merhamet eden, esirgeyen"],
@@ -1102,6 +1143,8 @@ function setSwLine(){
 }
 function renderMenu(){
   var mm=$('mmenu');
+  var msil=mm.getElementsByTagName('span');
+  for(var mi=0;mi<msil.length;mi++){var sk=msil[mi].getAttribute('data-sil');if(sk&&!msil[mi].firstChild)msil[mi].innerHTML=siluetSvg(sk,64);}
   mm.style.display=mOpen?'flex':'none';
   var mb=$('mBtn');if(mb)mb.className='sbtn'+(mOpen?' on':'');
   var its=mm.getElementsByTagName('button');
