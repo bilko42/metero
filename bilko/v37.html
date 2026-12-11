@@ -183,7 +183,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.44</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.45</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <div style="display:flex;gap:6px;justify-content:center;margin:2px 0 8px"><span class="msil" data-sil="kabe"></span><span class="msil" data-sil="aksa"></span><span class="msil" data-sil="ayasofya"></span></div>
@@ -463,9 +463,12 @@ function zeminSvg(){
 function renderHome(){
   var el=$('s-home');if(!el)return;
   var uyar=uyarHtml();
+  var td=0,yd=0;
+  if(state){var t0=dnumToday();for(var i=0;i<state.ziks.length;i++){var lg=state.ziks[i].logs||[];for(var j=0;j<lg.length;j++){var d=dnumOfTs(lg[j][0]);if(d===t0)td+=lg[j][1];else if(d===t0-1)yd+=lg[j][1];}}}
   el.innerHTML=uyar+'<div class="card" style="text-align:center">'
     +'<div style="font-weight:700;font-size:1.05rem">\uD83D\uDD4C Zikirmatik</div>'
-    +'<div class="mut" style="margin-top:4px">S g\u00fcnl\u00fck s\u00f6z \u00b7 Z+ ekle \u00b7 Z zikirler \u00b7 M men\u00fc</div></div>';
+    +'<div class="mut" style="margin-top:4px">S g\u00fcnl\u00fck s\u00f6z \u00b7 Z+ ekle \u00b7 Z zikirler \u00b7 M men\u00fc</div>'
+    +'<div class="mut" style="margin-top:2px">\uD83D\uDCCA K\u0131yas: Bug\u00fcn '+fmt(td)+' \u00b7 D\u00fcn '+fmt(yd)+'</div></div>';
 }
 function renderNav(){
   var hb=$('hBack'),hf=$('hFwd');
