@@ -1682,7 +1682,7 @@ function init(){
   hist=[{tab:state.tab,active:state.active}];hp=0;
   if(window.history&&window.history.pushState){
     try{window.history.replaceState({z:1},'');window.history.pushState({z:1},'');}catch(e){}
-    window.addEventListener('popstate',function(){try{window.history.pushState({z:1},'');}catch(e){}backTwice();});
+    window.addEventListener('popstate',function(){try{window.history.pushState({z:1},'');}catch(e){}if(hp>0){hp--;applyView();}else tryExit();});
   }
   applyTheme();
   applyFont();
