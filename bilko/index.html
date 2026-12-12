@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.46</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.47</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <div style="display:flex;gap:6px;justify-content:center;margin:2px 0 8px"><span class="msil" data-sil="kabe"></span><span class="msil" data-sil="aksa"></span><span class="msil" data-sil="ayasofya"></span></div>
@@ -464,6 +464,8 @@ function zeminSvg(){
     +'<stop offset="1" stop-color="currentColor" stop-opacity=".87"/></linearGradient></defs>'
     +'<rect width="520" height="960" fill="url(#zg)"/>'+stars+g+'</svg>';
 }
+function turAd(z){return z.tur?String(z.tur).toLocaleLowerCase('tr'):'zikir';}
+function turLabel(z){if(!z.tur)return'Okunan';var e=(state.turF&&state.turF[z.tur])||z.tur;return e.charAt(0).toLocaleUpperCase('tr')+e.slice(1);}
 function turChipHtml(z,t){
   var on=(z.tur||'')===(t||'');
   return '<button class="chip'+(on?' on':'')+'" data-act="zetur" data-id="'+z.id+'" data-tur="'+esc(t)+'" type="button"'+(on?' style="background:var(--acc);color:#fff"':'')+'>'+(t?esc(t):'Zikir')+'</button>';
@@ -562,7 +564,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -598,6 +600,7 @@ function normState(s){
     gdate:Math.max(0,+s.gdate||0),
     uyrT:Math.max(0,+s.uyrT||0),
     turlar:Array.isArray(s.turlar)?s.turlar.map(function(t){return String(t||'').replace(/^\s+|\s+$/g,'').slice(0,30);}).filter(function(t){return t;}).slice(0,12):[],
+    turF:(function(){var f={},o=s.turF,k;if(o&&typeof o==='object'&&!Array.isArray(o))for(k in o){var kk=String(k||'').replace(/^\s+|\s+$/g,'').slice(0,30),vv=String(o[k]||'').replace(/^\s+|\s+$/g,'').slice(0,20);if(kk&&vv)f[kk]=vv;}return f;})(),
     stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),from:String(st.from||''),to:String(st.to||''),ct:['bar','line','area','pie'].indexOf(st.ct)>-1?st.ct:'bar'}
   };
 }
@@ -1275,9 +1278,10 @@ function renderMenu(){
     var arw=$('turArw');if(arw)arw.textContent=turOpen?'\u25be':'\u25b8';
     var th='';
     if(!state.turlar.length)th+='<div class="mut" style="font-size:.8rem">Hen\u00fcz t\u00fcr yok. \u00d6rn: Fiil, Al\u0131\u015fkanl\u0131k, Bor\u00e7</div>';
-    else for(var ti=0;ti<state.turlar.length;ti++)th+='<span class="chip" style="display:inline-flex;align-items:center;gap:6px;margin:0 4px 4px 0">'+esc(state.turlar[ti])+'<button class="dellink" data-act="turdel" data-tur="'+esc(state.turlar[ti])+'" type="button" style="padding:0 2px;color:var(--red)">\u00d7</button></span>';
-    th+='<div class="row" style="margin-top:8px"><input type="text" id="turInp" maxlength="20" placeholder="yeni t\u00fcr, \u00f6rn. Fiil"><button class="btn" data-act="turadd" type="button">Ekle</button></div>';
-    th+='<div class="mut" style="font-size:.75rem;margin-top:6px">T\u00fcre ba\u011fl\u0131 zikirler toplamda ayr\u0131 say\u0131l\u0131r: 1000 zikir + 2 fiil gibi.</div>';
+    else for(var ti=0;ti<state.turlar.length;ti++)th+='<span class="chip" style="display:inline-flex;align-items:center;gap:6px;margin:0 4px 4px 0">'+esc(state.turlar[ti])+(state.turF&&state.turF[state.turlar[ti]]?' <span class="mut" style="font-size:.72rem">('+esc(state.turF[state.turlar[ti]])+')</span>':'')+'<button class="dellink" data-act="turdel" data-tur="'+esc(state.turlar[ti])+'" type="button" style="padding:0 2px;color:var(--red)">\u00d7</button></span>';
+    th+='<input type="text" id="turFInp" maxlength="20" placeholder="ifade (opsiyonel: yap\u0131lan, edilen)" style="margin-top:8px">';
+    th+='<div class="row" style="margin-top:6px"><input type="text" id="turInp" maxlength="20" placeholder="yeni t\u00fcr, \u00f6rn. Fiil"><button class="btn" data-act="turadd" type="button">Ekle</button></div>';
+    th+='<div class="mut" style="font-size:.75rem;margin-top:6px">T\u00fcre ba\u011fl\u0131 zikirler toplamda ayr\u0131 say\u0131l\u0131r: 1000 zikir + 2 fiil gibi. Ayn\u0131 t\u00fcr ad\u0131n\u0131 tekrar yaz\u0131p Eklersen ifadesi g\u00fcncellenir.</div>';
     tb.innerHTML=th;
   }
   setSwLine();
@@ -1333,7 +1337,7 @@ function renderList(){
     if(z.goal>0&&c<z.goal){var bt=zikirBitis(z),t0=dnumToday();if(bt>t0)sub=(sub?sub+' · ':'')+'📅 günde ~'+fmt(Math.ceil((z.goal-c)/Math.max(1,gunSayisi(z,t0,bt))));}
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
       +'<span class="grip">⠿</span>'
-      +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' zikir'+(sub?' · '+esc(sub):'')+'</div>'
+      +'<div class="info"><div class="nm">'+esc(z.name)+'</div><div class="ct">'+fmt(c)+' '+turAd(z)+(sub?' \u00b7 '+esc(sub):'')+'</div>'
       +(z.goal>0?progressBar(c/z.goal*100):'')
       +'</div>'
       +'<button class="ib qm" data-act="rminus" data-id="'+z.id+'" type="button">−</button>'
@@ -1358,7 +1362,7 @@ function renderSayac(){
   for(var tci=0;tci<state.turlar.length;tci++)h+=turChipHtml(z,state.turlar[tci]);
   h+='</div>';
   var kpc=stageColor(z.goal>0?Math.min(100,c/z.goal*100):0);
-  h+='<div class="kpi"><div><b style="color:'+kpc+'">'+fmt(td)+'</b><span>Bugün</span></div><div><b style="color:'+kpc+'">'+fmt(c)+'</b><span>Okunan</span></div>'
+  h+='<div class="kpi"><div><b style="color:'+kpc+'">'+fmt(td)+'</b><span>Bugün</span></div><div><b style="color:'+kpc+'">'+fmt(c)+'</b><span>'+turLabel(z)+'</span></div>'
     +(z.goal>0?'<div><b style="color:#26c6da">'+fmt(Math.max(0,z.goal-c))+'</b><span>Kalan</span></div>':'')
     +(z.goal>0?'<div><b>'+fmt(z.goal)+'</b><span>Hedef</span></div>':'')+'</div>'
     +'<button class="btn gold wide" data-act="addopen" type="button" style="margin-top:10px">➕ Zikir Ekle</button>'
@@ -1371,7 +1375,7 @@ function renderSayac(){
     if(bt>t0){var kg=gunSayisi(z,t0,bt);
       if(kg>0)pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · günde ~'+fmt(Math.ceil(kalan/kg))+' (kalan '+kg+' gün'+(hdLabel(z)?', '+hdLabel(z)+' hariç':'')+')</div>';
       else pb+='<div class="mut" style="margin-top:4px">Bitiş: '+fmtDayY(bt)+' · kalan '+fmt(kalan)+' · bu aralikta müsait (tatilsiz) gün yok</div>';}
-    else if(bt===t0)pb+='<div class="mut" style="margin-top:4px">Bugün son gün · kalan '+fmt(kalan)+' · bugün '+fmt(kalan)+' okursan bitirirsin</div>';
+    else if(bt===t0)pb+='<div class="mut" style="margin-top:4px">Bugün son gün · kalan '+fmt(kalan)+' · bugün '+fmt(kalan)+' '+(z.tur?turAd(z)+' ile ':'okursan ')+'bitirirsin</div>';
     else if(bt>0)pb+='<div class="mut" style="margin-top:4px">Bitiş tarihi ('+fmtDayY(bt)+') geçti · kalan '+fmt(kalan)+'</div>';
     if(!bt)pb+='<label style="margin-top:8px">Kaç günde bitirmek istersin?</label>'
       +'<input type="number" id="plnGun" data-ch="plnGun" min="1" placeholder="gün sayısı, örn. 7">'
@@ -1422,7 +1426,7 @@ function updateTimerUI(z){
   var r=timerRemain(z),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);
   t.textContent=pad2(m)+':'+pad2(s);
   var msg=$('timerMsg');
-  if(tmr.done&&tmr.id===z.id)msg.textContent='⏰ Süre doldu! Bu turda '+fmt(sessCount(z))+' zikir.';
+  if(tmr.done&&tmr.id===z.id)msg.textContent='⏰ Süre doldu! Bu turda '+fmt(sessCount(z))+' '+turAd(z)+'.';
   else if(tmr.running&&tmr.id===z.id)msg.textContent='Zikir saymaya devam edin…';
   else if(tmr.id===z.id&&tmr.remaining<z.timer*60000&&!tmr.done)msg.textContent='Duraklatıldı';
   else msg.textContent=z.timer+' dakikalık tur';
@@ -1662,7 +1666,7 @@ function doAct(el){
   else if(act==='mtoggle'){mOpen=!mOpen;renderMenu();}
   else if(act==='oztoggle'){ozA=!ozA;if(ozA&&state.tab!=='home'){state.tab='home';pushHist();}render();}
   else if(act==='turtoggle'){turOpen=!turOpen;renderMenu();}
-  else if(act==='turadd'){var tv=($('turInp')?$('turInp').value:'').replace(/^\s+|\s+$/g,'');if(tv&&state.turlar.indexOf(tv)<0&&state.turlar.length<12){state.turlar.push(tv);save();}render();}
+  else if(act==='turadd'){var tv=($('turInp')?$('turInp').value:'').replace(/^\s+|\s+$/g,''),tf=($('turFInp')?$('turFInp').value:'').replace(/^\s+|\s+$/g,'');if(!state.turF)state.turF={};if(tv&&state.turlar.indexOf(tv)>-1){if(tf)state.turF[tv]=tf;else delete state.turF[tv];}else if(tv&&state.turlar.length<12){state.turlar.push(tv);if(tf)state.turF[tv]=tf;}save();render();}
   else if(act==='turdel'){var tdv=el.getAttribute('data-tur')||'';if(confirm('"'+tdv+'" t\u00fcr\u00fc silinsin mi? Bu t\u00fcrdeki zikirler normal zikir say\u0131l\u0131r.')){state.turlar=state.turlar.filter(function(t){return t!==tdv;});for(var zi=0;zi<state.ziks.length;zi++)if(state.ziks[zi].tur===tdv)state.ziks[zi].tur='';save();render();}}
   else if(act==='zetur'){var zz=zikById(id);if(zz){zz.tur=el.getAttribute('data-tur')||'';save();render();}}
   else if(act==='ekletur'){ekleTur=el.getAttribute('data-tur')||'';renderEkle();}
@@ -1757,7 +1761,7 @@ function handleChange(e){
     if(zp&&zp.goal>0){
       var kalan3=zp.goal-count(zp),gn=parseInt(el.value,10);
       var out=$('plnOut');
-      if(out&&!isNaN(gn)&&gn>=1&&kalan3>0)out.textContent='Günde '+fmt(Math.ceil(kalan3/gn))+' okursan '+fmt(gn)+' gün içinde biter.'+(hdLabel(zp)?' ('+hdLabel(zp)+' hariç)':'');
+      if(out&&!isNaN(gn)&&gn>=1&&kalan3>0)out.textContent='Günde '+fmt(Math.ceil(kalan3/gn))+' '+(zp.tur?turAd(zp)+' ile ':'okursan ')+fmt(gn)+' gün içinde biter.'+(hdLabel(zp)?' ('+hdLabel(zp)+' hariç)':'');
     }
   }
   else if(ch==='bkfile'){
