@@ -60,16 +60,6 @@ header h1{font-size:1.3rem;letter-spacing:1px;color:var(--gold);margin:0}
   padding:3px 12px;font-size:.75rem;cursor:pointer}
 .fsdots i{display:inline-block;width:10px;height:5px;border-radius:99px;margin:0 2px;background:rgba(255,255,255,.15)}
 html.light .fsdots i{background:rgba(0,0,0,.18)}
-.qcard{background:var(--card);
-  border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;margin-bottom:14px}
-.qcard .qtxt{text-align:center;min-width:0}
-.qnav{display:flex;gap:8px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
-.qnav .fsb{flex:1;padding:8px 10px;font-size:.8rem;color:var(--gold);cursor:pointer}
-.qday{font-size:.7rem;color:var(--mut);margin-bottom:6px}
-.qlist{max-height:230px;overflow-y:auto;text-align:left}
-.qi{padding:7px 4px;border-bottom:1px solid var(--line);font-size:.8rem;font-style:italic;line-height:1.5}
-.qi:last-child{border-bottom:none}
-.qi span{display:block;font-style:normal;color:var(--gold);font-size:.66rem;margin-top:2px}
 .arrow{background:var(--card2);color:var(--gold);border:1px solid var(--line);border-radius:10px;
   width:34px;height:44px;font-size:1.25rem;cursor:pointer;flex-shrink:0}
 .arrow:active{transform:scale(.93)}
@@ -184,7 +174,8 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.50</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.51</span></h1>
+    <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <div style="display:flex;gap:6px;justify-content:center;margin:2px 0 8px"><span class="msil" data-sil="kabe"></span><span class="msil" data-sil="aksa"></span><span class="msil" data-sil="ayasofya"></span></div>
@@ -202,20 +193,10 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
   </div>
 </header>
 
-<div class="qcard" id="qcard" style="display:none">
-  <div class="qtxt"><div class="qday" id="qDay"></div><div class="qlist" id="qList"></div></div>
-  <div class="qnav">
-    <button class="fsb" data-act="qprev" type="button">‹ Geri</button>
-    <button class="fsb" data-act="qnext" type="button">İleri ›</button>
-  </div>
-</div>
-<div class="fsz">
-  <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
-  <span id="fsWrap" style="display:inline-flex;align-items:center;gap:2px">
-    <button class="fsb" data-act="fsminus" type="button">A−</button>
-    <span class="fsdots" id="fsDots"></span>
-    <button class="fsb" data-act="fsplus" type="button">A+</button>
-  </span>
+<div class="fsz" id="fszBar" style="display:none">
+  <button class="fsb" data-act="fsminus" type="button">A−</button>
+  <span class="fsdots" id="fsDots"></span>
+  <button class="fsb" data-act="fsplus" type="button">A+</button>
 </div>
 
 <main>
@@ -231,7 +212,6 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 <div class="bnav">
   <button class="sbtn" id="hBack" data-act="hback" type="button">‹</button>
   <div class="bmid">
-    <button class="sbtn" id="sBtn" data-act="qtoggle" type="button" title="Günün Sözleri">S</button>
     <button class="sbtn zplus" id="zpBtn" data-act="tab" data-tab="ekle" type="button">Z+</button>
     <button class="sbtn zbtn" id="zBtn" data-act="tab" data-tab="list" type="button">Z</button>
     <button class="sbtn" id="ozBtn" data-act="oztoggle" type="button" title="Özet">Ö</button>
@@ -250,140 +230,12 @@ var LS='bilko_zikirmatik_v1';
 var DAYMS=86400000;
 var MN=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 var DN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
-var QUOTES=[
-  {t:"Kalpler ancak Allah'ı anmakla huzura erer.",s:"Ra'd Sûresi 28"},
-  {t:"Beni anın ki ben de sizi anayım.",s:"Bakara Sûresi 152"},
-  {t:"Ey iman edenler! Allah'ı çokça zikredin.",s:"Ahzâb Sûresi 41"},
-  {t:"Dilde hafif, mizanda ağır iki kelime: Sübhânallâhi ve bihamdihî, Sübhânallâhil azîm.",s:"Buhârî"},
-  {t:"Kim günde yüz defa 'Sübhânallâhi ve bihamdihî' derse, deniz köpüğü kadar da olsa günahları bağışlanır.",s:"Buhârî"},
-  {t:"Bana en sevgili sözler şunlardır: Sübhânallâh, Elhamdülillâh, Lâ ilâhe illallâh, Allâhu Ekber.",s:"Müslim"},
-  {t:"Lâ havle velâ kuvvete illâ billâh, cennet hazinelerinden bir hazinedir.",s:"Buhârî"},
-  {t:"Allâh görünüşünüze değil, kalplerinize bakar.",s:"Müslim"},
-  {t:"Zikir, gönül aynasının tozunu silen bezdir.",s:"Söz"},
-  {t:"Her tespih tanesi bir nefestir; her nefes bir lütuftur.",s:"Söz"},
-  {t:"Dille gelen zikir alışkanlıkla, kalpten gelen zikir muhabbetle olur.",s:"Söz"},
-  {t:"Zikreden kul, yalnızken bile yalnız değildir.",s:"Söz"},
-  {t:"En kısa dua da en uzun dua da tek kapıya açılır.",s:"Söz"},
-  {t:"Bir sözü seversen, onu tekrar etmekte fayda vardır.",s:"Söz"},
-  {t:"İman hem nûrdur, hem kuvvettir.",s:"Risale-i Nur · Sözler"},
-  {t:"İman insanı insan eder; belki insanı sultan eder.",s:"Risale-i Nur · Asâ-yı Mûsâ"},
-  {t:"Dua bir ibadettir; ibadet ise neticesi âhirette olan bir ameldir.",s:"Risale-i Nur · Sözler"},
-  {t:"Dua, kaderin bir nevî neticesidir ve bir nevî sebebidir.",s:"Risale-i Nur · Sözler"},
-  {t:"Bu hayat-ı dünyeviye bir misafirhaneye benzer; herkes bir misafirdir.",s:"Risale-i Nur · Sözler"},
-  {t:"Zikir, kalbe hayat veren bir nûrdur.",s:"Risale-i Nur"},
-  {t:"Kalb, ancak zikr-i İlâhî ile huzur bulur.",s:"Risale-i Nur"},
-  {t:"Tevekkül, her şeyi Allah'tan bilmek ve O'na bırakmaktır.",s:"Risale-i Nur"},
-  {t:"Bana dua edin, size karşılık vereyim.",s:"Bakara Sûresi 186"},
-  {t:"Rabbinize yalvara yakara ve gizlice dua edin.",s:"A'râf Sûresi 55"},
-  {t:"Onlar, ayakta, otururken ve yanları üzerine yatarken Allah'ı anarlar.",s:"Âl-i İmrân Sûresi 191"},
-  {t:"Allah'ı zikredenle etmeyenin misali, diri ile ölü gibidir.",s:"Buhârî"},
-  {t:"Vallahi ben günde Allah'tan bağışlanma diler ve O'na tevbe ederim; yüz defadan fazla.",s:"Buhârî"},
-  {t:"Namaz bitince 33 kez Sübhânallâh, 33 kez Elhamdülillâh, 33 kez Allâhu Ekber deyin.",s:"Müslim"},
-  {t:"Dua, ibadetin kendisidir.",s:"Tirmizî"},
-  {t:"En sevimli amel, az olsa da devamlı olandır.",s:"Buhârî"},
-  {t:"Kim istiğfara devam ederse, Allah ona her sıkıntıdan bir çıkış ve her gamdan bir ferahlık verir.",s:"Ebû Dâvûd"},
-  {t:"Cennete bedava cihaz verir; fakat pahalı şeylerle alır: istememek, şikâyet etmemek ve şükretmektir.",s:"Risale-i Nur"},
-  {t:"Zikir ve fikir, kalbin iki kanadıdır.",s:"Risale-i Nur"},
-  {t:"Dünya, âhiretin tarlasıdır.",s:"Risale-i Nur"},
-  {t:"Az söz, çok hikmet; çok söz, çok hesap.",s:"Söz"},
-  {t:"Dilin ıslahı, kalbin ıslahındandır.",s:"Söz"},
-  {t:"Her nefes bir tespih tanesidir; onu boşa geçirme.",s:"Söz"},
-  {t:"Zikir, ruhun gıdasıdır.",s:"Söz"},
-  {t:"Kalbi Allah ile dolu olan, dünyanın sıkıntısına daralmaz.",s:"Söz"},
-  {t:"Bugün okunan zikir, yarının nurudur.",s:"Söz"},
-  {t:"Sabırla dilediğine, şükürle elindekiye yet.",s:"Söz"},
-  {t:"Sayı gönle görünmez; ama hiçbir zikir kayıtsız kalmaz.",s:"Söz"},
-  {t:"Her adımını Allah'ı anarak atan, hiç yalnız kalmaz.",s:"Söz"},
-  {t:"En zengin insan, kalbi zikirle dolu olandır.",s:"Söz"},
-  {t:"Dua, kalpten dille yükselince kabul olur.",s:"Söz"},
-  {t:"Bir zikir bile, dilin değerini kalbine katar.",s:"Söz"},
-  {t:"Gönül huzuru, namazın secdesinde gizlidir.",s:"Söz"},
-  {t:"Zikirsiz geçen gün, kaybedilen gündür.",s:"Söz"},
-  {t:"Allah'ı anan dil, gülistanda bir çiçektir.",s:"Söz"},
-  {t:"Kimin kalbi tespihle dolarsa, gönlü gamla dolmaz.",s:"Söz"},
-  {t:"Sıkıntı anında söylenen 'Lâ ilâhe illallah', bin tespihten ağırdır.",s:"Söz"},
-  {t:"İstiğfar, kapıları açan anahtardır.",s:"Söz"},
-  {t:"Salavat, dua ile dua arasında köprüdür.",s:"Söz"},
-  {t:"Secde eden alnı toprakta, kalbi arştadır.",s:"Söz"},
-  {t:"Az zikir de olsa ihlâsla oku; Allah kalbe bakar.",s:"Söz"},
-  {t:"Kul zikrettikçe, yolu nura döner.",s:"Söz"},
-  {t:"Her gün biraz, her gün yeniden.",s:"Söz"},
-  {t:"Dua et; cevap, en uygun zamanda gelir.",s:"Söz"},
-  {t:"Tespih biter, dua bitmez.",s:"Söz"},
-  {t:"Gönlünü Allah'la meşgul eden, dünyayla meşgul olmaz.",s:"Söz"},
-  {t:"Kim zikrimden yüz çevirirse, onun için dar bir geçim vardır.",s:"Tâhâ Sûresi 124"},
-  {t:"Allah'tan sakının ki kurtuluşa eresiniz; O'na iman edin.",s:"Mâide Sûresi 35"},
-  {t:"Şüphesiz namaz, hayâsız ve kötülüklerden alıkoyar. Allah'ı anmak elbette en büyüktür.",s:"Ankebût Sûresi 45"},
-  {t:"Ey iman edenler! Sabır ve namazla yardım dileyin.",s:"Bakara Sûresi 153"},
-  {t:"Allah sabredenlerle beraberdir.",s:"Bakara Sûresi 153"},
-  {t:"Sabredenlere, karşılıksız olarak mükâfatları verilecektir.",s:"Zümer Sûresi 10"},
-  {t:"Andolsun, şükrederseniz size mutlaka artırırım.",s:"İbrâhîm Sûresi 7"},
-  {t:"Allah'ın rahmetinden ümit kesmeyin; Allah bütün günahları bağışlar.",s:"Zümer Sûresi 53"},
-  {t:"Allah, tevbeleri çok kabul edendir.",s:"Bakara Sûresi 222"},
-  {t:"Allah yolunda harcayanın sevabını yedi yüz kat verir.",s:"Bakara Sûresi 261"},
-  {t:"Biz ona şah damarından daha yakınız.",s:"Kâf Sûresi 16"},
-  {t:"Kim Allah'a tevekkül ederse, Allah ona yeter.",s:"Talâk Sûresi 3"},
-  {t:"Allah, iman edenleri karanlıklardan nura çıkarır.",s:"Bakara Sûresi 257"},
-  {t:"Güçlükle beraber elbette bir kolaylık vardır.",s:"Şerh Sûresi 5"},
-  {t:"Allah sabredenleri sever.",s:"Âl-i İmrân Sûresi 146"},
-  {t:"Ey insanlar! Siz Allah'a muhtaçsınız; Allah ise ganîdir.",s:"Fâtır Sûresi 15"},
-  {t:"İnsan, Rabbinin nimetlerini saymaya kalksa, sayamaz.",s:"Nahl Sûresi 18"},
-  {t:"Şüphesiz Allah'ın rahmeti, iyilik edenlerden uzak değildir.",s:"A'râf Sûresi 56"},
-  {t:"Dünyadaki hayat bir oyun ve eğlenceden ibarettir; âhiret yurdu ise gerçek hayattır.",s:"Ankebût Sûresi 64"},
-  {t:"Kulum Ben'e nasıl zannederse Ben onunla beraberim.",s:"Buhârî · Hadis-i Kudsî"},
-  {t:"Ameller niyetlere göredir.",s:"Buhârî"},
-  {t:"Din nasihattır.",s:"Müslim"},
-  {t:"Kolaylaştırın, zorlaştırmayın; müjdeleyin, ürkütmeyin.",s:"Buhârî"},
-  {t:"Sübhânallâh demek, Elhamdülillâh demek, Lâ ilâhe illallâh demek ve Allâhu Ekber demek her biri sadakadır.",s:"Buhârî"},
-  {t:"Kim Allah'a ve âhiret gününe iman ederse ya hayır konuşsun ya sussun.",s:"Buhârî"},
-  {t:"Bir topluluk Allah'ı anmak için bir araya gelirse, onları melekler kuşatır ve rahmet iner.",s:"Müslim"},
-  {t:"Allah güzeldir ve güzelliği sever.",s:"Müslim"},
-  {t:"İnsanların en hayırlısı, insanlara faydalı olandır.",s:"Tirmizî"},
-  {t:"Hayra vesile olan, onu yapan gibidir.",s:"Müslim"},
-  {t:"Dua, müminin silahıdır.",s:"Tirmizî"},
-  {t:"Ey nefsim! Hürriyetini istiyorsan, hakikî ubûdiyette kal.",s:"Risale-i Nur"},
-  {t:"İmansız geçen hayat, manasız ve ağır bir hapishane hayatıdır.",s:"Risale-i Nur · Sözler"},
-  {t:"Kalbinde zikir taşıyan, dilinde şer taşımaz.",s:"Söz"},
-  {t:"Niyet et ve başla; bereket yolda katılır.",s:"Söz"},
-  {t:"Zikirle başlayan gün, huzurla biter.",s:"Söz"},
-  {t:"Bir secde, bin kaygıyı eritir.",s:"Söz"},
-  {t:"Allah'ı anan dil, hiç öksüz kalmaz.",s:"Söz"},
-  {t:"Sabah zikri, günün nazarıdır.",s:"Söz"},
-  {t:"İstiğfarla başlayan gün, mağfiretle biter.",s:"Söz"},
-  {t:"Gözyaşıyla edilen dua, kapıda karşılıksız dönmez.",s:"Söz"},
-  {t:"Zikir, dünyanın ağırlığını hafifletir.",s:"Söz"},
-  {t:"Namazda duran eller, rahmete uzanan ellerdir.",s:"Söz"},
-  {t:"Allah'ı anmak, kalbe kurulan köprüdür.",s:"Söz"},
-  {t:"Her tespih, bir yükün hafiflemesidir.",s:"Söz"},
-  {t:"Zikir, sessizlikte yükselen duadır.",s:"Söz"},
-  {t:"Kimin dili zikirden yorulmazsa, kalbi gamdan yorulmaz.",s:"Söz"},
-  {t:"Azıcık ihlâs, dağ gibi amelden hayırlıdır.",s:"Söz"},
-  {t:"Sabahın zikri, akşamın bereketidir.",s:"Söz"},
-  {t:"Dil zikre alışırsa, kalb Allaha alışır.",s:"Söz"},
-  {t:"Huzursuzluğun ilacı secdede, gamın ilacı duadadır.",s:"Söz"},
-  {t:"Zikreden kalp, nurlu bir fenerdir.",s:"Söz"},
-  {t:"Allah anıldığı yere rahmetiyle gelir.",s:"Söz"},
-  {t:"Küçük zikirler, büyük huzurlar toplar.",s:"Söz"},
-  {t:"Namazın huzuru, dünyanın telaşına galip gelir.",s:"Söz"},
-  {t:"Zikir, günün telaşına karşı en sessiz direniştir.",s:"Söz"},
-  {t:"Kim sabah akşam zikrederse, günü onunla aydınlanır.",s:"Söz"},
-  {t:"Dua dilinden düşmüşse, umut kalbinden düşmüştür.",s:"Söz"},
-  {t:"Her secdede bir yeniden doğuş vardır.",s:"Söz"},
-  {t:"Salavatla açılan gün, kapalı kapılara takılmaz.",s:"Söz"},
-  {t:"En kısa tespih 'Sübhânallâh', en tatlı tespih 'Elhamdülillah'tır.",s:"Söz"},
-  {t:"Kalbine zikir ek, gamını biç.",s:"Söz"},
-  {t:"Zikir, kaybolduğun yerde seni bulan rehberdir.",s:"Söz"},
-  {t:"Dua, zamanından önce gelmez; ama hiç geç gelmez.",s:"Söz"},
-  {t:"Gönülden atılan 'Allah', her derde şifadır.",s:"Söz"},
-  {t:"Zikirsiz dil, boş kaptır.",s:"Söz"},
-  {t:"Her gün on zikir ekleyen, yılda bin kapı açar.",s:"Söz"}
-];
 var PRESETS=['Sübhanallah','Elhamdülillah','Allahu Ekber','Lâ ilâhe illallah','Esteğfirullah','Sübhânallâhi ve bihamdihî','Lâ havle velâ kuvvete illâ billâh','Salavat','Hasbünallâhü ve ni\'mel vekîl','Allâhümme salli alâ seyyidinâ Muhammed'];
 
 var state=null;
 var tmr={id:null,running:false,endAt:0,remaining:0,done:false};
 var sess={id:null,startTs:0};
-var qOpen=false,mOpen=false,hist=[],hp=-1,turOpen=false,ozA=true,ekleTur='';
+var mOpen=false,hist=[],hp=-1,turOpen=false,ozA=true,ekleTur='';
 function pushHist(){
   var v={tab:state.tab,active:state.active};
   var cur=hist[hp];
@@ -531,9 +383,7 @@ function ozetHtml(){
 function renderHome(){
   var el=$('s-home');if(!el)return;
   var uyar=uyarHtml();
-  el.innerHTML=uyar+'<div class="card" style="text-align:center">'
-    +'<div style="font-weight:700;font-size:1.05rem">\uD83D\uDD4C Zikirmatik</div></div>'
-    +(ozA?ozetHtml():'<div class="card" style="text-align:center;padding:10px"><button class="dellink" data-act="oztoggle" type="button" style="color:var(--gold)">\uD83D\uDCCA \u00d6zeti a\u00e7</button></div>');
+  el.innerHTML=uyar+(ozA?ozetHtml():'<div class="card" style="text-align:center;padding:10px"><button class="dellink" data-act="oztoggle" type="button" style="color:var(--gold)">\uD83D\uDCCA \u00d6zeti a\u00e7</button></div>');
 }
 function renderNav(){
   var hb=$('hBack'),hf=$('hFwd');
@@ -566,7 +416,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,quoteOff:0,tab:'list',fs:3,fsv2:true,fsOpen:1,theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'list',fs:3,fsv2:true,fsOpen:1,theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -589,7 +439,6 @@ function normState(s){
     active:zikExists(s,z)?String(s.active):z[0].id,
     sort:'manual',
     photoOff:Math.max(0,+s.photoOff||0),
-    quoteOff:Math.floor(+s.quoteOff||0),
     tab:['home','list','sayac','ekle','yedek','esma','gunler'].indexOf(s.tab)>-1?s.tab:'home',
     fs:(function(){var f=parseInt(s.fs,10);if(isNaN(f))f=3;if(!s.fsv2)f+=2;return Math.min(8,Math.max(0,f));})(),
     fsv2:true,
@@ -676,7 +525,7 @@ function renderFsDots(){
   var h='';
   for(var i=0;i<FSTEPS.length;i++)h+='<i style="'+(i<=state.fs?'background:var(--gold)':'')+'"></i>';
   $('fsDots').innerHTML=h;
-  var w=$('fsWrap');if(w)w.style.display=(state.fsOpen===0)?'none':'inline-flex';
+  var w=$('fszBar');if(w)w.style.display=(state.fsOpen===0)?'none':'flex';
 }
 function spreadLogs(z,amount,a,b){
   var days=b-a+1,per=Math.floor(amount/days),rem=amount-per*days;
@@ -1243,18 +1092,6 @@ function notifyMsg(t,b){
 }
 function applyTheme(){document.documentElement.className=state.theme==='acik'?'light':'';}
 
-function renderQuote(){
-  var qc=$('qcard');
-  qc.style.display=qOpen?'block':'none';
-  var sb=$('sBtn');if(sb)sb.className='sbtn'+(qOpen?' on':'');
-  if(!qOpen)return;
-  var n=QUOTES.length;
-  var base=Math.floor(Date.now()/DAYMS)+state.quoteOff;
-  var q=QUOTES[((base%n)+n)%n];
-  var d=new Date(Date.now()+state.quoteOff*DAYMS);
-  $('qDay').textContent='Günün Sözü ('+(state.quoteOff===0?'bugün':state.quoteOff>0?state.quoteOff+' gün sonrası':(-state.quoteOff)+' gün önce')+') · '+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();
-  $('qList').innerHTML='<div class="qi">“'+esc(q.t)+'”<span>— '+esc(q.s)+'</span></div>';
-}
 function paintSwLine(el,cached){
   if(!el)return;
   if(!cached&&navigator.onLine!==false){el.className='swline wait';el.textContent='⏳ Bir kez internetli aç, kaydedilsin';return;}
@@ -1307,7 +1144,6 @@ function bnavPaint(){var b=document.querySelector('.bnav');if(!b)return;
   lastSY=y;}
 function render(){
   bnavReset();
-  renderQuote();
   renderMenu();
   renderBar();
   renderNav();
@@ -1665,9 +1501,6 @@ function doAct(el){
   else if(act==='quizexit'){quizStopTm();quiz=null;renderEsma();}
   else if(act==='esmapick'){esmaSel=+el.getAttribute('data-i');renderEsma();}
   else if(act==='esmaclose'){esmaSel=-1;renderEsma();}
-  else if(act==='qprev'){state.quoteOff--;save();renderQuote();}
-  else if(act==='qnext'){state.quoteOff++;save();renderQuote();}
-  else if(act==='qtoggle'){qOpen=!qOpen;renderQuote();}
   else if(act==='theme'){state.theme=state.theme==='acik'?'koyu':'acik';applyTheme();save();render();}
   else if(act==='mtoggle'){mOpen=!mOpen;renderMenu();}
   else if(act==='oztoggle'){ozA=!ozA;if(ozA&&state.tab!=='home'){state.tab='home';pushHist();}render();}
