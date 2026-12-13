@@ -29,6 +29,7 @@
   #start { background:radial-gradient(circle at 50% 70%, rgba(60,10,0,.92), rgba(10,2,0,.97)); }
   #win { background:radial-gradient(circle at 50% 40%, rgba(255,245,200,.95), rgba(180,255,190,.9)); color:#2d4a22; display:none; }
   #dead { background:radial-gradient(circle at 50% 60%, rgba(80,15,0,.92), rgba(15,2,0,.96)); display:none; }
+  #err { background:rgba(10,2,0,.97); display:none; }
   .title { font-size:clamp(34px,9vw,64px); font-weight:800; letter-spacing:1px;
     background:linear-gradient(180deg,#ffe9a8,#ffb347); -webkit-background-clip:text; background-clip:text; color:transparent;
     filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
@@ -81,10 +82,24 @@
   <button class="btn" id="againBtn">Tekrar Oyna</button>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
+<div id="err" class="overlay">
+  <div class="title" style="background:linear-gradient(180deg,#ff6b35,#ffd700);-webkit-background-clip:text;background-clip:text;">Bağlantı Sorunu</div>
+  <div class="sub">3D kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile. 🔄</div>
+  <button class="btn" onclick="location.reload()">Yenile</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
+<script>window.THREE || document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');</script>
 <script>
 (function(){
 "use strict";
+
+if(!window.THREE){
+  document.getElementById('start').style.display = 'none';
+  document.getElementById('err').style.display = 'flex';
+  return;
+}
 
 const STEP_COUNT = 60;
 const STEP_DEPTH = 2.0;
@@ -94,21 +109,21 @@ const JUMP_V = 8.6;
 const GRAVITY = 20;
 const LAVA_Y = -6;
 
-const ZIKIRLER = ["Estağfirullah","Elhamdülillah","Sübhânellah","Allâhu Ekber","Lâ ilâhe illallâh","Hasbünallâh","Astaghfirullah","Tevbe Estağfirullah"];
+const ZIKIRLER = ["Estağfirullah","Elhamdülillah","Sübhânellah","Allâhu Ekber","Lâ ilâhe illallâh","Hasbünallâh","Tevbe Estağfirullah"];
 
 let scene, camera, renderer, clock;
-let steps = [], gaps = new Set();
-let hero, heroV = 0, grounded = true, progress = 0;
+let gaps = new Set();
+let hero, heroV = 0, grounded = true;
 let playing = false, dead = false, won = false;
 let zikirCount = 0, stepPassed = 0, nextZikirAt = 0;
-let lavaMat, gateGroup, glowLight, winWalked = 0;
+let lavaMat, glowLight, winWalked = 0;
+let winShown = false;
 
 const canvas = document.getElementById('c');
 const elZikir = document.getElementById('zikir');
 const elSeviye = document.getElementById('seviye');
 const elSayac = document.getElementById('zikirSayac');
 const elBar = document.getElementById('bar');
-const elHint = document.getElementById('hint');
 
 function init(){
   scene = new THREE.Scene();
@@ -164,7 +179,7 @@ function buildPath(){
     }
   }
   const end = new THREE.Mesh(new THREE.BoxGeometry(8, STEP_H, 14),
-    new THREE.MeshStandardMaterial({color:0x777, roughness:.9}));
+    new THREE.MeshStandardMaterial({color:0x777777, roughness:.9}));
   end.position.set(0, (STEP_COUNT-1)*STEP_H - STEP_H/2, -(STEP_COUNT-1)*STEP_DEPTH - 8);
   scene.add(end);
 }
@@ -187,7 +202,7 @@ function buildHero(){
 }
 
 function buildGate(){
-  gateGroup = new THREE.Group();
+  const gateGroup = new THREE.Group();
   const gold = new THREE.MeshStandardMaterial({color:0xffd700, metalness:.7, roughness:.3, emissive:0x664400});
   const pillarG = new THREE.CylinderGeometry(.35,.35,7,10);
   const p1 = new THREE.Mesh(pillarG, gold); p1.position.set(-2.6, (STEP_COUNT-1)*STEP_H + 3.5, -(STEP_COUNT-1)*STEP_DEPTH - 13);
@@ -205,11 +220,9 @@ function buildGate(){
 }
 
 function supportAt(z){
-  const idx = Math.round(-z / STEP_DEPTH);
-  if(idx < 0 || idx >= STEP_COUNT) {
-    if(idx >= STEP_COUNT) return (STEP_COUNT-1)*STEP_H;
-    return null;
-  }
+  const idx = Math.floor(-z / STEP_DEPTH);
+  if(idx < 0) return 0;
+  if(idx >= STEP_COUNT) return (STEP_COUNT-1)*STEP_H;
   if(gaps.has(idx)) return null;
   return idx*STEP_H;
 }
@@ -226,7 +239,7 @@ function showZikir(text, countIt){
   elZikir.textContent = text;
   elZikir.style.opacity = 1;
   clearTimeout(zikirTimer);
-  zikirTimer = setTimeout(()=>{ elZikir.style.opacity = 0; }, 900);
+  zikirTimer = setTimeout(function(){ elZikir.style.opacity = 0; }, 900);
   if(countIt){
     zikirCount++;
     elSayac.textContent = "Estağfirullah: " + zikirCount;
@@ -239,7 +252,7 @@ function speak(text){
   if(!soundOn || !('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'tr-TR'; u.rate = .95;
-  const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.startsWith('tr'));
+  const v = speechSynthesis.getVoices().find(function(v){ return v.lang && v.lang.indexOf('tr')===0; });
   if(v) u.voice = v;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
@@ -249,7 +262,6 @@ function update(dt){
   if(!playing) return;
   if(!dead){
     hero.position.z -= SPEED * dt;
-    progress = hero.position.z;
     heroV -= GRAVITY * dt;
     hero.position.y += heroV * dt;
 
@@ -264,15 +276,14 @@ function update(dt){
 
     if(hero.position.y < LAVA_Y - .5){ die(); }
 
-    const idx = Math.round(-hero.position.z / STEP_DEPTH);
+    const idx = Math.floor(-hero.position.z / STEP_DEPTH);
     if(idx > stepPassed && idx <= STEP_COUNT && !gaps.has(idx)){
       stepPassed = idx;
       if(idx >= nextZikirAt){
         showZikir(rastgeleZikir(), true);
         nextZikirAt = idx + 3;
       }
-      const lvl = Math.floor(idx/15)+1;
-      elSeviye.textContent = "Seviye " + lvl;
+      elSeviye.textContent = "Seviye " + (Math.floor(idx/15)+1);
       elBar.style.width = Math.min(100, idx/STEP_COUNT*100) + "%";
     }
 
@@ -295,6 +306,7 @@ function update(dt){
   if(won){
     winWalked += dt;
     glowLight.intensity = Math.min(2.5, winWalked);
+    glowLight.position.set(hero.position.x, hero.position.y + 3, hero.position.z - 4);
     if(winWalked > 2.2) showWinPanel();
   }
 }
@@ -305,14 +317,15 @@ function die(){
   showZikir("Estağfirullah!", false);
   document.getElementById('deadStats').textContent =
     "🌊 Ulaşılan adım: " + stepPassed + " / " + STEP_COUNT + "   •   Zikir: " + zikirCount;
-  setTimeout(()=>{ document.getElementById('dead').style.display = 'flex'; }, 900);
+  setTimeout(function(){
+    if(dead) document.getElementById('dead').style.display = 'flex';
+  }, 900);
 }
 
 function win(){
   won = true;
   elBar.style.width = "100%";
   showZikir("Elhamdülillah! 🕌", false);
-  glowLight.position.copy(hero.position).add(new THREE.Vector3(0,3,-4));
 }
 
 function showWinPanel(){
@@ -321,10 +334,6 @@ function showWinPanel(){
   document.getElementById('winStats').textContent =
     "🕋 Zikir sayısı: " + zikirCount + "   •   Süre: " + clock.elapsedTime.toFixed(0) + " sn";
   document.getElementById('win').style.display = 'flex';
-}
-
-function reset(){
-  location.reload();
 }
 
 function onResize(){
@@ -347,18 +356,18 @@ function start(){
 }
 
 document.getElementById('startBtn').addEventListener('click', start);
-document.getElementById('retryBtn').addEventListener('click', reset);
-document.getElementById('againBtn').addEventListener('click', reset);
+document.getElementById('retryBtn').addEventListener('click', function(){ location.reload(); });
+document.getElementById('againBtn').addEventListener('click', function(){ location.reload(); });
 document.getElementById('soundBtn').addEventListener('click', function(){
   soundOn = !soundOn;
   this.textContent = soundOn ? '🔊' : '🔇';
   if(soundOn) speak("Estağfirullah");
 });
-addEventListener('pointerdown', e=>{
+addEventListener('pointerdown', function(e){
   if(e.target.closest('button')) return;
   jump();
 });
-addEventListener('keydown', e=>{
+addEventListener('keydown', function(e){
   if(e.code==='Space' || e.code==='ArrowUp'){ e.preventDefault(); jump(); }
 });
 if('speechSynthesis' in window){ speechSynthesis.getVoices(); }
