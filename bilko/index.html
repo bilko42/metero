@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.48</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.49</span></h1>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <div style="display:flex;gap:6px;justify-content:center;margin:2px 0 8px"><span class="msil" data-sil="kabe"></span><span class="msil" data-sil="aksa"></span><span class="msil" data-sil="ayasofya"></span></div>
@@ -644,6 +644,8 @@ function streakOf(z){
   while(set[t]){n++;t--;}
   return n;
 }
+function azalmaVar(z){var t=dnumToday(),s=Math.max(0,z.base||0);for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])<t)s+=z.logs[i][1];return count(z)<s;}
+function azaltMsg(z){return '"'+z.name+'" 1 azaltılacak: '+fmt(count(z))+' → '+fmt(count(z)-1)+'. Emin misiniz?';}
 function todayCount(z){var n=dnumToday(),s=0;for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])===n)s+=z.logs[i][1];return Math.max(0,s);}
 function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
 function logCount(z){return z.logs.length;}
@@ -1341,7 +1343,7 @@ function renderList(){
     if(z.goal>0&&c<z.goal){var bt=zikirBitis(z),t0=dnumToday();if(bt>t0)sub=(sub?sub+' · ':'')+'📅 günde ~'+fmt(Math.ceil((z.goal-c)/Math.max(1,gunSayisi(z,t0,bt))));}
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
       +'<span class="grip">⠿</span>'
-      +'<div class="info"><div class="nm">'+(todayCount(z)>0?'<span style="color:#4caf50;font-weight:700">✓</span> ':'<span style="color:var(--red);font-weight:700">✗</span> ')+esc(z.name)+' <b style="color:var(--gold)">'+fmt(c)+' '+turAd(z)+'</b></div>'+(sub?'<div class="ct">'+esc(sub)+'</div>':'')
+      +'<div class="info"><div class="nm">'+(todayCount(z)>0?'<span style="color:#4caf50;font-weight:700">✓</span> ':'<span style="color:var(--red);font-weight:700">✗</span> ')+esc(z.name)+' <b style="color:'+(azalmaVar(z)?'var(--red)':'var(--gold)')+'">'+(azalmaVar(z)?'⚠ ':'')+fmt(c)+' '+turAd(z)+'</b></div>'+(sub?'<div class="ct">'+esc(sub)+'</div>':'')
       +(z.goal>0?progressBar(c/z.goal*100):'')
       +'</div>'
       +'<button class="ib qm" data-act="rminus" data-id="'+z.id+'" type="button">−</button>'
@@ -1675,8 +1677,8 @@ function doAct(el){
   else if(act==='zetur'){var zz=zikById(id);if(zz){zz.tur=el.getAttribute('data-tur')||'';save();render();}}
   else if(act==='ekletur'){ekleTur=el.getAttribute('data-tur')||'';renderEkle();}
   else if(act==='rplus'&&z){askNotif();if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,1);render();}
-  else if(act==='rminus'&&z){if(count(z)>0){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
-  else if(act==='azalt'&&z){if(count(z)>0){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
+  else if(act==='rminus'&&z){if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
+  else if(act==='azalt'&&z){if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
   else if(act==='pick'){state.active=id;state.tab='sayac';mOpen=false;addOpen=false;addKind=null;ozA=false;pushHist();save();render();}
   else if(act==='hback'){if(hp>0){hp--;applyView();}else backTwice();}
   else if(act==='hfwd'){if(hp<hist.length-1){hp++;applyView();}}
