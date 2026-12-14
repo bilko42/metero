@@ -177,7 +177,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.54</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.55</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1176,6 +1176,18 @@ function sortedZiks(){
   else if(state.sort==='new')a.sort(function(x,y){return y.created-x.created;});
   return a;
 }
+function keepListPos(id){
+  if(state.tab!=='list')return null;
+  var it=document.querySelector('.item[data-id="'+id+'"]');
+  if(!it||!it.getBoundingClientRect)return null;
+  var before=it.getBoundingClientRect().top;
+  return function(){
+    var it2=document.querySelector('.item[data-id="'+id+'"]');
+    if(!it2||!it2.getBoundingClientRect)return;
+    var d=it2.getBoundingClientRect().top-before;
+    if(d)window.scrollTo(0,(window.pageYOffset||0)+d);
+  };
+}
 function renderList(){
   var h='';
   var arr=sortedZiks();
@@ -1518,8 +1530,8 @@ function doAct(el){
   else if(act==='turdel'){var tdv=el.getAttribute('data-tur')||'';if(confirm('"'+tdv+'" t\u00fcr\u00fc silinsin mi? Bu t\u00fcrdeki zikirler normal zikir say\u0131l\u0131r.')){state.turlar=state.turlar.filter(function(t){return t!==tdv;});for(var zi=0;zi<state.ziks.length;zi++)if(state.ziks[zi].tur===tdv)state.ziks[zi].tur='';save();render();}}
   else if(act==='zetur'){var zz=zikById(id);if(zz){zz.tur=el.getAttribute('data-tur')||'';save();render();}}
   else if(act==='ekletur'){ekleTur=el.getAttribute('data-tur')||'';renderEkle();}
-  else if(act==='rplus'&&z){askNotif();if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,1);render();}
-  else if(act==='rminus'&&z){if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
+  else if(act==='rplus'&&z){askNotif();if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};var kp=keepListPos(z.id);addLog(z,1);render();if(kp)kp();}
+  else if(act==='rminus'&&z){var kp2=keepListPos(z.id);if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();if(kp2)kp2();}
   else if(act==='azalt'&&z){if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
   else if(act==='pick'){state.active=id;state.tab='sayac';mOpen=false;addOpen=false;addKind=null;ozA=false;pushHist();save();render();}
   else if(act==='hback'){if(hp>0){hp--;applyView();}else backTwice();}
