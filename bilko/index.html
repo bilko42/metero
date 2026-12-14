@@ -177,7 +177,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.55</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.56</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -361,6 +361,7 @@ function ozParts(o){
   return parts.join(' ');
 }
 function tcL(t){return '<span style="color:'+state.ozTc+'">'+t+'</span>';}
+function gunVeri(d){for(var i=0;i<state.ziks.length;i++){var L=state.ziks[i].logs;for(var j=0;j<L.length;j++)if(dnumOfTs(L[j][0])===d&&L[j][1]!==0)return true;}return false;}
 function ozetHtml(){
   var t0=dnumToday();
   var dow=(numToDate(t0).getDay()+6)%7,ws=t0-dow;
@@ -369,9 +370,19 @@ function ozetHtml(){
   var pms=dnum(py,pm,1);
   var ys=dnum(y,0,1),pys=dnum(y-1,0,1);
   var oG1=turCounts(t0,t0),oG0=turCounts(t0-1,t0-1);
-  var oH1=turCounts(ws,t0),oH0=turCounts(ws-7,ws-1);
-  var oA1=turCounts(ms,t0),oA0=turCounts(pms,ms-1);
-  var oY1=turCounts(ys,t0),oY0=turCounts(pys,ys-1);
+  var oH1,oH0;
+  if(dow>0){oH1=turCounts(ws,t0-1);oH0=turCounts(ws-7,ws-8+dow);}
+  else{oH1=turCounts(ws-7,ws-1);oH0=turCounts(ws-14,ws-8);}
+  var dm=dt.getDate();
+  var oA1,oA0;
+  if(dm>1){oA1=turCounts(ms,t0-1);oA0=turCounts(pms,pms+dm-2);}
+  else{var qm=pm-1,qy2=py+Math.floor(qm/12);qm=((qm%12)+12)%12;oA1=turCounts(pms,ms-1);oA0=turCounts(dnum(qy2,qm,1),pms-1);}
+  var yN=0;
+  for(var di=pys;di<ys;di++)if(gunVeri(di))yN++;
+  var yOk=(t0-ys)>=yN&&yN>0;
+  var oY1,oY0;
+  if(yOk){oY1=turCounts(t0-yN,t0-1);oY0=turCounts(pys,ys-1);}
+  else{oY1={};oY0={};}
   var sG=ozSeries(oG0,oG1),sH=ozSeries(oH0,oH1),sA=ozSeries(oA0,oA1),sY=ozSeries(oY0,oY1);
   return '<div class="card" style="margin-top:8px"><b>\uD83D\uDCCA \u00d6zet</b>'
     +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+' '+ozParts(oG1)+'.</div>'
@@ -381,7 +392,7 @@ function ozetHtml(){
     +(sH?'<div>'+sH+'</div>':'')
     +'<div style="margin-top:6px;font-style:italic">'+tcL('Bu ay')+' '+ozParts(oA1)+' \u00b7 '+tcL('Ge\u00e7en ay')+' '+ozParts(oA0)+'</div>'
     +(sA?'<div>'+sA+'</div>':'')
-    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bu y\u0131l')+' '+ozParts(oY1)+' \u00b7 '+tcL('Ge\u00e7en y\u0131l')+' '+ozParts(oY0)+'</div>'
+    +(yOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu y\u0131l')+' '+ozParts(oY1)+' \u00b7 '+tcL('Ge\u00e7en y\u0131l')+' '+ozParts(oY0)+'</div>':'')
     +(sY?'<div>'+sY+'</div>':'')
     +'<button class="dellink" data-act="oztoggle" type="button" style="color:var(--mut);margin-top:8px">Kapat</button></div>';
 }
