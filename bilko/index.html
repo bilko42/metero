@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.67</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.68</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -199,6 +199,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
     <div id="turBox" style="display:none;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 6px"></div>
     <button data-act="lftoggle" type="button"><span class="ic">👁️</span>Liste görünümü <span id="lfArw">▸</span></button>
     <div id="lfBox" style="display:none;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 6px"></div>
+    <button data-act="oztoggle" type="button"><span class="ic">📊</span><span id="ozLbl">Özet</span></button>
     <button data-act="bktoggle" type="button"><span class="ic">👁️</span><span id="bkLbl">Göz kırpma hatırlatıcı</span></button>
     <div id="bkBox" style="display:none;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 6px"></div>
     <button data-act="sndcycle" type="button"><span class="ic">🔔</span><span id="sndLbl">Tesbih sesi</span></button>
@@ -415,7 +416,7 @@ function ozetHtml(){
 function renderHome(){
   var el=$('s-home');if(!el)return;
   var uyar=uyarHtml();
-  el.innerHTML=uyar+(ozA?ozetHtml():'<div class="card" style="text-align:center;padding:10px"><button class="dellink" data-act="oztoggle" type="button" style="color:var(--gold)">\uD83D\uDCCA \u00d6zeti a\u00e7</button></div>');
+  el.innerHTML=uyar+(ozA?ozetHtml():'');
 }
 function renderNav(){
   var hb=$('hBack'),hf=$('hFwd');
@@ -1167,6 +1168,7 @@ function renderMenu(){
   var its=mm.getElementsByTagName('button');
   for(var i=0;i<its.length;i++)its[i].className=(its[i].getAttribute('data-tab')===state.tab?'on':'');
   var sl=$('sndLbl');if(sl)sl.textContent='Tesbih sesi: '+SNDNM[state.snd||0];
+  var ol2=$('ozLbl');if(ol2)ol2.textContent='Özet: '+(ozA?'Açık':'Kapalı');
   var bl=$('bkLbl');if(bl)bl.textContent='Göz kırpma hatırlatıcı: '+(state.bkOn===1?'Açık':'Kapalı');
   var bb=$('bkBox');
   if(bb){
