@@ -100,8 +100,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
   user-select:none;-webkit-user-select:none;line-height:1}
 .item.sel{border-color:var(--gold);background:var(--card2)}
 .item .info{flex:1;min-width:0}
-.item .nm{font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:6px;min-width:0}
-.item .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.item .nm{font-size:.9rem;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0}
+.item .nmt{min-width:0;word-break:break-word}
 .item .nmm{flex-shrink:0;white-space:nowrap}
 .item .ct{font-size:.75rem;color:var(--mut);margin-top:2px}
 .ib{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;
@@ -179,7 +179,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.58</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.60</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1215,7 +1215,7 @@ function keepListPos(id){
   };
 }
 function renderList(){
-  var h='';
+  var h='<div class="row" style="margin:0 0 10px"><input type="text" id="qlInp" maxlength="80" placeholder="d\u0069\u015fstan ekle: yeni zikir / bor\u00e7 ad\u0131"><button class="btn" data-act="qladd" type="button">Ekle</button></div>';
   var arr=sortedZiks();
   if(!arr.length)h+='<div class="empty">Henüz zikir yok.<br>“Ekle” sekmesinden ekleyebilirsiniz.</div>';
   else if(todayAll()===0)h+='<div class="tbox" style="margin:0 0 10px">📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!</div>';
@@ -1614,6 +1614,10 @@ function doAct(el){
   else if(act==='rename'&&z){
     var v3=prompt('Zikir adı:',z.name);
     if(v3!==null){var n3=String(v3).replace(/^\s+|\s+$/g,'').slice(0,80);if(n3){z.name=n3;save();render();}}
+  }
+  else if(act==='qladd'){
+    var qn=String($('qlInp').value||'').replace(/^\s+|\s+$/g,'').slice(0,80);
+    if(qn){var nz=newZik(qn,{});state.ziks.push(nz);state.active=nz.id;var qe=$('qlInp');qe.value='';save();renderList();}
   }
   else if(act==='preset'){$('fName').value=el.getAttribute('data-name');$('fName').focus();}
   else if(act==='tstart'&&z)startTimer(z);
