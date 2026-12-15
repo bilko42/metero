@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.72</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.73</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -448,7 +448,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,gitok:'',gistid:'',gdate:0,gerr:'',uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,gitok:'',gistid:'',gdate:0,gerr:'',bakAsk:0,uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -487,6 +487,7 @@ function normState(s){
     gistid:String(s.gistid||''),
     gdate:Math.max(0,+s.gdate||0),
     gerr:String(s.gerr||'').replace(/^\s+|\s+$/g,'').slice(0,140),
+    bakAsk:Math.max(0,+s.bakAsk||0),
     uyrT:Math.max(0,+s.uyrT||0),
     turlar:Array.isArray(s.turlar)?s.turlar.map(function(t){return String(t||'').replace(/^\s+|\s+$/g,'').slice(0,30);}).filter(function(t){return t;}).slice(0,12):[],
     turF:(function(){var f={},o=s.turF,k;if(o&&typeof o==='object'&&!Array.isArray(o))for(k in o){var kk=String(k||'').replace(/^\s+|\s+$/g,'').slice(0,30),vv=String(o[k]||'').replace(/^\s+|\s+$/g,'').slice(0,20);if(kk&&vv)f[kk]=vv;}return f;})(),
@@ -1489,8 +1490,7 @@ function snapAuto(){
   a.unshift({d:t,s:JSON.stringify(state)});
   saveSnaps(a.slice(0,7));
 }
-function snapRestore(i){
-  var a=loadSnaps();if(!a[i])return;
+function snapRestore(i){  var a=loadSnaps();if(!a[i])return;
   var raw=null;try{raw=JSON.parse(a[i].s);}catch(e){}
   if(!raw||!Array.isArray(raw.ziks)||!raw.ziks.length){alert('Otomatik yedek okunamadı.');return;}
   var ns=normState(raw);
@@ -1499,6 +1499,28 @@ function snapRestore(i){
   ns.tab=state.tab;
   state=ns;tmr={id:null,running:false,endAt:0,remaining:0,done:false};sess={id:null,startTs:0};
   save();render();alert('Otomatik yedek geri yüklendi ✅');
+}
+function bakGunluk(){
+  var txt=makeBackup();
+  var fname='Zikirmatik-Yedek-'+new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'}).split('.').reverse().join('-')+'-'+new Date().toTimeString().slice(0,5).replace(':','.')+'.json';
+  try{
+    var blob=new Blob([txt],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=fname;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    state.bak=dnumToday();save();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    alert('Günün yedeği indirildi 📥 WhatsApp\'ı açıp kendinize (Kayıtlı mesajlar) göndererek saklayabilirsiniz.');
+  }catch(e){alert('İndirme başlatılamadı; Yedek sekmesindeki Kopyala veya WhatsApp ile Paylaş seçeneklerini kullanın.');}
+}
+function bakAsk(){
+  var t0=dnumToday();
+  if((state.bak||0)>=t0)return;
+  if((state.bakAsk||0)>=t0)return;
+  state.bakAsk=t0;save();
+  if(!confirm('Günün yedeğini alalım mı?\nDosya telefona indirilir — WhatsApp\'ta kendinize (Kayıtlı mesajlar) gönderebilirsiniz.'))return;
+  bakGunluk();
 }
 function snapCardHtml(){
   var a=loadSnaps(),rows='',i;
@@ -1764,6 +1786,7 @@ function init(){
   var ze=$('zemin');if(ze)ze.innerHTML=zeminSvg();
   state=load();
   snapAuto();
+  bakAsk();
   bkStart();
   hist=[{tab:state.tab,active:state.active}];hp=0;
   if(window.history&&window.history.pushState){
