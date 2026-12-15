@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.73</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.74</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -448,7 +448,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,gitok:'',gistid:'',gdate:0,gerr:'',bakAsk:0,uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,gitok:'',gistid:'',gdate:0,gerr:'',bakAsk:0,gmail:'',uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -488,6 +488,7 @@ function normState(s){
     gdate:Math.max(0,+s.gdate||0),
     gerr:String(s.gerr||'').replace(/^\s+|\s+$/g,'').slice(0,140),
     bakAsk:Math.max(0,+s.bakAsk||0),
+    gmail:String(s.gmail||'').replace(/^\s+|\s+$/g,'').slice(0,80),
     uyrT:Math.max(0,+s.uyrT||0),
     turlar:Array.isArray(s.turlar)?s.turlar.map(function(t){return String(t||'').replace(/^\s+|\s+$/g,'').slice(0,30);}).filter(function(t){return t;}).slice(0,12):[],
     turF:(function(){var f={},o=s.turF,k;if(o&&typeof o==='object'&&!Array.isArray(o))for(k in o){var kk=String(k||'').replace(/^\s+|\s+$/g,'').slice(0,30),vv=String(o[k]||'').replace(/^\s+|\s+$/g,'').slice(0,20);if(kk&&vv)f[kk]=vv;}return f;})(),
@@ -1500,10 +1501,27 @@ function snapRestore(i){  var a=loadSnaps();if(!a[i])return;
   state=ns;tmr={id:null,running:false,endAt:0,remaining:0,done:false};sess={id:null,startTs:0};
   save();render();alert('Otomatik yedek geri yüklendi ✅');
 }
-function bakGunluk(){
+function bakMail(){
   var txt=makeBackup();
-  var fname='Zikirmatik-Yedek-'+new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'}).split('.').reverse().join('-')+'-'+new Date().toTimeString().slice(0,5).replace(':','.')+'.json';
+  var ds=new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  var su='Zikirmatik Yedeği '+ds;
+  if(!state.gmail){
+    var g=prompt('Yedeğin gönderileceği kendi e-posta adresiniz (bir kez sorulur, kaydedilir):');
+    if(g===null)return false;
+    g=String(g).replace(/^\s+|\s+$/g,'');
+    if(g&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g)){alert('Geçerli bir e-posta adresi girilemedi; dosya indirilecek.');g='';}
+    if(g){state.gmail=g;save();}
+  }
+  if(state.gmail&&txt.length<=6000){
+    try{
+      window.location.href='mailto:'+encodeURIComponent(state.gmail)+'?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(txt);
+      state.bak=dnumToday();save();
+      alert('E-posta uygulamasında kendinize hazır taslak açıldı 📧 Gönder düğmesine basmanız yeterli — yedeğiniz Gmail\'inizde saklanır.');
+      return true;
+    }catch(e){}
+  }
   try{
+    var fname='Zikirmatik-Yedek-'+ds.split('.').reverse().join('-')+'-'+new Date().toTimeString().slice(0,5).replace(':','.')+'.json';
     var blob=new Blob([txt],{type:'application/json'});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
@@ -1511,16 +1529,17 @@ function bakGunluk(){
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     state.bak=dnumToday();save();
     setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-    alert('Günün yedeği indirildi 📥 WhatsApp\'ı açıp kendinize (Kayıtlı mesajlar) göndererek saklayabilirsiniz.');
-  }catch(e){alert('İndirme başlatılamadı; Yedek sekmesindeki Kopyala veya WhatsApp ile Paylaş seçeneklerini kullanın.');}
+    alert(state.gmail?'Yedek metni e-postaya sığmadı, dosya indirildi 📥 Gmail\'de kendinize yazıp dosyayı ekleyerek gönderin.':'Günün yedeği indirildi 📥 Gmail ya da WhatsApp\'ta kendinize göndererek saklayabilirsiniz.');
+    return true;
+  }catch(e){alert('Yedek başlatılamadı; Yedek sekmesindeki Kopyala seçeneğini kullanın.');return false;}
 }
 function bakAsk(){
   var t0=dnumToday();
   if((state.bak||0)>=t0)return;
   if((state.bakAsk||0)>=t0)return;
   state.bakAsk=t0;save();
-  if(!confirm('Günün yedeğini alalım mı?\nDosya telefona indirilir — WhatsApp\'ta kendinize (Kayıtlı mesajlar) gönderebilirsiniz.'))return;
-  bakGunluk();
+  if(!confirm('Günün yedeğini alalım mı?\nE-posta uygulamasında kendinize hazır taslak açılır — göndermeniz yeterli.'))return;
+  bakMail();
 }
 function snapCardHtml(){
   var a=loadSnaps(),rows='',i;
@@ -1556,6 +1575,7 @@ function renderYedek(){
     +'<div class="kpi"><div><b>'+fmt(state.ziks.length)+'</b><span>Zikir</span></div><div><b>'+fmt(nLog)+'</b><span>Okuma kaydı</span></div></div>'
     +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
     +'<button class="btn gold wide" data-act="bkshare" type="button">📲 WhatsApp ile Paylaş</button>'
+    +'<button class="btn ghost wide" data-act="bakmail" type="button">📧 Gmail ile Gönder</button>'
     +'<button class="btn ghost wide" data-act="bkcopy" type="button">📋 Kopyala</button>'
     +'<button class="btn ghost wide" data-act="bkdl" type="button">💾 Dosya İndir (.json)</button></div>'
     +'<div class="mut" style="margin-top:10px">Paylaş menüsünden WhatsApp\'ı seçin. En kolay yol: WhatsApp\'ta kendi numaranıza sohbet açıp yedeği oraya göndermek (Kayıtlı mesajlar). Telefon değişiminde aynı metni aşağıya yapıştırarak geri yüklersiniz.</div></div>'
@@ -1757,6 +1777,7 @@ function doAct(el){
   else if(act==='gksave'){var tk=$('gkTok');var gk=tk?String(tk.value||'').replace(/^\s+|\s+$/g,''):'';if(!gk){alert('Önce anahtarı yapıştırın.');return;}state.gitok=gk;save();renderYedek();alert('Bulut yedeği açıldı ✓ İlk yedek şimdi alınıyor…');bulutPush(function(res){alert(res==='ok'?'İlk bulut yedeği alındı ✓':'Yedek alınamadı: '+res+' (anahtarı ve internet bağlantısını kontrol edin)');if(res==='ok')renderYedek();});}
   else if(act==='gksil'){if(!confirm('Otomatik bulut yedeği kapatılsın mı? Anahtar telefonunuzdan silinecek.'))return;state.gitok='';save();renderYedek();}
   else if(act==='snaprestore'){snapRestore(parseInt(el.getAttribute('data-i'),10)||0);}
+  else if(act==='bakmail'){bakMail();}
   else if(act==='bulutpush'){if(!state.gitok)return;alert('Yedekleniyor…');bulutPush(function(res){alert(res==='ok'?'Bulut yedeği alındı ✓':'Yedek alınamadı: '+res);if(res==='ok')renderYedek();});}
   else if(act==='bulutpull'){if(!state.gitok){alert('Önce anahtarı kaydedin.');return;}bulutPull(function(res,content){if(res!=='ok'){alert('Yedek okunamadı: '+res);return;}if(!content){alert('Bulutta henüz yedek yok. Önce “Şimdi Yedekle” deneyin.');return;}restoreFromText(content);});}
 }
