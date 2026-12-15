@@ -181,7 +181,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.64</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.66</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -380,9 +380,12 @@ function ozetHtml(){
   if(dow>0){oH1=turCounts(ws,t0-1);oH0=turCounts(ws-7,ws-8+dow);}
   else{oH1=turCounts(ws-7,ws-1);oH0=turCounts(ws-14,ws-8);}
   var dm=dt.getDate();
+  var aN=0;
+  for(var da=pms;da<ms;da++)if(gunVeri(da))aN++;
+  var aOk=(dm-1)>=aN&&aN>0;
   var oA1,oA0;
-  if(dm>1){oA1=turCounts(ms,t0-1);oA0=turCounts(pms,pms+dm-2);}
-  else{var qm=pm-1,qy2=py+Math.floor(qm/12);qm=((qm%12)+12)%12;oA1=turCounts(pms,ms-1);oA0=turCounts(dnum(qy2,qm,1),pms-1);}
+  if(aOk){oA1=turCounts(t0-aN,t0-1);oA0=turCounts(pms,ms-1);}
+  else{oA1={};oA0={};}
   var yN=0;
   for(var di=pys;di<ys;di++)if(gunVeri(di))yN++;
   var yOk=(t0-ys)>=yN&&yN>0;
@@ -396,7 +399,7 @@ function ozetHtml(){
     +(sG?'<div style="margin-top:4px">'+sG+'</div>':'')
     +'<div style="margin-top:8px;font-style:italic">'+tcL('Bu hafta')+' '+ozParts(oH1)+' \u00b7 '+tcL('Ge\u00e7en hafta')+' '+ozParts(oH0)+'</div>'
     +(sH?'<div>'+sH+'</div>':'')
-    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bu ay')+' '+ozParts(oA1)+' \u00b7 '+tcL('Ge\u00e7en ay')+' '+ozParts(oA0)+'</div>'
+    +(aOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu ay')+' '+ozParts(oA1)+' \u00b7 '+tcL('Ge\u00e7en ay')+' '+ozParts(oA0)+'</div>':'')
     +(sA?'<div>'+sA+'</div>':'')
     +(yOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu y\u0131l')+' '+ozParts(oY1)+' \u00b7 '+tcL('Ge\u00e7en y\u0131l')+' '+ozParts(oY0)+'</div>':'')
     +(sY?'<div>'+sY+'</div>':'')
@@ -538,7 +541,7 @@ function gunSayisi(z,a,b){if(!z.hd&&!z.tt)return b-a;var n=0,d;for(d=a;d<b;d++){
 function hdLabel(z){var p=[];if(z.hd)p.push('hafta sonu');if(z.tt)p.push('tatil ve bayramlar');return p.join(' ve ');}
 function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var i=0;i<z.logs.length;i++)if(z.logs[i][0]>=sess.startTs)s+=z.logs[i][1];return Math.max(0,s);}
 
-function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
+function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#8bc34a';return'#2e7d32';}
 function progressBar(pct){
   var v=Math.max(0,Math.min(100,+pct||0));
   var t=v.toFixed(2).replace('.',',');
