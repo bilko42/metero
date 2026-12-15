@@ -179,7 +179,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.60</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.61</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1234,6 +1234,7 @@ function renderList(){
       +'<div class="info"><div class="nm"><span class="nmt">'+(tc>0?'<span style="color:#4caf50;font-weight:700">✓</span> ':'<span style="color:var(--red);font-weight:700">✗</span> ')+esc(z.name)+'</span>'
       +(lf.bo!==0&&tc>0?' <span class="nmm" style="color:#4caf50;font-weight:700">B.O: '+fmt(tc)+'</span>':'')
       +(lf.top!==0?' <b class="nmm" style="color:'+(azalmaVar(z)?'var(--red)':'var(--gold)')+'">'+(azalmaVar(z)?'⚠ ':'')+fmt(c)+' '+turAd(z)+'</b>':'')
+      +'<button class="dellink nmm" data-act="nadd" data-id="'+z.id+'" type="button" title="Toplu ekle" style="padding:0 2px;font-size:.85rem;color:var(--gold)">+N</button>'
       +'<button class="dellink nmm" data-act="rename" data-id="'+z.id+'" type="button" title="Adı düzenle" style="padding:0 2px;font-size:.85rem">✏️</button></div>'+(sub?'<div class="ct">'+esc(sub)+'</div>':'')
       +(lf.bar!==0&&z.goal>0?progressBar(c/z.goal*100):'')
       +'</div>'
@@ -1618,6 +1619,18 @@ function doAct(el){
   else if(act==='qladd'){
     var qn=String($('qlInp').value||'').replace(/^\s+|\s+$/g,'').slice(0,80);
     if(qn){var nz=newZik(qn,{});state.ziks.push(nz);state.active=nz.id;var qe=$('qlInp');qe.value='';save();renderList();}
+  }
+  else if(act==='nadd'&&z){
+    var vn=prompt('Kaç eklenecek? (örn. 20, 30, 18):','');
+    if(vn!==null){
+      var nv=parseInt(vn,10);
+      if(!isNaN(nv)&&nv>0){
+        askNotif();
+        if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+        var kn=keepListPos(z.id);
+        addLog(z,nv);render();if(kn)kn();
+      }
+    }
   }
   else if(act==='preset'){$('fName').value=el.getAttribute('data-name');$('fName').focus();}
   else if(act==='tstart'&&z)startTimer(z);
