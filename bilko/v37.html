@@ -104,6 +104,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .item .nmt{min-width:0;word-break:break-word}
 .item .nmm{flex-shrink:0;white-space:nowrap}
 .item .ct{font-size:.75rem;color:var(--mut);margin-top:2px}
+.item>.ib{align-self:flex-end}
 .ib{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;
   width:40px;height:40px;font-size:1.1rem;cursor:pointer;flex-shrink:0}
 .ib.del{color:var(--red)}
@@ -179,7 +180,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.62</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.63</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -436,7 +437,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'list',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'list',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -464,6 +465,7 @@ function normState(s){
     fsv2:true,
     fsOpen:(s.fsOpen===0||s.fsOpen==='0')?0:1,
     ozTc:/^#[0-9a-fA-F]{6}$/.test(String(s.ozTc||''))?String(s.ozTc).toLowerCase():'#4dd0e1',
+    boL:String(s.boL===undefined?'Bug\u00fcn':s.boL).replace(/^\s+|\s+$/g,'').slice(0,12),
     theme:s.theme==='acik'?'acik':'koyu',
     snd:(function(){var n=parseInt(s.snd,10);if(isNaN(n)||n<0||n>3)n=1;return n;})(),
     bak:Math.max(0,+s.bak||0),
@@ -1156,10 +1158,11 @@ function renderMenu(){
   if(lb){
     lb.style.display=lfOpen?'block':'none';
     var larw=$('lfArw');if(larw)larw.textContent=lfOpen?'\u25be':'\u25b8';
-    var LFD=[['bo','B.O (bugün okunan)'],['top','Toplam sayı'],['sub','Hedef / geçmiş'],['streak','🔥 seri'],['plan','📅 günlük plan'],['bar','İlerleme çubuğu']];
+    var LFD=[['bo','Bugün sayısı'],['top','Sayı / hedef'],['sub','Geçmiş / seri / plan'],['streak','🔥 seri'],['plan','📅 günlük plan'],['bar','İlerleme çubuğu']];
     var lh='';
     for(var li2=0;li2<LFD.length;li2++)lh+='<span class="chip" style="display:inline-flex;align-items:center;gap:6px;margin:0 4px 4px 0"><button class="dellink" data-act="lft" data-f="'+LFD[li2][0]+'" type="button" style="padding:0 2px;color:'+(state.lf&&state.lf[LFD[li2][0]]?'#4caf50':'var(--red)')+'">'+(state.lf&&state.lf[LFD[li2][0]]?'\u2713':'\u2717')+'</button>'+LFD[li2][1]+'</span>';
-    lh+='<div class="mut" style="font-size:.75rem;margin-top:6px">Listede hangi bilgi görünsün: işaretli = görünür, işaretsiz = gizli.</div>';
+    lh+='<div class="row" style="margin-top:6px"><input type="text" id="boLInp" maxlength="12" value="'+esc(state.boL||'')+'" data-ch="bol" placeholder="Bugün etiketi (boş=gizle)"></div>';
+    lh+='<div class="mut" style="font-size:.75rem;margin-top:6px">Listede hangi bilgi görünsün: işaretli = görünür, işaretsiz = gizli. \u201cBug\u00fcn say\u0131s\u0131\u201d etiketini yukar\u0131dan de\u011fi\u015ftirebilirsin (bo\u015f = etiketsiz say\u0131).</div>';
     lb.innerHTML=lh;
   }
   setSwLine();
@@ -1215,14 +1218,13 @@ function keepListPos(id){
   };
 }
 function renderList(){
-  var h='<div class="row" style="margin:0 0 10px"><input type="text" id="qlInp" maxlength="80" placeholder="d\u0069\u015fstan ekle: yeni zikir / bor\u00e7 ad\u0131"><button class="btn" data-act="qladd" type="button">Ekle</button></div>';
+  var h='';
   var arr=sortedZiks();
   if(!arr.length)h+='<div class="empty">Henüz zikir yok.<br>“Ekle” sekmesinden ekleyebilirsiniz.</div>';
   else if(todayAll()===0)h+='<div class="tbox" style="margin:0 0 10px">📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!</div>';
   for(var i=0;i<arr.length;i++){
     var z=arr[i],c=count(z),lf=state.lf||{};
     var sp=[];
-    if(lf.sub!==0&&z.goal>0)sp.push('Hedef '+fmt(z.goal)+' · %'+Math.floor(Math.min(100,c/z.goal*100)));
     if(lf.sub!==0&&!z.goal&&z.base>0)sp.push('Tarihsiz geçmiş '+fmt(z.base));
     var sr=streakOf(z);
     if(lf.streak!==0&&sr>=2)sp.push('🔥 '+sr+' gün');
@@ -1232,10 +1234,10 @@ function renderList(){
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
       +'<span class="grip">⠿</span>'
       +'<div class="info"><div class="nm"><span class="nmt">'+(tc>0?'<span style="color:#4caf50;font-weight:700">✓</span> ':'<span style="color:var(--red);font-weight:700">✗</span> ')+esc(z.name)+'</span>'
-      +(lf.bo!==0&&tc>0?' <span class="nmm" style="color:#4caf50;font-weight:700">B.O: '+fmt(tc)+'</span>':'')
-      +(lf.top!==0?' <b class="nmm" style="color:'+(azalmaVar(z)?'var(--red)':'var(--gold)')+'">'+(azalmaVar(z)?'⚠ ':'')+fmt(c)+' '+turAd(z)+'</b>':'')
+      +(lf.bo!==0&&tc>0?' <span class="nmm" style="color:#4caf50;font-weight:700">'+(state.boL?esc(state.boL)+': ':'')+fmt(tc)+'</span>':'')
+      +(lf.top!==0?' <b class="nmm" style="color:'+(azalmaVar(z)?'var(--red)':'var(--gold)')+'">'+(azalmaVar(z)?'⚠ ':'')+fmt(c)+(z.goal>0?'/'+fmt(z.goal)+' - %'+Math.floor(Math.min(100,c/z.goal*100)):'')+'</b>':'')
       +'<button class="dellink nmm" data-act="nadd" data-id="'+z.id+'" type="button" title="Toplu ekle" style="padding:0 2px;font-size:.85rem;color:var(--gold)">+N</button>'
-      +'<button class="dellink nmm" data-act="rename" data-id="'+z.id+'" type="button" title="Adı düzenle" style="padding:0 2px;font-size:.85rem">✏️</button></div>'+(sub?'<div class="ct">'+esc(sub)+'</div>':'')
+      +'</div>'+(sub?'<div class="ct">'+esc(sub)+'</div>':'')
       +(lf.bar!==0&&z.goal>0?progressBar(c/z.goal*100):'')
       +'</div>'
       +'<button class="ib qm" data-act="rminus" data-id="'+z.id+'" type="button">−</button>'
@@ -1254,7 +1256,7 @@ function renderSayac(){
   var z=active();
   if(!z){$('s-sayac').innerHTML='<div class="empty">Seçili zikir yok.<br>“Zikirler” sekmesinden bir zikir seçin.</div>';return;}
   var c=count(z),td=todayCount(z);
-  var h='<div class="card"><div class="znav"><button class="ib" data-act="zprev" type="button" aria-label="Önceki zikir">‹</button><h2 style="margin:0">'+esc(z.name)+'</h2><button class="ib" data-act="goal" data-id="'+z.id+'" type="button" title="Hedefi düzenle">🎯</button>'
+  var h='<div class="card"><div class="znav"><button class="ib" data-act="zprev" type="button" aria-label="Önceki zikir">‹</button><h2 style="margin:0">'+esc(z.name)+'</h2><button class="ib" data-act="rename" data-id="'+z.id+'" type="button" title="Adı düzenle">✏️</button><button class="ib" data-act="goal" data-id="'+z.id+'" type="button" title="Hedefi düzenle">🎯</button>'
     +'<button class="ib" data-act="znext" type="button" aria-label="Sonraki zikir">›</button></div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px"><span class="mut" style="font-size:.78rem">Tür:</span>'+turChipHtml(z,'');
   for(var tci=0;tci<state.turlar.length;tci++)h+=turChipHtml(z,state.turlar[tci]);
@@ -1616,10 +1618,6 @@ function doAct(el){
     var v3=prompt('Zikir adı:',z.name);
     if(v3!==null){var n3=String(v3).replace(/^\s+|\s+$/g,'').slice(0,80);if(n3){z.name=n3;save();render();}}
   }
-  else if(act==='qladd'){
-    var qn=String($('qlInp').value||'').replace(/^\s+|\s+$/g,'').slice(0,80);
-    if(qn){var nz=newZik(qn,{});state.ziks.push(nz);state.active=nz.id;var qe=$('qlInp');qe.value='';save();renderList();}
-  }
   else if(act==='nadd'&&z){
     var vn=prompt('Kaç eklenecek? (örn. 20, 30, 18):','');
     if(vn!==null){
@@ -1674,6 +1672,7 @@ function handleChange(e){
   var el=e.target,ch=el.getAttribute&&el.getAttribute('data-ch');
   if(!ch)return;
   else if(ch==='qnum'){var qv=parseInt(el.value,10);if(!isNaN(qv))esmaQNum=Math.min(99,Math.max(1,qv));renderEsma();}
+  else if(ch==='bol'){state.boL=String(el.value||'').replace(/^\s+|\s+$/g,'').slice(0,12);save();renderList();}
   else if(ch==='from'){state.stat.from=el.value;if(state.stat.to)renderSayac();}
   else if(ch==='to'){state.stat.to=el.value;if(state.stat.from)renderSayac();}
   else if(ch==='plnGun'){
