@@ -114,6 +114,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .prow{display:flex;align-items:center;margin-top:6px}
 .pbar{position:relative;height:14px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
 .ppct{font-size:.62rem;font-weight:700;line-height:1;margin-left:6px;flex-shrink:0}
+#blinkOv{position:fixed;left:0;right:0;top:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:90;display:flex;align-items:center;justify-content:center;transition:opacity .5s ease}
+#blinkOv.on{opacity:.97;pointer-events:auto}
+#bkMsg{color:#fff;font-weight:700;font-size:1.05rem;text-align:center;padding:0 18px;line-height:1.5}
 html.light .pbar{background:rgba(0,0,0,.1)}
 .celebrate{background:var(--dgreen);color:#fff;border-radius:12px;padding:10px;text-align:center;font-weight:600;margin-top:10px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -181,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.66</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.68</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -196,6 +199,9 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
     <div id="turBox" style="display:none;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 6px"></div>
     <button data-act="lftoggle" type="button"><span class="ic">👁️</span>Liste görünümü <span id="lfArw">▸</span></button>
     <div id="lfBox" style="display:none;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 6px"></div>
+    <button data-act="oztoggle" type="button"><span class="ic">📊</span><span id="ozLbl">Özet</span></button>
+    <button data-act="bktoggle" type="button"><span class="ic">👁️</span><span id="bkLbl">Göz kırpma hatırlatıcı</span></button>
+    <div id="bkBox" style="display:none;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 6px"></div>
     <button data-act="sndcycle" type="button"><span class="ic">🔔</span><span id="sndLbl">Tesbih sesi</span></button>
     <button data-act="theme" type="button"><span class="ic">🌓</span>Tema</button>
     <div class="swline wait" id="swLine"></div>
@@ -208,6 +214,8 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
   <button class="fsb" data-act="fsplus" type="button">A+</button>
   <span id="ozTcRow" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"></span>
 </div>
+
+<div id="blinkOv"><div id="bkMsg">👁️ Göz kırpmayı unutmayın</div></div>
 
 <main>
   <section id="s-home"></section>
@@ -408,7 +416,7 @@ function ozetHtml(){
 function renderHome(){
   var el=$('s-home');if(!el)return;
   var uyar=uyarHtml();
-  el.innerHTML=uyar+(ozA?ozetHtml():'<div class="card" style="text-align:center;padding:10px"><button class="dellink" data-act="oztoggle" type="button" style="color:var(--gold)">\uD83D\uDCCA \u00d6zeti a\u00e7</button></div>');
+  el.innerHTML=uyar+(ozA?ozetHtml():'');
 }
 function renderNav(){
   var hb=$('hBack'),hf=$('hFwd');
@@ -441,7 +449,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'list',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'list',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -474,6 +482,8 @@ function normState(s){
     snd:(function(){var n=parseInt(s.snd,10);if(isNaN(n)||n<0||n>3)n=1;return n;})(),
     bak:Math.max(0,+s.bak||0),
     bnT:(function(){var n=parseInt(s.bnT,10);if(isNaN(n))n=1;return n===0?0:1;})(),
+    bkOn:(s.bkOn===1||s.bkOn==='1')?1:0,
+    bkMin:(function(){var n=parseInt(s.bkMin,10);if(isNaN(n)||n<1)n=1;return Math.min(120,n);})(),
     gitok:String(s.gitok||''),
     gistid:String(s.gistid||''),
     gdate:Math.max(0,+s.gdate||0),
@@ -1137,6 +1147,18 @@ function setSwLine(){
     caches.has('zikirmatik-v1').then(function(ok){paintSwLine($('swLine'),ok);})['catch'](function(){paintSwLine($('swLine'),false);});
   }else paintSwLine(el,cached);
 }
+var bkLast=0;
+function blinkNow(){
+  var ov=$('blinkOv');if(!ov)return;
+  ov.classList.add('on');
+  setTimeout(function(){ov.classList.remove('on');},2000);
+}
+function bkStart(){
+  bkLast=Date.now();
+  setInterval(function(){
+    if(state&&state.bkOn===1&&Date.now()-bkLast>=(state.bkMin||1)*60000){bkLast=Date.now();blinkNow();}
+  },1000);
+}
 function renderMenu(){
   var mm=$('mmenu');
   var msil=mm.getElementsByTagName('span');
@@ -1146,6 +1168,17 @@ function renderMenu(){
   var its=mm.getElementsByTagName('button');
   for(var i=0;i<its.length;i++)its[i].className=(its[i].getAttribute('data-tab')===state.tab?'on':'');
   var sl=$('sndLbl');if(sl)sl.textContent='Tesbih sesi: '+SNDNM[state.snd||0];
+  var ol2=$('ozLbl');if(ol2)ol2.textContent='Özet: '+(ozA?'Açık':'Kapalı');
+  var bl=$('bkLbl');if(bl)bl.textContent='Göz kırpma hatırlatıcı: '+(state.bkOn===1?'Açık':'Kapalı');
+  var bb=$('bkBox');
+  if(bb){
+    bb.style.display=state.bkOn===1?'block':'none';
+    if(state.bkOn===1){
+      bb.innerHTML='<label style="font-size:.78rem">Her kaç dakikada bir? (1\u2013120)</label>'
+        +'<input type="number" id="bkMinInp" min="1" max="120" value="'+(state.bkMin||1)+'" data-ch="bkmin" style="margin-top:4px">'
+        +'<div class="mut" style="font-size:.75rem;margin-top:6px">Süre dolunca ekran bir göz kırpma gibi kararır ve \u201cGöz kırpmayı unutmayın\u201d yazar, sonra tekrar açılır.</div>';
+    } else bb.innerHTML='';
+  }
   var tb=$('turBox');
   if(tb){
     tb.style.display=turOpen?'block':'none';
@@ -1546,6 +1579,7 @@ function doAct(el){
   var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
   if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;ozA=false;pushHist();save();render();}
   else if(act==='esmaview'){esmaView=el.getAttribute('data-v')==='sinav'?'sinav':'liste';if(esmaView==='liste'){quizStopTm();quiz=null;esmaSel=-1;}renderEsma();}
+  else if(act==='bktoggle'){state.bkOn=state.bkOn===1?0:1;bkLast=Date.now();save();renderMenu();}
   else if(act==='sndcycle'){state.snd=((state.snd||0)+1)%4;save();renderMenu();}
   else if(act==='bnvtg'){state.bnT=state.bnT===0?1:0;save();bnavApply();}
   else if(act==='uyrkapa'){state.uyrT=dnumToday();save();renderHome();}
@@ -1677,6 +1711,7 @@ function handleChange(e){
   if(!ch)return;
   else if(ch==='qnum'){var qv=parseInt(el.value,10);if(!isNaN(qv))esmaQNum=Math.min(99,Math.max(1,qv));renderEsma();}
   else if(ch==='bol'){state.boL=String(el.value||'').replace(/^\s+|\s+$/g,'').slice(0,12);save();renderList();}
+  else if(ch==='bkmin'){var bn2=parseInt(el.value,10);state.bkMin=isNaN(bn2)||bn2<1?1:Math.min(120,bn2);save();}
   else if(ch==='from'){state.stat.from=el.value;if(state.stat.to)renderSayac();}
   else if(ch==='to'){state.stat.to=el.value;if(state.stat.from)renderSayac();}
   else if(ch==='plnGun'){
@@ -1696,6 +1731,7 @@ function handleChange(e){
 function init(){
   var ze=$('zemin');if(ze)ze.innerHTML=zeminSvg();
   state=load();
+  bkStart();
   state.tab='home';
   hist=[{tab:state.tab,active:state.active}];hp=0;
   if(window.history&&window.history.pushState){
