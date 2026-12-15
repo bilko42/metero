@@ -177,7 +177,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.56</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.57</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -190,6 +190,8 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
     <button data-act="tab" data-tab="gunler" type="button"><span class="ic">🌙</span>Dini Günler</button>
     <button data-act="turtoggle" type="button"><span class="ic">🏷️</span>Türler <span id="turArw">▸</span></button>
     <div id="turBox" style="display:none;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 6px"></div>
+    <button data-act="lftoggle" type="button"><span class="ic">👁️</span>Liste görünümü <span id="lfArw">▸</span></button>
+    <div id="lfBox" style="display:none;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 6px"></div>
     <button data-act="sndcycle" type="button"><span class="ic">🔔</span><span id="sndLbl">Tesbih sesi</span></button>
     <button data-act="theme" type="button"><span class="ic">🌓</span>Tema</button>
     <div class="swline wait" id="swLine"></div>
@@ -239,7 +241,7 @@ var PRESETS=['Sübhanallah','Elhamdülillah','Allahu Ekber','Lâ ilâhe illallah
 var state=null;
 var tmr={id:null,running:false,endAt:0,remaining:0,done:false};
 var sess={id:null,startTs:0};
-var mOpen=false,hist=[],hp=-1,turOpen=false,ozA=true,ekleTur='';
+var mOpen=false,hist=[],hp=-1,turOpen=false,lfOpen=false,ozA=true,ekleTur='';
 function pushHist(){
   var v={tab:state.tab,active:state.active};
   var cur=hist[hp];
@@ -432,7 +434,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'list',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'list',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',theme:'koyu',snd:1,bak:0,bnT:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -470,6 +472,7 @@ function normState(s){
     uyrT:Math.max(0,+s.uyrT||0),
     turlar:Array.isArray(s.turlar)?s.turlar.map(function(t){return String(t||'').replace(/^\s+|\s+$/g,'').slice(0,30);}).filter(function(t){return t;}).slice(0,12):[],
     turF:(function(){var f={},o=s.turF,k;if(o&&typeof o==='object'&&!Array.isArray(o))for(k in o){var kk=String(k||'').replace(/^\s+|\s+$/g,'').slice(0,30),vv=String(o[k]||'').replace(/^\s+|\s+$/g,'').slice(0,20);if(kk&&vv)f[kk]=vv;}return f;})(),
+    lf:(function(){var o=s.lf||{},r={},ks=['bo','top','sub','streak','plan','bar'],ki;for(ki=0;ki<ks.length;ki++)r[ks[ki]]=(o&&o[ks[ki]]===0)?0:1;return r;})(),
     stat:{mode:modes[st.mode]?st.mode:'gun',shift:Math.floor(+st.shift||0),from:String(st.from||''),to:String(st.to||''),ct:['bar','line','area','pie'].indexOf(st.ct)>-1?st.ct:'bar'}
   };
 }
@@ -1147,6 +1150,16 @@ function renderMenu(){
     th+='<div class="mut" style="font-size:.75rem;margin-top:6px">T\u00fcre ba\u011fl\u0131 zikirler toplamda ayr\u0131 say\u0131l\u0131r: 1000 zikir + 2 fiil gibi. Ayn\u0131 t\u00fcr ad\u0131n\u0131 tekrar yaz\u0131p Eklersen ifadesi g\u00fcncellenir.</div>';
     tb.innerHTML=th;
   }
+  var lb=$('lfBox');
+  if(lb){
+    lb.style.display=lfOpen?'block':'none';
+    var larw=$('lfArw');if(larw)larw.textContent=lfOpen?'\u25be':'\u25b8';
+    var LFD=[['bo','B.O (bugün okunan)'],['top','Toplam sayı'],['sub','Hedef / geçmiş'],['streak','🔥 seri'],['plan','📅 günlük plan'],['bar','İlerleme çubuğu']];
+    var lh='';
+    for(var li2=0;li2<LFD.length;li2++)lh+='<span class="chip" style="display:inline-flex;align-items:center;gap:6px;margin:0 4px 4px 0"><button class="dellink" data-act="lft" data-f="'+LFD[li2][0]+'" type="button" style="padding:0 2px;color:'+(state.lf&&state.lf[LFD[li2][0]]?'#4caf50':'var(--red)')+'">'+(state.lf&&state.lf[LFD[li2][0]]?'\u2713':'\u2717')+'</button>'+LFD[li2][1]+'</span>';
+    lh+='<div class="mut" style="font-size:.75rem;margin-top:6px">Listede hangi bilgi görünsün: işaretli = görünür, işaretsiz = gizli.</div>';
+    lb.innerHTML=lh;
+  }
   setSwLine();
 }
 var lastSY=0,bnavAcc=0;
@@ -1205,14 +1218,22 @@ function renderList(){
   if(!arr.length)h+='<div class="empty">Henüz zikir yok.<br>“Ekle” sekmesinden ekleyebilirsiniz.</div>';
   else if(todayAll()===0)h+='<div class="tbox" style="margin:0 0 10px">📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!</div>';
   for(var i=0;i<arr.length;i++){
-    var z=arr[i],c=count(z),sub=z.goal>0?('Hedef '+fmt(z.goal)+' · %'+Math.floor(Math.min(100,c/z.goal*100))):(z.base>0?('Tarihsiz geçmiş '+fmt(z.base)):'');
+    var z=arr[i],c=count(z),lf=state.lf||{};
+    var sp=[];
+    if(lf.sub!==0&&z.goal>0)sp.push('Hedef '+fmt(z.goal)+' · %'+Math.floor(Math.min(100,c/z.goal*100)));
+    if(lf.sub!==0&&!z.goal&&z.base>0)sp.push('Tarihsiz geçmiş '+fmt(z.base));
     var sr=streakOf(z);
-    if(sr>=2)sub=(sub?sub+' · ':'')+'🔥 '+sr+' gün';
-    if(z.goal>0&&c<z.goal){var bt=zikirBitis(z),t0=dnumToday();if(bt>t0)sub=(sub?sub+' · ':'')+'📅 günde ~'+fmt(Math.ceil((z.goal-c)/Math.max(1,gunSayisi(z,t0,bt))));}
+    if(lf.streak!==0&&sr>=2)sp.push('🔥 '+sr+' gün');
+    if(lf.plan!==0&&z.goal>0&&c<z.goal){var bt=zikirBitis(z),t0=dnumToday();if(bt>t0)sp.push('📅 günde ~'+fmt(Math.ceil((z.goal-c)/Math.max(1,gunSayisi(z,t0,bt)))));}
+    var sub=sp.join(' · ');
+    var tc=todayCount(z);
     h+='<div class="item'+(z.id===state.active?' sel':'')+'" data-act="pick" data-id="'+z.id+'">'
       +'<span class="grip">⠿</span>'
-      +'<div class="info"><div class="nm">'+(todayCount(z)>0?'<span style="color:#4caf50;font-weight:700">✓</span> ':'<span style="color:var(--red);font-weight:700">✗</span> ')+esc(z.name)+' <b style="color:'+(azalmaVar(z)?'var(--red)':'var(--gold)')+'">'+(azalmaVar(z)?'⚠ ':'')+fmt(c)+' '+turAd(z)+'</b></div>'+(sub?'<div class="ct">'+esc(sub)+'</div>':'')
-      +(z.goal>0?progressBar(c/z.goal*100):'')
+      +'<div class="info"><div class="nm">'+(tc>0?'<span style="color:#4caf50;font-weight:700">✓</span> ':'<span style="color:var(--red);font-weight:700">✗</span> ')+esc(z.name)
+      +(lf.bo!==0&&tc>0?' <span style="color:#4caf50;font-weight:700">B.O: '+fmt(tc)+'</span>':'')
+      +(lf.top!==0?' <b style="color:'+(azalmaVar(z)?'var(--red)':'var(--gold)')+'">'+(azalmaVar(z)?'⚠ ':'')+fmt(c)+' '+turAd(z)+'</b>':'')
+      +'<button class="dellink" data-act="rename" data-id="'+z.id+'" type="button" title="Adı düzenle" style="padding:0 2px;margin-left:6px;font-size:.85rem">✏️</button></div>'+(sub?'<div class="ct">'+esc(sub)+'</div>':'')
+      +(lf.bar!==0&&z.goal>0?progressBar(c/z.goal*100):'')
       +'</div>'
       +'<button class="ib qm" data-act="rminus" data-id="'+z.id+'" type="button">−</button>'
       +'<button class="ib qp" data-act="rplus" data-id="'+z.id+'" type="button">+</button></div>';
@@ -1537,6 +1558,8 @@ function doAct(el){
   else if(act==='mtoggle'){mOpen=!mOpen;renderMenu();}
   else if(act==='oztoggle'){ozA=!ozA;if(ozA&&state.tab!=='home'){state.tab='home';pushHist();}render();}
   else if(act==='turtoggle'){turOpen=!turOpen;renderMenu();}
+  else if(act==='lftoggle'){lfOpen=!lfOpen;renderMenu();}
+  else if(act==='lft'){var fk=String(el.getAttribute('data-f')||'');if(state.lf&&state.lf.hasOwnProperty(fk)){state.lf[fk]=state.lf[fk]?0:1;save();renderMenu();renderList();}}
   else if(act==='turadd'){var tv=($('turInp')?$('turInp').value:'').replace(/^\s+|\s+$/g,''),tf=($('turFInp')?$('turFInp').value:'').replace(/^\s+|\s+$/g,'');if(!state.turF)state.turF={};if(tv&&state.turlar.indexOf(tv)>-1){if(tf)state.turF[tv]=tf;else delete state.turF[tv];}else if(tv&&state.turlar.length<12){state.turlar.push(tv);if(tf)state.turF[tv]=tf;}save();render();}
   else if(act==='turdel'){var tdv=el.getAttribute('data-tur')||'';if(confirm('"'+tdv+'" t\u00fcr\u00fc silinsin mi? Bu t\u00fcrdeki zikirler normal zikir say\u0131l\u0131r.')){state.turlar=state.turlar.filter(function(t){return t!==tdv;});for(var zi=0;zi<state.ziks.length;zi++)if(state.ziks[zi].tur===tdv)state.ziks[zi].tur='';save();render();}}
   else if(act==='zetur'){var zz=zikById(id);if(zz){zz.tur=el.getAttribute('data-tur')||'';save();render();}}
@@ -1585,6 +1608,10 @@ function doAct(el){
   else if(act==='tedit'&&z){
     var v2=prompt('Tur süresi (dakika, boş veya 0 = süresiz):',z.timer>0?z.timer:'');
     if(v2!==null){var t2=parseInt(v2,10);z.timer=isNaN(t2)||t2<=0?0:t2;tmr={id:null,running:false,endAt:0,remaining:0,done:false};save();renderSayac();}
+  }
+  else if(act==='rename'&&z){
+    var v3=prompt('Zikir adı:',z.name);
+    if(v3!==null){var n3=String(v3).replace(/^\s+|\s+$/g,'').slice(0,80);if(n3){z.name=n3;save();render();}}
   }
   else if(act==='preset'){$('fName').value=el.getAttribute('data-name');$('fName').focus();}
   else if(act==='tstart'&&z)startTimer(z);
