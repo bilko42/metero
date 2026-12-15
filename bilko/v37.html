@@ -100,8 +100,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
   user-select:none;-webkit-user-select:none;line-height:1}
 .item.sel{border-color:var(--gold);background:var(--card2)}
 .item .info{flex:1;min-width:0}
-.item .nm{font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:6px;min-width:0}
-.item .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.item .nm{font-size:.9rem;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0}
+.item .nmt{min-width:0;word-break:break-word}
 .item .nmm{flex-shrink:0;white-space:nowrap}
 .item .ct{font-size:.75rem;color:var(--mut);margin-top:2px}
 .ib{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;
@@ -179,7 +179,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.58</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.59</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
