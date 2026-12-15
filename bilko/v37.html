@@ -179,7 +179,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.61</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.62</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -508,11 +508,11 @@ function badgesOf(){
 }
 function streakOf(z){
   var set={},i;
-  for(i=0;i<z.logs.length;i++)if(z.logs[i][1]>0)set[dnumOfTs(z.logs[i][0])]=1;
+  for(i=0;i<z.logs.length;i++){var sd=dnumOfTs(z.logs[i][0]);set[sd]=(set[sd]||0)+z.logs[i][1];}
   var t=dnumToday();
-  if(!set[t])t--;
+  if(!set[t]||set[t]<=0)t--;
   var n=0;
-  while(set[t]){n++;t--;}
+  while(set[t]>0){n++;t--;}
   return n;
 }
 function azalmaVar(z){var t=dnumToday(),s=Math.max(0,z.base||0);for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])<t)s+=z.logs[i][1];return count(z)<s;}
