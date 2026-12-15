@@ -1,5 +1,5 @@
 /* Zikirmatik servis çalışanı — çevrimdışı kullanım */
-var CACHE='zikirmatik-v33';
+var CACHE='zikirmatik-v34';
 var ASSETS=[
   './',
   './index.html',

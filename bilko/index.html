@@ -181,7 +181,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.64</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.65</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -538,7 +538,7 @@ function gunSayisi(z,a,b){if(!z.hd&&!z.tt)return b-a;var n=0,d;for(d=a;d<b;d++){
 function hdLabel(z){var p=[];if(z.hd)p.push('hafta sonu');if(z.tt)p.push('tatil ve bayramlar');return p.join(' ve ');}
 function sessCount(z){if(!sess.startTs||sess.id!==z.id)return 0;var s=0;for(var i=0;i<z.logs.length;i++)if(z.logs[i][0]>=sess.startTs)s+=z.logs[i][1];return Math.max(0,s);}
 
-function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#9ccc65';return'#43a047';}
+function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)return'#fdd835';if(p<80)return'#8bc34a';return'#2e7d32';}
 function progressBar(pct){
   var v=Math.max(0,Math.min(100,+pct||0));
   var t=v.toFixed(2).replace('.',',');
