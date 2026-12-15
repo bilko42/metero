@@ -111,8 +111,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .ib.qm{color:var(--tx)}
 .ib.qp{color:#43a047;font-weight:700}
 .chip{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer}
-.pbar{position:relative;height:14px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
-.ppct{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.62rem;font-weight:700;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.75);line-height:1;pointer-events:none}
+.prow{display:flex;align-items:center;margin-top:6px}
+.pbar{position:relative;height:14px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+.ppct{font-size:.62rem;font-weight:700;line-height:1;margin-left:6px;flex-shrink:0}
 html.light .pbar{background:rgba(0,0,0,.1)}
 .celebrate{background:var(--dgreen);color:#fff;border-radius:12px;padding:10px;text-align:center;font-weight:600;margin-top:10px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -180,7 +181,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.63</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.64</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -541,7 +542,7 @@ function stageColor(p){if(p<20)return'#ef5350';if(p<40)return'#fb8c00';if(p<60)r
 function progressBar(pct){
   var v=Math.max(0,Math.min(100,+pct||0));
   var t=v.toFixed(2).replace('.',',');
-  return'<div class="pbar"><div class="pfill" style="width:'+v+'%;background:'+stageColor(v)+'"></div><span class="ppct">%'+t+'</span></div>';
+  return'<div class="prow"><div class="pbar" style="flex:1"><div class="pfill" style="width:'+v+'%;background:'+stageColor(v)+'"></div></div><span class="ppct" style="color:'+stageColor(v)+'">%'+t+'</span></div>';
 }
 var FSTEPS=[10,12,14,16,18,20,22,24,26];
 var OZTC=[['Haki','#c3b091'],['Petrol','#3fa7a3'],['Yeşil','#66bb6a'],['Turkuaz','#4dd0e1'],['Mor','#ba68c8'],['Sarı','#ffd54f'],['Bordo','#e05c68'],['Gri','#9e9e9e'],['Turuncu','#ffa726']];
@@ -1235,7 +1236,7 @@ function renderList(){
       +'<span class="grip">⠿</span>'
       +'<div class="info"><div class="nm"><span class="nmt">'+(tc>0?'<span style="color:#4caf50;font-weight:700">✓</span> ':'<span style="color:var(--red);font-weight:700">✗</span> ')+esc(z.name)+'</span>'
       +(lf.bo!==0&&tc>0?' <span class="nmm" style="color:#4caf50;font-weight:700">'+(state.boL?esc(state.boL)+': ':'')+fmt(tc)+'</span>':'')
-      +(lf.top!==0?' <b class="nmm" style="color:'+(azalmaVar(z)?'var(--red)':'var(--gold)')+'">'+(azalmaVar(z)?'⚠ ':'')+fmt(c)+(z.goal>0?'/'+fmt(z.goal)+' - %'+Math.floor(Math.min(100,c/z.goal*100)):'')+'</b>':'')
+      +(lf.top!==0?' <b class="nmm" style="color:'+(azalmaVar(z)?'var(--red)':'var(--gold)')+'">'+(azalmaVar(z)?'⚠ ':'')+fmt(c)+(z.goal>0?'/'+fmt(z.goal):'')+'</b>':'')
       +'<button class="dellink nmm" data-act="nadd" data-id="'+z.id+'" type="button" title="Toplu ekle" style="padding:0 2px;font-size:.85rem;color:var(--gold)">+N</button>'
       +'</div>'+(sub?'<div class="ct">'+esc(sub)+'</div>':'')
       +(lf.bar!==0&&z.goal>0?progressBar(c/z.goal*100):'')
