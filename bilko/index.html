@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.71</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.72</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1481,6 +1481,37 @@ function restoreFromText(txt,srcName){
   state=ns;tmr={id:null,running:false,endAt:0,remaining:0,done:false};sess={id:null,startTs:0};
   save();render();alert('Yedek başarıyla geri yüklendi ✅');
 }
+function loadSnaps(){try{var a=JSON.parse(localStorage.getItem(LS+'_snap'));return Array.isArray(a)?a:[];}catch(e){return[];}}
+function saveSnaps(a){try{localStorage.setItem(LS+'_snap',JSON.stringify(a));}catch(e){}}
+function snapAuto(){
+  var a=loadSnaps(),t=dnumToday();
+  if(a.length&&a[0].d===t)return;
+  a.unshift({d:t,s:JSON.stringify(state)});
+  saveSnaps(a.slice(0,7));
+}
+function snapRestore(i){
+  var a=loadSnaps();if(!a[i])return;
+  var raw=null;try{raw=JSON.parse(a[i].s);}catch(e){}
+  if(!raw||!Array.isArray(raw.ziks)||!raw.ziks.length){alert('Otomatik yedek okunamadı.');return;}
+  var ns=normState(raw);
+  var nLog=0;for(var k=0;k<ns.ziks.length;k++)nLog+=ns.ziks[k].logs.length;
+  if(!confirm(fmtDayY(a[i].d)+' günündeki otomatik yedeğe döndürülsün mü?\n'+ns.ziks.length+' zikir ve '+nLog+' okuma kaydı yüklenecek. Mevcut tüm veriler silinecek.'))return;
+  ns.tab=state.tab;
+  state=ns;tmr={id:null,running:false,endAt:0,remaining:0,done:false};sess={id:null,startTs:0};
+  save();render();alert('Otomatik yedek geri yüklendi ✅');
+}
+function snapCardHtml(){
+  var a=loadSnaps(),rows='',i;
+  for(i=0;i<a.length;i++){
+    rows+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)">'
+      +'<span style="font-size:.85rem">'+fmtDayY(a[i].d)+(i===0?' <span style="color:var(--gold)">· en güncel</span>':'')+'</span>'
+      +'<button class="btn ghost" style="padding:6px 14px;font-size:.8rem;margin:0" data-act="snaprestore" data-i="'+i+'" type="button">Geri Yükle</button></div>';
+  }
+  return '<div class="card"><h2>🛟 Otomatik Yedekler</h2>'
+    +'<div class="mut">Her gün uygulamayı ilk açtığınızda verilerinizin kopyası telefonda sessizce saklanır (son 7 gün). Bir değişiklik ters giderse aşağıdan eski güne dönebilirsiniz. Telefon kaybolursa WhatsApp/Dosya yedeğinizi kullanın.</div>'
+    +(a.length?'<div style="margin-top:8px">'+rows+'</div>':'<div class="mut" style="margin-top:8px">Henüz yedek yok — ilk açılışta alınacak.</div>')
+    +'</div>';
+}
 function copyText(t,okMsg){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){alert(okMsg);},function(){legacyCopy(t,okMsg);});}
   else legacyCopy(t,okMsg);
@@ -1513,6 +1544,7 @@ function renderYedek(){
     +'<button class="btn wide" data-act="bkrestore" type="button">Geri Yükle</button>'
     +'<label class="btn ghost wide" style="text-align:center" for="bkFile">📁 Dosya Seç</label>'
     +'<input type="file" id="bkFile" accept=".json,.txt" data-ch="bkfile" style="display:none"></div></div>'
+    +snapCardHtml()
     +bulutCardHtml();
 }
 
@@ -1702,6 +1734,7 @@ function doAct(el){
   }
   else if(act==='gksave'){var tk=$('gkTok');var gk=tk?String(tk.value||'').replace(/^\s+|\s+$/g,''):'';if(!gk){alert('Önce anahtarı yapıştırın.');return;}state.gitok=gk;save();renderYedek();alert('Bulut yedeği açıldı ✓ İlk yedek şimdi alınıyor…');bulutPush(function(res){alert(res==='ok'?'İlk bulut yedeği alındı ✓':'Yedek alınamadı: '+res+' (anahtarı ve internet bağlantısını kontrol edin)');if(res==='ok')renderYedek();});}
   else if(act==='gksil'){if(!confirm('Otomatik bulut yedeği kapatılsın mı? Anahtar telefonunuzdan silinecek.'))return;state.gitok='';save();renderYedek();}
+  else if(act==='snaprestore'){snapRestore(parseInt(el.getAttribute('data-i'),10)||0);}
   else if(act==='bulutpush'){if(!state.gitok)return;alert('Yedekleniyor…');bulutPush(function(res){alert(res==='ok'?'Bulut yedeği alındı ✓':'Yedek alınamadı: '+res);if(res==='ok')renderYedek();});}
   else if(act==='bulutpull'){if(!state.gitok){alert('Önce anahtarı kaydedin.');return;}bulutPull(function(res,content){if(res!=='ok'){alert('Yedek okunamadı: '+res);return;}if(!content){alert('Bulutta henüz yedek yok. Önce “Şimdi Yedekle” deneyin.');return;}restoreFromText(content);});}
 }
@@ -1730,6 +1763,7 @@ function handleChange(e){
 function init(){
   var ze=$('zemin');if(ze)ze.innerHTML=zeminSvg();
   state=load();
+  snapAuto();
   bkStart();
   hist=[{tab:state.tab,active:state.active}];hp=0;
   if(window.history&&window.history.pushState){
