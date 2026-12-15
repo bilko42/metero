@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.70</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.71</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -448,7 +448,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,timer:o.timer||0,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,gitok:'',gistid:'',gdate:0,uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,gitok:'',gistid:'',gdate:0,gerr:'',uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -486,6 +486,7 @@ function normState(s){
     gitok:String(s.gitok||''),
     gistid:String(s.gistid||''),
     gdate:Math.max(0,+s.gdate||0),
+    gerr:String(s.gerr||'').replace(/^\s+|\s+$/g,'').slice(0,140),
     uyrT:Math.max(0,+s.uyrT||0),
     turlar:Array.isArray(s.turlar)?s.turlar.map(function(t){return String(t||'').replace(/^\s+|\s+$/g,'').slice(0,30);}).filter(function(t){return t;}).slice(0,12):[],
     turF:(function(){var f={},o=s.turF,k;if(o&&typeof o==='object'&&!Array.isArray(o))for(k in o){var kk=String(k||'').replace(/^\s+|\s+$/g,'').slice(0,30),vv=String(o[k]||'').replace(/^\s+|\s+$/g,'').slice(0,20);if(kk&&vv)f[kk]=vv;}return f;})(),
@@ -744,9 +745,9 @@ function bulutPush(cb){
   fetch(GHAPI+(has?'/'+state.gistid:''),{method:has?'PATCH':'POST',headers:ghHeaders(),body:body}).then(function(r){
     return r.json().then(function(j){return{ok:r.ok,j:j};});
   }).then(function(res){
-    if(res.ok&&res.j&&res.j.id){state.gistid=String(res.j.id);state.gdate=dnumToday();state.bak=dnumToday();save();if(cb)cb('ok');}
-    else if(cb)cb((res.j&&res.j.message)?res.j.message:'hata');
-  })['catch'](function(){if(cb)cb('internet yok');});
+    if(res.ok&&res.j&&res.j.id){state.gistid=String(res.j.id);state.gdate=dnumToday();state.bak=dnumToday();state.gerr='';save();if(cb)cb('ok');}
+    else{state.gerr=(res.j&&res.j.message)?String(res.j.message).slice(0,140):'hata';save();if(cb)cb(res.j&&res.j.message?res.j.message:'hata');}
+  })['catch'](function(){state.gerr='internet yok';save();if(cb)cb('internet yok');});
 }
 function bulutPull(cb){
   if(!state.gistid){if(cb)cb('yedek yok','');return;}
@@ -762,8 +763,7 @@ function bulutAuto(){
   if(!state.gitok)return;
   if((state.gdate||0)>=dnumToday())return;
   bulutPush(function(res){if(res==='ok'&&state.tab==='yedek')renderYedek();});
-}
-function bulutCardHtml(){
+}function bulutCardHtml(){
   if(!state.gitok)return '<div class="card"><h2>☁️ Otomatik Bulut Yedeği</h2>'
     +'<div class="mut">Her gün uygulamayı ilk açtığınızda verileriniz sessizce GitHub hesabınızdaki <b>gizli</b> bir not defterine (Gist) yazılır. Dosya birikmez, telefon değişse bile yedeğiniz kaybolmaz. Tamamen ücretsizdir.</div>'
     +'<div class="mut" style="margin-top:8px"><b>Kurulum (2 dakika):</b><br>1. Telefonunuzda github.com/settings/tokens adresini açın (GitHub hesabınızla giriş yapın).<br>2. “Generate new token” → “Generate new token (classic)” seçin.<br>3. Not kısmına “Zikirmatik” yazın, listede <b>gist</b> kutusunu işaretleyin, en altta “Generate token” düğmesine basın.<br>4. Çıkan uzun anahtarı (ghp… ile başlar) kopyalayıp aşağıya yapıştırın.</div>'
@@ -772,6 +772,7 @@ function bulutCardHtml(){
   var gd=(state.gdate||0)<=0?'hiç':((state.gdate||0)>=dnumToday()?'bugün ✓':(dnumToday()-(state.gdate||0)===1?'dün':(dnumToday()-(state.gdate||0))+' gün önce'));
   return '<div class="card" style="border-color:var(--gold)"><h2>☁️ Otomatik Bulut Yedeği</h2>'
     +'<div class="mut">Etkin ✓ — Her gün ilk açılışta otomatik yedekleniyor. Son otomatik yedek: <b style="color:var(--gold)">'+gd+'</b></div>'
+    +(state.gerr?'<div class="mut" style="color:var(--red);margin-top:6px">⚠️ Son otomatik yedek alınamadı: '+esc(state.gerr)+' — İnternet bağlantınızı ve anahtarınızı kontrol edin.</div>':'')
     +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
     +'<button class="btn gold wide" data-act="bulutpush" type="button">☁️ Şimdi Yedekle</button>'
     +'<button class="btn ghost wide" data-act="bulutpull" type="button">⬇️ Buluttan Geri Yükle</button>'
@@ -1575,7 +1576,7 @@ function handleClick(e){
 }
 function doAct(el){
   var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
-  if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;ozA=false;pushHist();save();render();}
+  if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;ozA=false;pushHist();save();render();if(nt==='yedek')bulutAuto();}
   else if(act==='esmaview'){esmaView=el.getAttribute('data-v')==='sinav'?'sinav':'liste';if(esmaView==='liste'){quizStopTm();quiz=null;esmaSel=-1;}renderEsma();}
   else if(act==='bktoggle'){state.bkOn=state.bkOn===1?0:1;bkLast=Date.now();save();renderMenu();}
   else if(act==='sndcycle'){state.snd=((state.snd||0)+1)%4;save();renderMenu();}
@@ -1747,7 +1748,7 @@ function init(){
       if(ae&&ae.tagName&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))return;
       if(state.tab==='sayac')renderSayac();
     });
-    window.addEventListener('online',function(){setSwLine();});
+    window.addEventListener('online',function(){setSwLine();bulutAuto();});
     window.addEventListener('offline',function(){setSwLine();});
     window.addEventListener('scroll',bnavPaint,{passive:true});
     document.addEventListener('scroll',bnavPaint,{passive:true});
