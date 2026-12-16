@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.74</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.75</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1501,6 +1501,33 @@ function snapRestore(i){  var a=loadSnaps();if(!a[i])return;
   state=ns;tmr={id:null,running:false,endAt:0,remaining:0,done:false};sess={id:null,startTs:0};
   save();render();alert('Otomatik yedek geri yüklendi ✅');
 }
+function toast(t){
+  var d=document.createElement('div');
+  d.textContent=t;
+  d.style.cssText='position:fixed;left:50%;bottom:74px;transform:translateX(-50%);background:var(--card);color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:9px 18px;font-size:.85rem;white-space:nowrap;z-index:70;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+  document.body.appendChild(d);
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},2400);
+}
+function askNumDlg(title,def,cb){
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px';
+  ov.innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;width:100%;max-width:320px;box-shadow:0 8px 30px rgba(0,0,0,.35)">'
+    +'<div style="font-weight:600;margin-bottom:8px">'+esc(title)+'</div>'
+    +'<input id="askNumIn" type="number" inputmode="numeric" min="1" value="'+(def||'')+'" style="width:100%;margin-bottom:10px">'
+    +'<div style="display:flex;gap:8px"><button id="askNumNo" class="btn ghost" style="flex:1;margin:0" type="button">İptal</button><button id="askNumOk" class="btn" style="flex:1;margin:0" type="button">Ekle</button></div></div>';
+  document.body.appendChild(ov);
+  var inp=ov.querySelector('#askNumIn');
+  function done(){
+    var v=parseInt(inp.value,10);
+    if(ov.parentNode)ov.parentNode.removeChild(ov);
+    cb(isNaN(v)?null:v);
+  }
+  ov.querySelector('#askNumNo').addEventListener('click',function(){if(ov.parentNode)ov.parentNode.removeChild(ov);});
+  ov.querySelector('#askNumOk').addEventListener('click',done);
+  ov.addEventListener('click',function(e){if(e.target===ov){if(ov.parentNode)ov.parentNode.removeChild(ov);}});
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')done();});
+  setTimeout(function(){try{inp.focus();}catch(e){}},60);
+}
 function bakMail(){
   var txt=makeBackup();
   var ds=new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});
@@ -1730,16 +1757,15 @@ function doAct(el){
     if(v3!==null){var n3=String(v3).replace(/^\s+|\s+$/g,'').slice(0,80);if(n3){z.name=n3;save();render();}}
   }
   else if(act==='nadd'&&z){
-    var vn=prompt('Kaç eklenecek? (örn. 20, 30, 18):','');
-    if(vn!==null){
-      var nv=parseInt(vn,10);
-      if(!isNaN(nv)&&nv>0){
-        askNotif();
-        if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
-        var kn=keepListPos(z.id);
-        addLog(z,nv);render();if(kn)kn();
-      }
-    }
+    askNumDlg('Kaç eklenecek? (örn. 20, 30, 18)','',function(nv){
+      if(nv===null)return;
+      if(nv<=0){alert('Geçerli bir sayı girin; hiçbir şey eklenmedi.');return;}
+      askNotif();
+      if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};
+      var kn=keepListPos(z.id);
+      addLog(z,nv);render();if(kn)kn();
+      toast(fmt(nv)+' eklendi · Toplam: '+fmt(count(z)));
+    });
   }
   else if(act==='preset'){$('fName').value=el.getAttribute('data-name');$('fName').focus();}
   else if(act==='tstart'&&z)startTimer(z);
