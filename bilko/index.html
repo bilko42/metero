@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.75</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.76</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -501,7 +501,22 @@ function load(){
   try{var raw=JSON.parse(localStorage.getItem(LS));if(raw)return normState(raw);}catch(e){}
   return seed();
 }
-function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+var saveErrShown=false;
+function saveFailWarn(){
+  if(saveErrShown)return;saveErrShown=true;
+  var b=document.createElement('div');
+  b.style.cssText='position:fixed;top:0;left:0;right:0;background:#c62828;color:#fff;padding:9px 12px;font-size:.8rem;text-align:center;z-index:80;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+  b.textContent='\u26a0\ufe0f Kaydetme ba\u015far\u0131s\u0131z: telefon depolamas\u0131 dolu g\u00f6r\u00fcn\u00fcyor. Yedek sekmesinden "Eski otomatik yedekleri temizle"yi deneyin.';
+  document.body.appendChild(b);
+}
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(state));return true;}
+  catch(e){
+    try{localStorage.removeItem(LS+'_snap');}catch(e2){}
+    try{localStorage.setItem(LS,JSON.stringify(state));return true;}
+    catch(e3){saveFailWarn();return false;}
+  }
+}
 
 function zikById(id){for(var i=0;i<state.ziks.length;i++)if(state.ziks[i].id===id)return state.ziks[i];return null;}
 function active(){return zikById(state.active)||state.ziks[0]||null;}
@@ -1484,7 +1499,14 @@ function restoreFromText(txt,srcName){
   save();render();alert('Yedek başarıyla geri yüklendi ✅');
 }
 function loadSnaps(){try{var a=JSON.parse(localStorage.getItem(LS+'_snap'));return Array.isArray(a)?a:[];}catch(e){return[];}}
-function saveSnaps(a){try{localStorage.setItem(LS+'_snap',JSON.stringify(a));}catch(e){}}
+function saveSnaps(a){
+  var n=a.length;
+  while(n>0){
+    try{localStorage.setItem(LS+'_snap',JSON.stringify(a.slice(0,n)));return;}
+    catch(e){n=n>1?Math.floor(n/2):0;}
+  }
+  try{localStorage.removeItem(LS+'_snap');}catch(e){}
+}
 function snapAuto(){
   var a=loadSnaps(),t=dnumToday();
   if(a.length&&a[0].d===t)return;
@@ -1577,7 +1599,7 @@ function snapCardHtml(){
   }
   return '<div class="card"><h2>🛟 Otomatik Yedekler</h2>'
     +'<div class="mut">Her gün uygulamayı ilk açtığınızda verilerinizin kopyası telefonda sessizce saklanır (son 7 gün). Bir değişiklik ters giderse aşağıdan eski güne dönebilirsiniz. Telefon kaybolursa WhatsApp/Dosya yedeğinizi kullanın.</div>'
-    +(a.length?'<div style="margin-top:8px">'+rows+'</div>':'<div class="mut" style="margin-top:8px">Henüz yedek yok — ilk açılışta alınacak.</div>')
+    +(a.length?'<div style="margin-top:8px">'+rows+'</div><button class="btn ghost wide" style="margin-top:10px" data-act="snapclear" type="button">🧹 Eski otomatik yedekleri temizle</button>':'<div class="mut" style="margin-top:8px">Henüz yedek yok — ilk açılışta alınacak.</div>')
     +'</div>';
 }
 function copyText(t,okMsg){
@@ -1803,6 +1825,7 @@ function doAct(el){
   else if(act==='gksave'){var tk=$('gkTok');var gk=tk?String(tk.value||'').replace(/^\s+|\s+$/g,''):'';if(!gk){alert('Önce anahtarı yapıştırın.');return;}state.gitok=gk;save();renderYedek();alert('Bulut yedeği açıldı ✓ İlk yedek şimdi alınıyor…');bulutPush(function(res){alert(res==='ok'?'İlk bulut yedeği alındı ✓':'Yedek alınamadı: '+res+' (anahtarı ve internet bağlantısını kontrol edin)');if(res==='ok')renderYedek();});}
   else if(act==='gksil'){if(!confirm('Otomatik bulut yedeği kapatılsın mı? Anahtar telefonunuzdan silinecek.'))return;state.gitok='';save();renderYedek();}
   else if(act==='snaprestore'){snapRestore(parseInt(el.getAttribute('data-i'),10)||0);}
+  else if(act==='snapclear'){if(!confirm('Tüm otomatik yedek kopyaları silinsin mi? Güncel verileriniz silinmez.'))return;saveSnaps([]);save();renderYedek();alert('Otomatik yedek kopyaları temizlendi ✅ Depolama alanı açıldı.');}
   else if(act==='bakmail'){bakMail();}
   else if(act==='bulutpush'){if(!state.gitok)return;alert('Yedekleniyor…');bulutPush(function(res){alert(res==='ok'?'Bulut yedeği alındı ✓':'Yedek alınamadı: '+res);if(res==='ok')renderYedek();});}
   else if(act==='bulutpull'){if(!state.gitok){alert('Önce anahtarı kaydedin.');return;}bulutPull(function(res,content){if(res!=='ok'){alert('Yedek okunamadı: '+res);return;}if(!content){alert('Bulutta henüz yedek yok. Önce “Şimdi Yedekle” deneyin.');return;}restoreFromText(content);});}
