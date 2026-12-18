@@ -1,5 +1,5 @@
 /* Zikirmatik servis çalışanı — çevrimdışı kullanım */
-var CACHE='zikirmatik-v54';
+var CACHE='zikirmatik-v55';
 var ASSETS=[
   './',
   './index.html',
@@ -19,19 +19,12 @@ self.addEventListener('activate',function(e){
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
   e.respondWith(
-    caches.match(e.request).then(function(hit){
-      var fetchp=e.request.mode==='navigate'
-        ?fetch(e.request).then(function(res){
-          var copy=res.clone();
-          caches.open(CACHE).then(function(c){c.put('./index.html',copy);})['catch'](function(){});
-          return res;
-        })['catch'](function(){return caches.match('./index.html');})
-        :fetch(e.request).then(function(res){
-          var copy=res.clone();
-          caches.open(CACHE).then(function(c){c.put(e.request,copy);})['catch'](function(){});
-          return res;
-        })['catch'](function(){return hit;});
-      return hit||fetchp;
+    fetch(e.request).then(function(res){
+      var copy=res.clone();
+      caches.open(CACHE).then(function(c){c.put(e.request,copy);})['catch'](function(){});
+      return res;
+    })['catch'](function(){
+      return caches.match(e.request).then(function(hit){return hit||caches.match('./index.html');});
     })
   );
 });

@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.85</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.86</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -358,26 +358,44 @@ function ozSeries(o0,o1){
     if(!c&&!p)continue;
     if(!p)continue;
     var pct=Math.round((c-p)/p*100);
-    if(pct>0)segs.push('<span style="color:#4caf50;font-weight:600">'+name+': %'+pct+' artış</span>');
-    else if(pct<0)segs.push('<span style="color:var(--red);font-weight:600">'+name+': %'+(-pct)+' düşüş</span>');
-    else segs.push(name+': değişim yok');
+    if(pct>0)segs.push('<span style="color:#4caf50;font-weight:600">'+name+' %'+pct+' arttı</span>');
+    else if(pct<0)segs.push('<span style="color:var(--red);font-weight:600">'+name+' %'+(-pct)+' düştü</span>');
+    else segs.push(name+' %0');
   }
-  return segs.join(' · ');
+  return segs.join(', ');
 }
-function ozParts(o){
-  var parts=[],k;
-  if(o.__plain)parts.push(fmt(o.__plain)+' zikir yapıldı');
-  for(k in o)if(k!=='__plain'&&o[k]>0)parts.push(fmt(o[k])+' '+esc(k)+(state.turF&&state.turF[k]?' '+esc(state.turF[k]):' yapıldı'));
-  if(!parts.length)parts.push('0 zikir yapıldı');
-  return parts.join(' ');
+function ozParts(o,oRef){
+  var keys=[],k,i;
+  if(ozCount(o,'__plain')||ozCount(oRef||{},'__plain'))keys.push('__plain');
+  if(oRef)for(k in oRef)if(k!=='__plain'&&keys.indexOf(k)<0)keys.push(k);
+  for(k in o)if(k!=='__plain'&&keys.indexOf(k)<0)keys.push(k);
+  var parts=[];
+  for(i=0;i<keys.length;i++){
+    var kk=keys[i],name=kk==='__plain'?'Zikir':esc(kk);
+    if(state.turF&&state.turF[kk])name+=' '+esc(state.turF[kk]);
+    parts.push(name+' '+cVal(ozCount(o,kk),ozCount(oRef||{},kk)));
+  }
+  if(!parts.length)parts.push('Zikir 0');
+  return parts.join(', ');
 }
 function tcL(t){return '<span style="color:'+state.ozTc+'">'+t+'</span>';}
-function rCmp(cur,prev){
+function cVal(cur,prev){
+  var s=fmt(cur);
+  if(cur>prev)return '<span style="color:#4caf50;font-weight:600">'+s+'</span>';
+  if(cur<prev)return '<span style="color:var(--red);font-weight:600">'+s+'</span>';
+  return s;
+}
+function rOran(cur,prev){
   if(!prev)return '';
   var pct=Math.round((cur-prev)/prev*100);
-  if(pct>0)return ' <span style="color:#4caf50;font-weight:600">· %'+pct+' artış</span>';
-  if(pct<0)return ' <span style="color:var(--red);font-weight:600">· %'+(-pct)+' düşüş</span>';
-  return ' · değişim yok';
+  if(pct>0)return '<span style="color:#4caf50;font-weight:600">R %'+pct+' arttı</span>';
+  if(pct<0)return '<span style="color:var(--red);font-weight:600">R %'+(-pct)+' düştü</span>';
+  return 'R %0';
+}
+function oranLine(o0,o1,rCur,rPrev){
+  var a=ozSeries(o0,o1),r=rOran(rCur,rPrev);
+  if(r)a=a?a+', '+r:r;
+  return a;
 }
 function gunVeri(d){for(var i=0;i<state.ziks.length;i++){var L=state.ziks[i].logs;for(var j=0;j<L.length;j++)if(dnumOfTs(L[j][0])===d&&L[j][1]!==0)return true;}return false;}
 function ozetHtml(){
@@ -404,25 +422,25 @@ function ozetHtml(){
   var oY1,oY0;
   if(yOk){oY1=turCounts(t0-yN,t0-1);oY0=turCounts(pys,ys-1);}
   else{oY1={};oY0={};}
-  var sG=ozSeries(oG0,oG1),sH=ozSeries(oH0,oH1),sA=ozSeries(oA0,oA1),sY=ozSeries(oY0,oY1);
+  var sG=oranLine(oG0,oG1,rOfDay(t0),rOfDay(t0-1)),sH=oranLine(oH0,oH1,rH1r,rH0r),sA=oranLine(oA0,oA1,rA1r,rA0r),sY=oranLine(oY0,oY1,rY1r,rY0r);
   var rH1r,rH0r,rA1r=0,rA0r=0,rY1r=0,rY0r=0;
   if(dow>0){rH1r=rRange(ws,t0-1);rH0r=rRange(ws-7,ws-8+dow);}
   else{rH1r=rRange(ws-7,ws-1);rH0r=rRange(ws-14,ws-8);}
   if(aOk){rA1r=rRange(t0-aN,t0-1);rA0r=rRange(pms,ms-1);}
   if(yOk){rY1r=rRange(t0-yN,t0-1);rY0r=rRange(pys,ys-1);}
   return '<div class="card" style="margin-top:8px"><b>\uD83D\uDCCA \u00d6zet</b>'
-    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+' '+ozParts(oG1)+' · '+tcL('R')+': '+fmt(rOfDay(t0))+rCmp(rOfDay(t0),rOfDay(t0-1))+'.</div>'
-    +'<div style="font-style:italic">'+tcL('D\u00fcn')+' '+ozParts(oG0)+' · '+tcL('R')+': '+fmt(rOfDay(t0-1))+'.</div>'
-    +(sG?'<div style="margin-top:4px">'+sG+'</div>':'')
-    +'<div style="margin-top:8px;font-style:italic">'+tcL('Bu hafta')+' '+ozParts(oH1)+' \u00b7 '+tcL('R')+': '+fmt(rH1r)+rCmp(rH1r,rH0r)+'.</div>'
-    +'<div style="font-style:italic">'+tcL('Ge\u00e7en hafta')+' '+ozParts(oH0)+' \u00b7 '+tcL('R')+': '+fmt(rH0r)+'.</div>'
-    +(sH?'<div>'+sH+'</div>':'')
-    +(aOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu ay')+' '+ozParts(oA1)+' \u00b7 '+tcL('R')+': '+fmt(rA1r)+rCmp(rA1r,rA0r)+'.</div>'
-    +'<div style="font-style:italic">'+tcL('Ge\u00e7en ay')+' '+ozParts(oA0)+' \u00b7 '+tcL('R')+': '+fmt(rA0r)+'.</div>':'')
-    +(sA?'<div>'+sA+'</div>':'')
-    +(yOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu y\u0131l')+' '+ozParts(oY1)+' \u00b7 '+tcL('R')+': '+fmt(rY1r)+rCmp(rY1r,rY0r)+'.</div>'
-    +'<div style="font-style:italic">'+tcL('Ge\u00e7en y\u0131l')+' '+ozParts(oY0)+' \u00b7 '+tcL('R')+': '+fmt(rY0r)+'.</div>':'')
-    +(sY?'<div>'+sY+'</div>':'')
+    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+': '+ozParts(oG1,oG0)+', '+tcL('R')+': '+cVal(rOfDay(t0),rOfDay(t0-1))+'.</div>'
+    +'<div style="font-style:italic">'+tcL('D\u00fcn')+': '+ozParts(oG0,oG1)+', '+tcL('R')+': '+cVal(rOfDay(t0-1),rOfDay(t0))+'.</div>'
+    +(sG?'<div style="margin-top:4px">'+tcL('Oran')+': '+sG+'.</div>':'')
+    +'<div style="margin-top:8px;font-style:italic">'+tcL('Bu hafta')+': '+ozParts(oH1,oH0)+', '+tcL('R')+': '+cVal(rH1r,rH0r)+'.</div>'
+    +'<div style="font-style:italic">'+tcL('Ge\u00e7en hafta')+': '+ozParts(oH0,oH1)+', '+tcL('R')+': '+cVal(rH0r,rH1r)+'.</div>'
+    +(sH?'<div style="margin-top:4px">'+tcL('Oran')+': '+sH+'.</div>':'')
+    +(aOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu ay')+': '+ozParts(oA1,oA0)+', '+tcL('R')+': '+cVal(rA1r,rA0r)+'.</div>'
+    +'<div style="font-style:italic">'+tcL('Ge\u00e7en ay')+': '+ozParts(oA0,oA1)+', '+tcL('R')+': '+cVal(rA0r,rA1r)+'.</div>':'')
+    +(sA?'<div style="margin-top:4px">'+tcL('Oran')+': '+sA+'.</div>':'')
+    +(yOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu y\u0131l')+': '+ozParts(oY1,oY0)+', '+tcL('R')+': '+cVal(rY1r,rY0r)+'.</div>'
+    +'<div style="font-style:italic">'+tcL('Ge\u00e7en y\u0131l')+': '+ozParts(oY0,oY1)+', '+tcL('R')+': '+cVal(rY0r,rY1r)+'.</div>':'')
+    +(sY?'<div style="margin-top:4px">'+tcL('Oran')+': '+sY+'.</div>':'')
     +'</div>';
 }
 function renderHome(){
