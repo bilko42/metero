@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.84</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.85</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -411,7 +411,7 @@ function ozetHtml(){
   if(aOk){rA1r=rRange(t0-aN,t0-1);rA0r=rRange(pms,ms-1);}
   if(yOk){rY1r=rRange(t0-yN,t0-1);rY0r=rRange(pys,ys-1);}
   return '<div class="card" style="margin-top:8px"><b>\uD83D\uDCCA \u00d6zet</b>'
-    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+' '+ozParts(oG1)+' · '+tcL('R')+': '+fmt(rOfDay(t0))+'.</div>'
+    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+' '+ozParts(oG1)+' · '+tcL('R')+': '+fmt(rOfDay(t0))+rCmp(rOfDay(t0),rOfDay(t0-1))+'.</div>'
     +'<div style="font-style:italic">'+tcL('D\u00fcn')+' '+ozParts(oG0)+' · '+tcL('R')+': '+fmt(rOfDay(t0-1))+'.</div>'
     +(sG?'<div style="margin-top:4px">'+sG+'</div>':'')
     +'<div style="margin-top:8px;font-style:italic">'+tcL('Bu hafta')+' '+ozParts(oH1)+' \u00b7 '+tcL('R')+': '+fmt(rH1r)+rCmp(rH1r,rH0r)+'.</div>'
