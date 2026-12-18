@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.81</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.82</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -425,9 +425,7 @@ function ozetHtml(){
 function renderHome(){
   var el=$('s-home');if(!el)return;
   var uyar=uyarHtml();
-  var t0=dnumToday();
-  var rl='<div class="card" style="margin-bottom:8px"><b>R: '+fmt(Math.max(0,rOfDay(t0)))+'</b> <span class="mut" style="font-size:.8rem">· dün '+fmt(Math.max(0,rOfDay(t0-1)))+'</span></div>';
-  el.innerHTML=rl+uyar+(ozA?ozetHtml():'');
+  el.innerHTML=uyar+(ozA?ozetHtml():'');
 }
 function renderNav(){
   var hb=$('hBack'),hf=$('hFwd');
