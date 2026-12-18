@@ -358,8 +358,8 @@ function ozSeries(o0,o1){
     if(!c&&!p)continue;
     if(!p)continue;
     var pct=Math.round((c-p)/p*100);
-    if(pct>0)segs.push('<span style="color:#4caf50;font-weight:600">'+name+' %'+pct+' arttı</span>');
-    else if(pct<0)segs.push('<span style="color:var(--red);font-weight:600">'+name+' %'+(-pct)+' düştü</span>');
+    if(pct>0)segs.push(name+' <span style="color:#4caf50;font-weight:600">%'+pct+'</span> arttı');
+    else if(pct<0)segs.push(name+' <span style="color:var(--red);font-weight:600">%'+(-pct)+'</span> düştü');
     else segs.push(name+' %0');
   }
   return segs.join(', ');
@@ -388,8 +388,8 @@ function cVal(cur,prev){
 function rOran(cur,prev){
   if(!prev)return '';
   var pct=Math.round((cur-prev)/prev*100);
-  if(pct>0)return '<span style="color:#4caf50;font-weight:600">R %'+pct+' arttı</span>';
-  if(pct<0)return '<span style="color:var(--red);font-weight:600">R %'+(-pct)+' düştü</span>';
+  if(pct>0)return 'R <span style="color:#4caf50;font-weight:600">%'+pct+'</span> arttı';
+  if(pct<0)return 'R <span style="color:var(--red);font-weight:600">%'+(-pct)+'</span> düştü';
   return 'R %0';
 }
 function oranLine(o0,o1,rCur,rPrev){
