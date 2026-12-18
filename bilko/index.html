@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.80</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.81</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -411,20 +411,15 @@ function ozetHtml(){
   if(aOk){rA1r=rRange(t0-aN,t0-1);rA0r=rRange(pms,ms-1);}
   if(yOk){rY1r=rRange(t0-yN,t0-1);rY0r=rRange(pys,ys-1);}
   return '<div class="card" style="margin-top:8px"><b>\uD83D\uDCCA \u00d6zet</b>'
-    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+' '+ozParts(oG1)+'.</div>'
-    +'<div style="font-style:italic">'+tcL('D\u00fcn')+' '+ozParts(oG0)+'.</div>'
+    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+' '+ozParts(oG1)+' · '+tcL('R')+': '+fmt(rOfDay(t0))+'.</div>'
+    +'<div style="font-style:italic">'+tcL('D\u00fcn')+' '+ozParts(oG0)+' · '+tcL('R')+': '+fmt(rOfDay(t0-1))+'.</div>'
     +(sG?'<div style="margin-top:4px">'+sG+'</div>':'')
-    +'<div style="margin-top:8px;font-style:italic">'+tcL('Bu hafta')+' '+ozParts(oH1)+' \u00b7 '+tcL('Ge\u00e7en hafta')+' '+ozParts(oH0)+'</div>'
+    +'<div style="margin-top:8px;font-style:italic">'+tcL('Bu hafta')+' '+ozParts(oH1)+' \u00b7 '+tcL('Ge\u00e7en hafta')+' '+ozParts(oH0)+' \u00b7 '+tcL('R')+': '+fmt(rH1r)+' / '+fmt(rH0r)+rCmp(rH1r,rH0r)+'</div>'
     +(sH?'<div>'+sH+'</div>':'')
-    +(aOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu ay')+' '+ozParts(oA1)+' \u00b7 '+tcL('Ge\u00e7en ay')+' '+ozParts(oA0)+'</div>':'')
+    +(aOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu ay')+' '+ozParts(oA1)+' \u00b7 '+tcL('Ge\u00e7en ay')+' '+ozParts(oA0)+' \u00b7 '+tcL('R')+': '+fmt(rA1r)+' / '+fmt(rA0r)+rCmp(rA1r,rA0r)+'</div>':'')
     +(sA?'<div>'+sA+'</div>':'')
-    +(yOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu y\u0131l')+' '+ozParts(oY1)+' \u00b7 '+tcL('Ge\u00e7en y\u0131l')+' '+ozParts(oY0)+'</div>':'')
+    +(yOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu y\u0131l')+' '+ozParts(oY1)+' \u00b7 '+tcL('Ge\u00e7en y\u0131l')+' '+ozParts(oY0)+' \u00b7 '+tcL('R')+': '+fmt(rY1r)+' / '+fmt(rY0r)+rCmp(rY1r,rY0r)+'</div>':'')
     +(sY?'<div>'+sY+'</div>':'')
-    +'<div style="margin-top:10px"><b>🧮 R</b></div>'
-    +'<div style="font-style:italic">Bugün R: '+fmt(rOfDay(t0))+' · Dün: '+fmt(rOfDay(t0-1))+rCmp(rOfDay(t0),rOfDay(t0-1))+'</div>'
-    +'<div style="font-style:italic">Bu hafta R: '+fmt(rH1r)+' · Geçen hafta: '+fmt(rH0r)+rCmp(rH1r,rH0r)+'</div>'
-    +(aOk?'<div style="font-style:italic">Bu ay R: '+fmt(rA1r)+' · Geçen ay: '+fmt(rA0r)+rCmp(rA1r,rA0r)+'</div>':'')
-    +(yOk?'<div style="font-style:italic">Bu yıl R: '+fmt(rY1r)+' · Geçen yıl: '+fmt(rY0r)+rCmp(rY1r,rY0r)+'</div>':'')
     +'</div>';
 }
 function renderHome(){
@@ -461,7 +456,7 @@ function fmtDay(n){var d=numToDate(n);return ('0'+d.getDate()).slice(-2)+'.'+('0
 function fmtDayY(n){var d=numToDate(n);return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();}
 function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(m2)return dnum(+m2[3],+m2[2]-1,+m2[1]);var p=String(v).split('-');if(p.length!==3)return null;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d||m<1||m>12||d<1||d>31)return null;return dnum(y,m-1,d);}
 
-function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,r:o.r||1,base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
+function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,r:(o.r===undefined?1:o.r),base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
   return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,bakAsk:0,uyrT:0,turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
@@ -474,7 +469,7 @@ function normState(s){
     if(!d||!d.name)continue;
     z.push({
       id:String(d.id||uid()),name:String(d.name).slice(0,80),
-      goal:Math.max(0,+d.goal||0),r:Math.max(1,+d.r||1),base:Math.max(0,+d.base||0),
+      goal:Math.max(0,+d.goal||0),r:(function(){var v=+d.r;return isNaN(v)?1:Math.max(0,v);})(),base:Math.max(0,+d.base||0),
       logs:Array.isArray(d.logs)?d.logs.filter(function(l){return l&&isFinite(+l[0])&&isFinite(+l[1]);}).map(function(l){return[+l[0],+l[1]];}) : [],
       created:+d.created||Date.now(),bit:Math.max(0,+d.bit||0),hd:d.hd?1:0,tt:d.tt?1:0,tur:String(d.tur||'').slice(0,30)
     });
@@ -551,7 +546,7 @@ function azalmaVar(z){var t=dnumToday(),s=Math.max(0,z.base||0);for(var i=0;i<z.
 function azaltMsg(z){return '"'+z.name+'" 1 azaltılacak: '+fmt(count(z))+' → '+fmt(count(z)-1)+'. Emin misiniz?';}
 function todayCount(z){var n=dnumToday(),s=0;for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])===n)s+=z.logs[i][1];return Math.max(0,s);}
 function daySum(z,d){var s=0;for(var i=0;i<z.logs.length;i++)if(dnumOfTs(z.logs[i][0])===d)s+=z.logs[i][1];return s;}
-function rOfDay(d){var s=0;for(var i=0;i<state.ziks.length;i++)s+=daySum(state.ziks[i],d)*(state.ziks[i].r||1);return s;}
+function rOfDay(d){var s=0;for(var i=0;i<state.ziks.length;i++)s+=daySum(state.ziks[i],d)*(state.ziks[i].r===0?0:(state.ziks[i].r||1));return s;}
 function rRange(a,b){var s=0;for(var d=a;d<=b;d++)s+=rOfDay(d);return s;}
 function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
 function logCount(z){return z.logs.length;}
@@ -1236,7 +1231,7 @@ function renderList(){
   for(var i=0;i<arr.length;i++){
     var z=arr[i],c=count(z),lf=state.lf||{};
     var sp=[];
-    sp.push('R'+(z.r||1));
+    sp.push('R'+(z.r===0?0:(z.r||1)));
     if(lf.sub!==0&&!z.goal&&z.base>0)sp.push('Tarihsiz geçmiş '+fmt(z.base));
     if(lf.plan!==0&&z.goal>0&&c<z.goal){var bt=zikirBitis(z),t0=dnumToday();if(bt>t0)sp.push('📅 günde ~'+fmt(Math.ceil((z.goal-c)/Math.max(1,gunSayisi(z,t0,bt)))));}
     var sub=sp.join(' · ');
@@ -1426,7 +1421,7 @@ function editZikDlg(z){
     +'<div style="font-weight:600;margin-bottom:10px">✏️ Düzenle</div>'
     +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Zikir adı</label><input id="ezName" type="text" maxlength="60" value="'+esc(z.name)+'" style="width:100%;margin-bottom:8px">'
     +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Hedef (boş = hedefsiz)</label><input id="ezGoal" type="number" min="0" inputmode="numeric" value="'+(z.goal>0?z.goal:'')+'" placeholder="örn. 99" style="width:100%;margin-bottom:8px">'
-    +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">R değeri</label><input id="ezR" type="number" min="1" inputmode="numeric" value="'+(z.r||1)+'" style="width:100%;margin-bottom:8px">'
+    +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">R değeri</label><input id="ezR" type="number" min="0" inputmode="numeric" value="'+(z.r===0?0:(z.r||1))+'" style="width:100%;margin-bottom:8px">'
     +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Bitiş tarihi (boş = tarihsiz)</label><input id="ezBit" type="date" value="'+(z.bit?ymdOf(z.bit):'')+'" style="width:100%;margin-bottom:10px">'
     +'<div style="display:flex;gap:8px"><button id="ezNo" class="btn ghost" style="flex:1;margin:0" type="button">İptal</button><button id="ezOk" class="btn" style="flex:1;margin:0" type="button">Kaydet</button></div></div>';
   document.body.appendChild(ov);
@@ -1440,7 +1435,7 @@ function editZikDlg(z){
     var bd=parseYmd(ov.querySelector('#ezBit').value||'');
     if(nm)z.name=nm;
     z.goal=isNaN(g)||g<0?0:g;
-    z.r=isNaN(rv)||rv<1?1:rv;
+    z.r=isNaN(rv)||rv<0?0:rv;
     z.bit=bd===null?0:bd;
     close();save();render();toast('Kaydedildi ✓');
   });
