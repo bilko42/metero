@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.79</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.80</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -372,6 +372,13 @@ function ozParts(o){
   return parts.join(' ');
 }
 function tcL(t){return '<span style="color:'+state.ozTc+'">'+t+'</span>';}
+function rCmp(cur,prev){
+  if(!prev)return '';
+  var pct=Math.round((cur-prev)/prev*100);
+  if(pct>0)return ' <span style="color:#4caf50;font-weight:600">· %'+pct+' artış</span>';
+  if(pct<0)return ' <span style="color:var(--red);font-weight:600">· %'+(-pct)+' düşüş</span>';
+  return ' · değişim yok';
+}
 function gunVeri(d){for(var i=0;i<state.ziks.length;i++){var L=state.ziks[i].logs;for(var j=0;j<L.length;j++)if(dnumOfTs(L[j][0])===d&&L[j][1]!==0)return true;}return false;}
 function ozetHtml(){
   var t0=dnumToday();
@@ -414,10 +421,10 @@ function ozetHtml(){
     +(yOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu y\u0131l')+' '+ozParts(oY1)+' \u00b7 '+tcL('Ge\u00e7en y\u0131l')+' '+ozParts(oY0)+'</div>':'')
     +(sY?'<div>'+sY+'</div>':'')
     +'<div style="margin-top:10px"><b>🧮 R</b></div>'
-    +'<div style="font-style:italic">Bugün R: '+fmt(rOfDay(t0))+' · Dün: '+fmt(rOfDay(t0-1))+'</div>'
-    +'<div style="font-style:italic">Bu hafta R: '+fmt(rH1r)+' · Geçen hafta: '+fmt(rH0r)+'</div>'
-    +(aOk?'<div style="font-style:italic">Bu ay R: '+fmt(rA1r)+' · Geçen ay: '+fmt(rA0r)+'</div>':'')
-    +(yOk?'<div style="font-style:italic">Bu yıl R: '+fmt(rY1r)+' · Geçen yıl: '+fmt(rY0r)+'</div>':'')
+    +'<div style="font-style:italic">Bugün R: '+fmt(rOfDay(t0))+' · Dün: '+fmt(rOfDay(t0-1))+rCmp(rOfDay(t0),rOfDay(t0-1))+'</div>'
+    +'<div style="font-style:italic">Bu hafta R: '+fmt(rH1r)+' · Geçen hafta: '+fmt(rH0r)+rCmp(rH1r,rH0r)+'</div>'
+    +(aOk?'<div style="font-style:italic">Bu ay R: '+fmt(rA1r)+' · Geçen ay: '+fmt(rA0r)+rCmp(rA1r,rA0r)+'</div>':'')
+    +(yOk?'<div style="font-style:italic">Bu yıl R: '+fmt(rY1r)+' · Geçen yıl: '+fmt(rY0r)+rCmp(rY1r,rY0r)+'</div>':'')
     +'</div>';
 }
 function renderHome(){
