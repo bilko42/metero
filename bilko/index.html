@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.89</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.90</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1367,9 +1367,10 @@ function renderEkle(){
     +'<label>Tür (isteğe bağlı)</label><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'
     +(function(){var tc='<button class="chip'+(ekleTur===''?' on':'')+'" data-act="ekletur" data-tur="" type="button"'+(ekleTur===''?' style="background:var(--acc);color:#fff"':'')+'>Zikir</button>';
       for(var t2=0;t2<state.turlar.length;t2++){var tn=state.turlar[t2];tc+='<button class="chip'+(ekleTur===tn?' on':'')+'" data-act="ekletur" data-tur="'+esc(tn)+'" type="button"'+(ekleTur===tn?' style="background:var(--acc);color:#fff"':'')+'>'+esc(tn)+'</button>';}
-      if(!state.turlar.length)tc+='<span class="mut" style="font-size:.78rem;align-self:center">Tür eklemek için M menü → Türler</span>';
+      if(!state.turlar.length)tc+='<span class="mut" style="font-size:.78rem;align-self:center">Aşağıdan yeni tür ekleyebilirsin</span>';
       return tc;})()
     +'</div>'
+    +'<div class="row" style="margin:0 0 8px"><input type="text" id="turQInp" maxlength="20" placeholder="yeni tür ekle, örn. Borç" style="flex:1"><button class="btn" data-act="turaddq" type="button">Ekle</button></div>'
     +'<label>Hedef (isteğe bağlı)</label><input type="number" id="fGoal" min="1" placeholder="örn. 99">'
     +'<label>Geçmiş okuma yükle (isteğe bağlı)</label>'
     +'<div class="row"><label style="margin:0;display:flex;align-items:center;gap:6px;flex:1"><input type="radio" name="gm" value="tarih" checked>Tarihli</label>'
@@ -1441,12 +1442,33 @@ function editZikDlg(z){
     +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Zikir adı</label><input id="ezName" type="text" maxlength="60" value="'+esc(z.name)+'" style="width:100%;margin-bottom:8px">'
     +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Hedef (boş = hedefsiz)</label><input id="ezGoal" type="number" min="0" inputmode="numeric" value="'+(z.goal>0?z.goal:'')+'" placeholder="örn. 99" style="width:100%;margin-bottom:8px">'
     +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">R değeri</label><input id="ezR" type="number" min="0" inputmode="numeric" value="'+(z.r===0?0:(z.r||1))+'" style="width:100%;margin-bottom:8px">'
+    +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Tür</label><div id="ezTurRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>'
+    +'<div class="row" style="margin-bottom:8px"><input id="ezTurNew" type="text" maxlength="20" placeholder="yeni tür ekle" style="flex:1"><button id="ezTurAdd" class="btn" style="margin:0" type="button">Ekle</button></div>'
     +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Bitiş tarihi (boş = tarihsiz)</label><input id="ezBit" type="date" value="'+(z.bit?ymdOf(z.bit):'')+'" style="width:100%;margin-bottom:10px">'
     +'<div style="display:flex;gap:8px"><button id="ezNo" class="btn ghost" style="flex:1;margin:0" type="button">İptal</button><button id="ezOk" class="btn" style="flex:1;margin:0" type="button">Kaydet</button></div></div>';
   document.body.appendChild(ov);
   function close(){if(ov.parentNode)ov.parentNode.removeChild(ov);}
   ov.querySelector('#ezNo').addEventListener('click',close);
   ov.addEventListener('click',function(e){if(e.target===ov)close();});
+  var selTur=z.tur||'';
+  function drawTur(){
+    var row=ov.querySelector('#ezTurRow');row.innerHTML='';
+    function chip(label,val){
+      var b=document.createElement('button');b.className='chip'+(selTur===val?' on':'');b.type='button';b.textContent=label;
+      if(selTur===val)b.style.cssText='background:var(--acc);color:#fff';
+      b.addEventListener('click',function(){selTur=val;drawTur();});
+      row.appendChild(b);
+    }
+    chip('Zikir','');
+    for(var i=0;i<state.turlar.length;i++)chip(state.turlar[i],state.turlar[i]);
+  }
+  drawTur();
+  ov.querySelector('#ezTurAdd').addEventListener('click',function(){
+    var tv=String(ov.querySelector('#ezTurNew').value||'').replace(/^\s+|\s+$/g,'').slice(0,20);
+    if(!tv)return;
+    if(state.turlar.indexOf(tv)<0&&state.turlar.length<12)state.turlar.push(tv);
+    selTur=tv;ov.querySelector('#ezTurNew').value='';save();drawTur();
+  });
   ov.querySelector('#ezOk').addEventListener('click',function(){
     var nm=String(ov.querySelector('#ezName').value||'').replace(/^\s+|\s+$/g,'').slice(0,60);
     var g=parseInt(ov.querySelector('#ezGoal').value,10);
@@ -1455,6 +1477,7 @@ function editZikDlg(z){
     if(nm)z.name=nm;
     z.goal=isNaN(g)||g<0?0:g;
     z.r=isNaN(rv)||rv<0?0:rv;
+    z.tur=selTur;
     z.bit=bd===null?0:bd;
     close();save();render();toast('Kaydedildi ✓');
   });
@@ -1636,6 +1659,7 @@ function doAct(el){
   else if(act==='turdel'){var tdv=el.getAttribute('data-tur')||'';if(confirm('"'+tdv+'" t\u00fcr\u00fc silinsin mi? Bu t\u00fcrdeki zikirler normal zikir say\u0131l\u0131r.')){state.turlar=state.turlar.filter(function(t){return t!==tdv;});for(var zi=0;zi<state.ziks.length;zi++)if(state.ziks[zi].tur===tdv)state.ziks[zi].tur='';save();render();}}
   else if(act==='zetur'){var zz=zikById(id);if(zz){zz.tur=el.getAttribute('data-tur')||'';save();render();}}
   else if(act==='ekletur'){ekleTur=el.getAttribute('data-tur')||'';renderEkle();}
+  else if(act==='turaddq'){var tqv=($('turQInp')?$('turQInp').value:'').replace(/^\s+|\s+$/g,'');if(tqv){if(state.turlar.indexOf(tqv)<0&&state.turlar.length<12)state.turlar.push(tqv);ekleTur=tqv;save();}renderEkle();}
   else if(act==='rplus'&&z){askNotif();if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};var kp=keepListPos(z.id);addLog(z,1);render();if(kp)kp();}
   else if(act==='rminus'&&z){var kp2=keepListPos(z.id);if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();if(kp2)kp2();}
   else if(act==='azalt'&&z){if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);}render();}
