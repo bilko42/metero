@@ -184,7 +184,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.78</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.79</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -398,6 +398,11 @@ function ozetHtml(){
   if(yOk){oY1=turCounts(t0-yN,t0-1);oY0=turCounts(pys,ys-1);}
   else{oY1={};oY0={};}
   var sG=ozSeries(oG0,oG1),sH=ozSeries(oH0,oH1),sA=ozSeries(oA0,oA1),sY=ozSeries(oY0,oY1);
+  var rH1r,rH0r,rA1r=0,rA0r=0,rY1r=0,rY0r=0;
+  if(dow>0){rH1r=rRange(ws,t0-1);rH0r=rRange(ws-7,ws-8+dow);}
+  else{rH1r=rRange(ws-7,ws-1);rH0r=rRange(ws-14,ws-8);}
+  if(aOk){rA1r=rRange(t0-aN,t0-1);rA0r=rRange(pms,ms-1);}
+  if(yOk){rY1r=rRange(t0-yN,t0-1);rY0r=rRange(pys,ys-1);}
   return '<div class="card" style="margin-top:8px"><b>\uD83D\uDCCA \u00d6zet</b>'
     +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+' '+ozParts(oG1)+'.</div>'
     +'<div style="font-style:italic">'+tcL('D\u00fcn')+' '+ozParts(oG0)+'.</div>'
@@ -410,9 +415,9 @@ function ozetHtml(){
     +(sY?'<div>'+sY+'</div>':'')
     +'<div style="margin-top:10px"><b>🧮 R</b></div>'
     +'<div style="font-style:italic">Bugün R: '+fmt(rOfDay(t0))+' · Dün: '+fmt(rOfDay(t0-1))+'</div>'
-    +'<div style="font-style:italic">Bu hafta R: '+fmt(rRange(ws,t0))+' · Geçen hafta: '+fmt(rRange(ws-7,ws-1))+'</div>'
-    +'<div style="font-style:italic">Bu ay R: '+fmt(rRange(ms,t0))+' · Geçen ay: '+fmt(rRange(pms,ms-1))+'</div>'
-    +'<div style="font-style:italic">Bu yıl R: '+fmt(rRange(ys,t0))+' · Geçen yıl: '+fmt(rRange(pys,ys-1))+'</div>'
+    +'<div style="font-style:italic">Bu hafta R: '+fmt(rH1r)+' · Geçen hafta: '+fmt(rH0r)+'</div>'
+    +(aOk?'<div style="font-style:italic">Bu ay R: '+fmt(rA1r)+' · Geçen ay: '+fmt(rA0r)+'</div>':'')
+    +(yOk?'<div style="font-style:italic">Bu yıl R: '+fmt(rY1r)+' · Geçen yıl: '+fmt(rY0r)+'</div>':'')
     +'</div>';
 }
 function renderHome(){
