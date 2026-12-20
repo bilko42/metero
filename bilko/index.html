@@ -130,6 +130,7 @@ html.light .pbar{background:rgba(0,0,0,.1)}
 .big:active{transform:scale(.94)}
 .big .lbl{display:block;font-size:.75rem;font-weight:500;opacity:.8;margin-top:6px}
 .tbox{text-align:center;padding:12px;border:1px dashed var(--line);border-radius:14px;margin:12px 0}
+.hr{border:0;border-top:1px solid var(--line);margin:10px 0;padding:0}
 .tbox .t{font-size:1.875rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
 .tbox .s{font-size:.75rem;color:var(--mut);margin-top:4px;min-height:16px}
 .stabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}
@@ -184,14 +185,13 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.91</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.92</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
     <div style="display:flex;gap:6px;justify-content:center;margin:2px 0 8px"><span class="msil" data-sil="kabe"></span><span class="msil" data-sil="aksa"></span><span class="msil" data-sil="ayasofya"></span></div>
     <button data-act="tab" data-tab="list" type="button"><span class="ic">📿</span>Zikirler</button>
     <button data-act="tab" data-tab="sayac" type="button"><span class="ic">👆</span>Sayaç</button>
-    <button data-act="tab" data-tab="ekle" type="button"><span class="ic">➕</span>Ekle</button>
     <button data-act="tab" data-tab="yedek" type="button"><span class="ic">☁️</span>Yedek</button>
     <button data-act="tab" data-tab="ayar" type="button"><span class="ic">⚙️</span>Ayarlar</button>
     <button data-act="tab" data-tab="esma" type="button"><span class="ic">📿</span>Esmaül Hüsna</button>
@@ -244,7 +244,7 @@ var DN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 
 var state=null;
 var sess={id:null,startTs:0};
-var mOpen=false,hist=[],hp=-1,turOpen=false,lfOpen=false,ozA=false,ekleTur='';
+var mOpen=false,hist=[],hp=-1,ozA=false,ekleTur='';
 var ayOpen={tur:false,lf:false,bk:false,okb:false},mdrag=null;
 function pushHist(){
   var v={tab:state.tab,active:state.active};
@@ -444,20 +444,19 @@ function ozetHtml(){
     +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+': '+ozParts(oG1,oG0)+', '+'R: '+cVal(rOfDay(t0),rOfDay(t0-1))+(rOfDay(t0)>=20?' \u00b7 <span style="color:#4caf50">\u2713 ba\u015far\u0131l\u0131</span>':' \u00b7 <span style="color:var(--red)">\u2717 ba\u015far\u0131s\u0131z</span>')+'.</div>'
     +'<div style="font-style:italic">'+tcL('D\u00fcn')+': '+ozParts(oG0,oG1)+', '+'R: '+cVal(rOfDay(t0-1),rOfDay(t0))+'.</div>'
     +(sG?'<div style="margin-top:4px">'+tcL('Oran')+': '+sG+'.</div>':'')
-    +'<div style="margin-top:8px;font-style:italic">'+tcL('Bu hafta')+': '+ozParts(oH1,oH0)+', '+'R: '+cVal(rH1r,rH0r)+'.</div>'
+    +'<div style="margin-top:8px;font-style:italic;border-top:1px solid var(--line);padding-top:8px">'+tcL('Bu hafta')+': '+ozParts(oH1,oH0)+', '+'R: '+cVal(rH1r,rH0r)+'.</div>'
     +'<div style="font-style:italic">'+tcL('Ge\u00e7en hafta')+': '+ozParts(oH0,oH1)+', '+'R: '+cVal(rH0r,rH1r)+'.</div>'
     +(sH?'<div style="margin-top:4px">'+tcL('Oran')+': '+sH+'.</div>':'')
-    +(aOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu ay')+': '+ozParts(oA1,oA0)+', '+'R: '+cVal(rA1r,rA0r)+'.</div>'
+    +(aOk?'<div style="margin-top:8px;font-style:italic;border-top:1px solid var(--line);padding-top:8px">'+tcL('Bu ay')+': '+ozParts(oA1,oA0)+', '+'R: '+cVal(rA1r,rA0r)+'.</div>'
     +'<div style="font-style:italic">'+tcL('Ge\u00e7en ay')+': '+ozParts(oA0,oA1)+', '+'R: '+cVal(rA0r,rA1r)+'.</div>':'')
     +(sA?'<div style="margin-top:4px">'+tcL('Oran')+': '+sA+'.</div>':'')
-    +(yOk?'<div style="margin-top:6px;font-style:italic">'+tcL('Bu y\u0131l')+': '+ozParts(oY1,oY0)+', '+'R: '+cVal(rY1r,rY0r)+'.</div>'
+    +(yOk?'<div style="margin-top:8px;font-style:italic;border-top:1px solid var(--line);padding-top:8px">'+tcL('Bu y\u0131l')+': '+ozParts(oY1,oY0)+', '+'R: '+cVal(rY1r,rY0r)+'.</div>'
     +'<div style="font-style:italic">'+tcL('Ge\u00e7en y\u0131l')+': '+ozParts(oY0,oY1)+', '+'R: '+cVal(rY0r,rY1r)+'.</div>':'')
     +(sY?'<div style="margin-top:4px">'+tcL('Oran')+': '+sY+'.</div>':'')
-    +'<div style="margin-top:6px">'+tcL('Son 30 g\u00fcn')+': <span style="color:#4caf50">'+fmt(s30)+' ba\u015far\u0131l\u0131</span> \u00b7 <span style="color:var(--red)">'+fmt(f30)+' ba\u015far\u0131s\u0131z</span> g\u00fcn.</div>'
+    +'<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">'+tcL('Son 30 g\u00fcn')+': <span style="color:#4caf50">'+fmt(s30)+' ba\u015far\u0131l\u0131</span> \u00b7 <span style="color:var(--red)">'+fmt(f30)+' ba\u015far\u0131s\u0131z</span> g\u00fcn.</div>'
     +(okb?'<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><b>\u23F3 Okunmayanlar</b>'+okb+'</div>':'')
     +(kc>0?'<div style="margin-top:8px;font-style:italic"><b>Kalan bor\u00e7:</b> '+fmt(kc)+' zikir \u00b7 R: '+fmt(kr)+'.</div>':'')
-    +(bakD>=t0?'<div style="margin-top:8px;font-style:italic">💾 Son yedek: bug\u00fcn al\u0131nd\u0131 \u2713 <button class="btn ghost" data-act="bakmail" type="button" style="margin-left:6px;padding:2px 10px;font-size:.78rem">📧 Yedekle</button></div>'
-    :'<div style="margin-top:8px;font-style:italic;font-weight:600;color:'+(bakD>0?'var(--gold)':'var(--red)')+'">⚠ Son yedek: '+(bakD>0?fmtDay(bakD):'hi\u00e7 al\u0131nmad\u0131')+' \u2014 bug\u00fcn yedek almad\u0131n\u0131z <button class="btn gold" data-act="bakmail" type="button" style="margin-left:6px;padding:2px 10px;font-size:.78rem">📧 Gmail ile Yedekle</button></div>')
+    +(bakD<t0?'<div style="margin-top:8px;font-style:italic;font-weight:600;color:'+(bakD>0?'var(--gold)':'var(--red)')+'">⚠ Son yedek: '+(bakD>0?fmtDay(bakD):'hi\u00e7 al\u0131nmad\u0131')+' \u2014 bug\u00fcn yedek almad\u0131n\u0131z <button class="btn gold" data-act="bakmail" type="button" style="margin-left:6px;padding:2px 10px;font-size:.78rem">📧 Gmail ile Yedekle</button></div>':'')
     +'</div>';
 }
 function renderHome(){
@@ -495,7 +494,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,r:(o.r===undefined?1:o.r),base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,bakAsk:0,uyrT:0,okbStart:0,menuOrder:[],turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,bakAsk:0,ozOn:0,uyrT:0,okbStart:0,menuOrder:[],turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -531,6 +530,7 @@ function normState(s){
     bkOn:(s.bkOn===1||s.bkOn==='1')?1:0,
     bkMin:(function(){var n=parseInt(s.bkMin,10);if(isNaN(n)||n<1)n=1;return Math.min(120,n);})(),
     bakAsk:Math.max(0,+s.bakAsk||0),
+    ozOn:(s.ozOn===1||s.ozOn==='1')?1:0,
     uyrT:Math.max(0,+s.uyrT||0),
     okbStart:Math.max(0,+s.okbStart||0),
     menuOrder:Array.isArray(s.menuOrder)?s.menuOrder.filter(function(t){return typeof t==='string';}).slice(0,12):[],
@@ -1203,17 +1203,16 @@ function renderMenu(){
   var bl=$('bkLbl');if(bl)bl.textContent='Göz kırpma hatırlatıcı: '+(state.bkOn===1?'Açık':'Kapalı');
   var bb=$('bkBox');
   if(bb){
-    bb.style.display=state.bkOn===1?'block':'none';
+    bb.style.display=ayOpen.bk?'block':'none';
     if(state.bkOn===1){
       bb.innerHTML='<label style="font-size:.78rem">Her kaç dakikada bir? (1\u2013120)</label>'
         +'<input type="number" id="bkMinInp" min="1" max="120" value="'+(state.bkMin||1)+'" data-ch="bkmin" style="margin-top:4px">'
         +'<div class="mut" style="font-size:.75rem;margin-top:6px">Süre dolunca ekran bir göz kırpma gibi kararır ve \u201cGöz kırpmayı unutmayın\u201d yazar, sonra tekrar açılır.</div>';
-    } else bb.innerHTML='';
+    } else bb.innerHTML='<div class="mut" style="font-size:.78rem">\u015eu an kapal\u0131. A\u00e7mak i\u00e7in \u00fcstteki d\u00fc\u011fmeye dokunun.</div>';
   }
   var tb=$('turBox');
   if(tb){
-    tb.style.display=turOpen?'block':'none';
-    var arw=$('turArw');if(arw)arw.textContent=turOpen?'\u25be':'\u25b8';
+    tb.style.display=ayOpen.tur?'block':'none';
     var th='';
     if(!state.turlar.length)th+='<div class="mut" style="font-size:.8rem">Hen\u00fcz t\u00fcr yok. \u00d6rn: Fiil, Al\u0131\u015fkanl\u0131k, Bor\u00e7</div>';
     else for(var ti=0;ti<state.turlar.length;ti++)th+='<span class="chip" style="display:inline-flex;align-items:center;gap:6px;margin:0 4px 4px 0">'+esc(state.turlar[ti])+(state.turF&&state.turF[state.turlar[ti]]?' <span class="mut" style="font-size:.72rem">('+esc(state.turF[state.turlar[ti]])+')</span>':'')+'<button class="dellink" data-act="turdel" data-tur="'+esc(state.turlar[ti])+'" type="button" style="padding:0 2px;color:var(--red)">\u00d7</button></span>';
@@ -1224,8 +1223,7 @@ function renderMenu(){
   }
   var lb=$('lfBox');
   if(lb){
-    lb.style.display=lfOpen?'block':'none';
-    var larw=$('lfArw');if(larw)larw.textContent=lfOpen?'\u25be':'\u25b8';
+    lb.style.display=ayOpen.lf?'block':'none';
     var LFD=[['bo','Bugün sayısı'],['top','Sayı / hedef'],['sub','Geçmiş / plan'],['plan','📅 günlük plan'],['bar','İlerleme çubuğu']];
     var lh='';
     for(var li2=0;li2<LFD.length;li2++)lh+='<span class="chip" style="display:inline-flex;align-items:center;gap:6px;margin:0 4px 4px 0"><button class="dellink" data-act="lft" data-f="'+LFD[li2][0]+'" type="button" style="padding:0 2px;color:'+(state.lf&&state.lf[LFD[li2][0]]?'#4caf50':'var(--red)')+'">'+(state.lf&&state.lf[LFD[li2][0]]?'\u2713':'\u2717')+'</button>'+LFD[li2][1]+'</span>';
@@ -1250,20 +1248,24 @@ function bnavPaint(){var b=document.querySelector('.bnav');if(!b)return;
   lastSY=y;}
 function renderAyar(){
   var el=$('s-ayar');if(!el)return;
-  function ayCard(k,icon,title,inner){
-    return '<div class="card" style="margin-top:8px"><button data-act="aytoggle" data-k="'+k+'" type="button" style="width:100%;display:flex;align-items:center;gap:8px;background:none;border:none;color:inherit;font-weight:600;padding:0;cursor:pointer;font-size:1rem">'+icon+' '+title+'<span style="margin-left:auto">'+(ayOpen[k]?'\u25be':'\u25b8')+'</span></button>'
-      +'<div style="display:'+(ayOpen[k]?'block':'none')+';margin-top:10px">'+inner+'</div></div>';
+  function ayRow(k,icon,title,inner,first){
+    return (first?'':'<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"></div>')
+      +'<button data-act="aytoggle" data-k="'+k+'" type="button" style="width:100%;display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;font-weight:600;padding:0;cursor:pointer;font-size:1rem"><span style="font-size:1.25rem">'+icon+'</span><span>'+title+'</span><span style="margin-left:auto;color:var(--mut)">'+(ayOpen[k]?'\u25be':'\u25b8')+'</span></button>'
+      +'<div style="display:'+(ayOpen[k]?'block':'none')+';margin-top:10px">'+inner+'</div>';
   }
   var okbInner='<label style="font-size:.8rem;color:var(--mut)">Okunmayan takip ba\u015flang\u0131c\u0131</label>'
     +'<input type="date" data-ch="okb" value="'+((state.okbStart||0)>0?ymdOf(state.okbStart):'')+'" style="margin-top:4px">'
     +'<div class="mut" style="font-size:.75rem;margin-top:6px">Bu tarihten itibaren 1 hafta ve \u00fczeri s\u00fcredir okunmayan zikir ve bor\u00e7lar \u00d6zet\u2019te listelenir.</div>';
-  el.innerHTML='<div class="card"><h2>\u2699\uFE0F Ayarlar</h2><div class="mut" style="font-size:.8rem;margin-top:4px">B\u00f6l\u00fcm ad\u0131na dokunun, ayar a\u00e7\u0131ls\u0131n.</div></div>'
-    +ayCard('tur','\uD83C\uDFF7','T\u00fcrler','<div id="turBox" style="width:100%"></div>')
-    +ayCard('lf','\uD83D\uDC41\uFE0F','Liste g\u00f6r\u00fcn\u00fcm\u00fc','<div id="lfBox" style="width:100%"></div>')
-    +ayCard('bk','\u23F1\uFE0F','G\u00f6z k\u0131rpma hat\u0131rlat\u0131c\u0131','<div id="bkBox" style="width:100%"></div>'
-      +'<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="sndcycle" type="button" style="margin:0"><span id="sndLbl"></span></button></div>'
-      +'<div class="row" style="margin-top:8px"><button class="btn ghost" data-act="theme" type="button" style="margin:0">\uD83C\uDF13 Tema de\u011fi\u015ftir</button></div>')
-    +ayCard('okb','\uD83D\uDCC5','Okunmayan takip ba\u015flang\u0131c\u0131',okbInner);
+  var bkInner='<div class="row"><button class="btn ghost" data-act="bktoggle" type="button" style="margin:0"><span id="bkLbl"></span></button></div>'
+    +'<div id="bkBox" style="width:100%"></div>'
+    +'<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="sndcycle" type="button" style="margin:0"><span id="sndLbl"></span></button></div>'
+    +'<div class="row" style="margin-top:8px"><button class="btn ghost" data-act="theme" type="button" style="margin:0">\uD83C\uDF13 Tema de\u011fi\u015ftir</button></div>';
+  el.innerHTML='<div class="card" style="margin-top:8px">'
+    +ayRow('tur','\uD83C\uDFF7','T\u00fcrler','<div id="turBox" style="width:100%"></div>',true)
+    +ayRow('lf','\uD83D\uDC41\uFE0F','Liste g\u00f6r\u00fcn\u00fcm\u00fc','<div id="lfBox" style="width:100%"></div>')
+    +ayRow('bk','\u23F1\uFE0F','G\u00f6z k\u0131rpma hat\u0131rlat\u0131c\u0131',bkInner)
+    +ayRow('okb','\uD83D\uDCC5','Okunmayan takip ba\u015flang\u0131c\u0131',okbInner)
+    +'</div>';
   renderMenu();
 }
 function render(){
@@ -1312,7 +1314,6 @@ function renderList(){
   for(var i=0;i<arr.length;i++){
     var z=arr[i],c=count(z),lf=state.lf||{};
     var sp=[];
-    sp.push('R'+(z.r===0?0:(z.r||1)));
     if(lf.sub!==0&&!z.goal&&z.base>0)sp.push('Tarihsiz geçmiş '+fmt(z.base));
     if(lf.plan!==0&&z.goal>0&&c<z.goal){var bt=zikirBitis(z),t0=dnumToday();if(bt>t0)sp.push('📅 günde ~'+fmt(Math.ceil((z.goal-c)/Math.max(1,gunSayisi(z,t0,bt)))));}
     var sub=sp.join(' · ');
@@ -1342,10 +1343,10 @@ function renderSayac(){
   for(var tci=0;tci<state.turlar.length;tci++)h+=turChipHtml(z,state.turlar[tci]);
   h+='</div>';
   var kpc=stageColor(z.goal>0?Math.min(100,c/z.goal*100):0);
-  h+='<div class="kpi"><div><b style="color:'+kpc+'">'+fmt(td)+'</b><span>Bugün</span></div><div><b style="color:'+kpc+'">'+fmt(c)+'</b><span>'+turLabel(z)+'</span></div>'
+  h+='<hr class="hr"><div class="kpi"><div><b style="color:'+kpc+'">'+fmt(td)+'</b><span>Bugün</span></div><div><b style="color:'+kpc+'">'+fmt(c)+'</b><span>'+turLabel(z)+'</span></div>'
     +(z.goal>0?'<div><b style="color:#26c6da">'+fmt(Math.max(0,z.goal-c))+'</b><span>Kalan</span></div>':'')
     +(z.goal>0?'<div><b>'+fmt(z.goal)+'</b><span>Hedef</span></div>':'')+'</div>'
-    +'<div class="row" style="margin-top:10px"><button class="btn gold" data-act="addopen" type="button" style="flex:1">➕ Ekle</button><button class="btn" data-act="azalt" data-id="'+z.id+'" type="button" style="flex:1">➖ Azalt</button></div>'
+    +'<hr class="hr"><div class="row" style="margin-top:10px"><button class="btn gold" data-act="addopen" type="button" style="flex:1">➕ Ekle</button><button class="btn" data-act="azalt" data-id="'+z.id+'" type="button" style="flex:1">➖ Azalt</button></div>'
     +'<div id="addFlow" style="margin-top:8px">'+addFlowHtml()+'</div>';
   if(z.goal>0&&c>=z.goal)h+='<div class="celebrate">🎉 Maşallah! Hedef tamamlandı</div>';
   if(z.goal>0)h+=progressBar(c/z.goal*100);
@@ -1734,7 +1735,7 @@ function handleClick(e){
 }
 function doAct(el){
   var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),z=id?zikById(id):null;
-  if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;ozA=false;pushHist();save();render();}
+  if(act==='tab'){var nt=el.getAttribute('data-tab');state.tab=(nt===state.tab)?'home':nt;mOpen=false;addOpen=false;addKind=null;ozA=false;state.ozOn=0;pushHist();save();render();}
   else if(act==='esmaview'){esmaView=el.getAttribute('data-v')==='sinav'?'sinav':'liste';if(esmaView==='liste'){quizStopTm();quiz=null;esmaSel=-1;}renderEsma();}
   else if(act==='bktoggle'){state.bkOn=state.bkOn===1?0:1;bkLast=Date.now();save();renderMenu();}
   else if(act==='sndcycle'){state.snd=((state.snd||0)+1)%4;save();renderMenu();}
@@ -1755,10 +1756,8 @@ function doAct(el){
   else if(act==='esmapick'){esmaSel=+el.getAttribute('data-i');renderEsma();}
   else if(act==='esmaclose'){esmaSel=-1;renderEsma();}
   else if(act==='theme'){state.theme=state.theme==='acik'?'koyu':'acik';applyTheme();save();render();}
-  else if(act==='mtoggle'){mOpen=!mOpen;renderMenu();}
-  else if(act==='oztoggle'){ozA=!ozA;if(ozA&&state.tab!=='home'){state.tab='home';pushHist();}render();}
-  else if(act==='turtoggle'){turOpen=!turOpen;renderMenu();}
-  else if(act==='lftoggle'){lfOpen=!lfOpen;renderMenu();}
+  else if(act==='mtoggle'){mOpen=!mOpen;if(mOpen&&ozA){ozA=false;state.ozOn=0;save();render();}else renderMenu();}
+  else if(act==='oztoggle'){ozA=!ozA;state.ozOn=ozA?1:0;if(ozA){mOpen=false;if(state.tab!=='home'){state.tab='home';pushHist();}}save();render();}
   else if(act==='lft'){var fk=String(el.getAttribute('data-f')||'');if(state.lf&&state.lf.hasOwnProperty(fk)){state.lf[fk]=state.lf[fk]?0:1;save();renderMenu();renderList();}}
   else if(act==='turadd'){var tv=($('turInp')?$('turInp').value:'').replace(/^\s+|\s+$/g,''),tf=($('turFInp')?$('turFInp').value:'').replace(/^\s+|\s+$/g,'');if(!state.turF)state.turF={};if(tv&&state.turlar.indexOf(tv)>-1){if(tf)state.turF[tv]=tf;else delete state.turF[tv];}else if(tv&&state.turlar.length<12){state.turlar.push(tv);if(tf)state.turF[tv]=tf;}save();render();}
   else if(act==='turdel'){var tdv=el.getAttribute('data-tur')||'';if(confirm('"'+tdv+'" t\u00fcr\u00fc silinsin mi? Bu t\u00fcrdeki zikirler normal zikir say\u0131l\u0131r.')){state.turlar=state.turlar.filter(function(t){return t!==tdv;});for(var zi=0;zi<state.ziks.length;zi++)if(state.ziks[zi].tur===tdv)state.ziks[zi].tur='';save();render();silNotice('"<b>'+esc(tdv)+'</b>" t\u00fcr\u00fc silindi. Bu t\u00fcrdeki zikirler normal zikir say\u0131l\u0131r.');}}
@@ -1769,7 +1768,7 @@ function doAct(el){
   else if(act==='rplus'&&z){askNotif();if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};var kp=keepListPos(z.id);addLog(z,1);render();if(kp)kp();}
   else if(act==='rminus'&&z){var kp2=keepListPos(z.id);if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);silNotice(esc(z.name)+' say\\u0131s\\u0131ndan 1 silindi ('+fmt(count(z))+').');}render();if(kp2)kp2();}
   else if(act==='azalt'&&z){if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);silNotice(esc(z.name)+' say\\u0131s\\u0131ndan 1 silindi ('+fmt(count(z))+').');}render();}
-  else if(act==='pick'){state.active=id;state.tab='sayac';mOpen=false;addOpen=false;addKind=null;ozA=false;pushHist();save();render();}
+  else if(act==='pick'){state.active=id;state.tab='sayac';mOpen=false;addOpen=false;addKind=null;ozA=false;state.ozOn=0;pushHist();save();render();}
   else if(act==='hback'){if(hp>0){hp--;applyView();}else backTwice();}
   else if(act==='hfwd'){if(hp<hist.length-1){hp++;applyView();}}
   else if(act==='zprev'){stepZik(-1);}
@@ -1861,6 +1860,7 @@ function handleChange(e){
 function init(){
   var ze=$('zemin');if(ze)ze.innerHTML=zeminSvg();
   state=load();
+  ozA=state.ozOn===1;
   try{localStorage.removeItem(LS+'_snap');}catch(e){}
   bakAsk();
   bkStart();
