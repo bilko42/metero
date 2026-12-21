@@ -1,11 +1,12 @@
 # Zikirmatik — Yapılacaklar (toplu iş listesi)
 
-## 5. Özet renk kuralı (vakti gelince yapılacak)
+## 5. Özet renk kuralı + renk seçimi (vakti gelince yapılacak)
 
-Özet değerlerinin yeşil tonları ikiye ayrılacak:
+Değerler durumlarına göre renklenecek:
 
-- **Artan veriler koyu yeşil** olacak (geçmiş döneme göre artan her değer).
-- **R > 20 ise açık yeşil** olacak (başarılı ama artmıyorsa).
-- **R > 20 ve geçmiş veriden de iyiyse direkt koyu yeşil** olacak.
+- **R ≥ 20 ve artan** → koyu yeşil
+- **R ≥ 20, artmıyor** → açık yeşil
+- **R < 20 ve artan** → turuncu (ara durum: henüz başarısız ama iyileşiyor)
+- **R < 20, artmıyor/düşen** → kırmızı
 
-(Kırmızı kuralı aynen kalır: R < 20 başarısız.)
+Renkler kodda sabit olmayacak: **Ayarlar'da kullanıcı seçecek.** Yukarıdaki renkler varsayılan/öneri olarak seçenek listesinde sunulur (her durum için birkaç alternatif renk + seçim Ayarlar'da kalıcı saklanır).
