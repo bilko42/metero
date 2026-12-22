@@ -2,7 +2,7 @@
 
 ## Aktif toplu iş listesi
 
-(Şu an bekleyen madde yok.)
+- **1.** R rekorunun tarihi yanına yazılacak (ör. "🏆 R rekoru: 5.432 — 21.12.2025").
 
 ## Tamamlananlar
 
