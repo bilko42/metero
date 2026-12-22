@@ -19,18 +19,8 @@ HOST = "127.0.0.1"
 PORT = 8765
 MAX_BODY_SIZE = 1024 * 1024
 DOWNLOAD_TTL_SECONDS = 3600
-ALLOWED_DOMAINS = {
-    "youtube.com",
-    "youtu.be",
-    "instagram.com",
-    "facebook.com",
-    "fb.watch",
-}
-PLATFORM_DOMAINS = {
-    "youtube": {"youtube.com", "youtu.be"},
-    "instagram": {"instagram.com"},
-    "facebook": {"facebook.com", "fb.watch"},
-}
+ALLOWED_DOMAINS = {"instagram.com"}
+PLATFORM_DOMAINS = {"instagram": {"instagram.com"}}
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 DOWNLOADS = {}
 DOWNLOADS_LOCK = threading.Lock()
@@ -63,7 +53,7 @@ def normalize_url(raw_url):
         raise DownloadError("Linkte kullanıcı bilgisi kullanılamaz.")
     host = parsed.hostname.lower().rstrip(".")
     if not any(host_matches(host, domain) for domain in ALLOWED_DOMAINS):
-        raise DownloadError("Yalnızca YouTube, Instagram ve Facebook linkleri desteklenir.")
+        raise DownloadError("Yalnızca Instagram linkleri desteklenir.")
     return value
 
 
@@ -229,9 +219,6 @@ def prepare_download(url, mode):
     if mode not in {"video", "photo"}:
         raise DownloadError("Geçerli bir indirme türü seçin.")
     normalized = normalize_url(url)
-    platform = detect_platform(normalized)
-    if mode == "photo" and platform not in {"instagram", "facebook"}:
-        raise DownloadError("Foto indirme Instagram ve Facebook için desteklenir.")
     cleanup_stale_downloads()
     temp_dir = Path(tempfile.mkdtemp(prefix="metero-indirme-"))
     try:
