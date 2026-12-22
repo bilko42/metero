@@ -8,6 +8,7 @@
 - **4.** "M açıkken sayfa yenilenince menü geri yüklenecek (Ö gibi sabit kalacak)"
 - **5.** Özet renk kuralı: R ≥ 20 ve geçmişten iyi → direkt koyu yeşil; R > 20 → açık yeşil; artan veriler → koyu yeşil. Renkleri Ayarlar'dan kullanıcı seçecek, bunlar seçenek/öneri olarak sunulacak.
 - **6.** Liste ekranının en üstündeki "📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!" yazısı kaldırılacak.
+- **7.** Genel zikir sayfasında zikrin başındaki tik ya da x de +N'nin sonuna koy. Zikir yapıldıysa +N'den sonra "Bugün: 5 ✅" yazılsın; yapılmadıysa +N'den sonra "❌" yazılsın.
 
 ## Tamamlananlar
 
