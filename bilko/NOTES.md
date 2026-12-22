@@ -1,8 +1,15 @@
 # Zikirmatik — Bütün Maddeler
 
+## Çalışma kuralları (kalıcı)
+
+- **Madde 10'a dolmadan hiçbir madde uygulanmaz.** Kullanıcı "madde 1 / madde x" yazdığında YALNIZCA bu listeye kaydedilir; uygulama ancak kullanıcı "toplu yap" dediğinde başlar.
+- Onay almadan hiçbir şey silinmez veya kaydedilmez (commit/push dâhil).
+- Yeni madde geldiğinde anlaşılmayan yer varsa o madde için tek soru sorulur, toplu sorulmaz.
+
 ## Aktif toplu iş listesi
 
 - **1.** R rekorunun tarihi yanına yazılacak (ör. "🏆 R rekoru: 5.432 — 21.12.2025").
+- **2.** Tek panel kuralı (genel): Ö açıksa Ö, M açıksa M, göz kırpma ayarı açıksa göz kırpma — **ne açıksa sadece o açık kalmalı; başka bir şey açılınca sadece o açılmalı** (diğer her şey kapanır).
 
 ## Tamamlananlar
 
