@@ -2,17 +2,12 @@
 
 ## Aktif toplu iş listesi
 
-- **1. Rekor:** Özette rekor görünecek — bir günde ulaşılan en yüksek sayı (en yüksek günlük R). *yapılacak*
-- **2. Kalan borç satırı:** Yalnızca kalan R miktarı görünecek (zikir adedi kalkacak). *yapılacak*
-- **3. Tek panel kuralı:** M (Menü) açıkken başka bir düğmeye dokununca yalnızca dokunulan açılacak, menü dâhil diğer her şey kapanacak. *✅ yapıldı (v4.93, tüm programa uygulandı)*
-- **4. Menü hatırlanacak:** M açıkken sayfa yenilenince menü geri yüklenecek (Ö/özet gibi sabit kalacak). *yapılacak*
-- **5. Özet renk kuralı + renk seçimi:**
-  - R ≥ 20 ve artan → koyu yeşil
-  - R ≥ 20, artmıyor → açık yeşil
-  - R < 20 ve artan → turuncu
-  - R < 20, artmıyor/düşen → kırmızı
-  - Renkler koda sabitlenmeyecek: Ayarlar'da kullanıcı seçecek; yukarıdakiler önerilen seçenekler, seçim kalıcı saklanır. *yapılacak*
-- **6. Üst uyarı kaldırılacak:** Liste ekranının en üstündeki "📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!" kutusu tamamen kaldırılacak (bugün hiç zikir okunmamışsa görünüyor). *yapılacak*
+- **1.** "… rekoru görünecek (bir günde ulaşılan en yüksek sayı)" *(mesajın başı kesik gelmiş; olduğu gibi kaydedildi)*
+- **2.** "Kalan borç satırında yalnızca kalan R miktarı görünecek"
+- **3.** "M (Menü) açıkken başka bir düğmeye dokununca yalnızca dokunulan açılacak, menü dâhil diğer her şey kapanacak" *(v4.93'te yapıldı)*
+- **4.** "M açıkken sayfa yenilenince menü geri yüklenecek (Ö gibi sabit kalacak)"
+- **5.** Özet renk kuralı: R ≥ 20 ve geçmişten iyi → direkt koyu yeşil; R > 20 → açık yeşil; artan veriler → koyu yeşil. Renkleri Ayarlar'dan kullanıcı seçecek, bunlar seçenek/öneri olarak sunulacak.
+- **6.** Liste ekranının en üstündeki "📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!" yazısı kaldırılacak.
 
 ## Tamamlananlar
 
