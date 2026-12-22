@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.95</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.96</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1777,7 +1777,7 @@ function doAct(el){
   else if(act==='esmapick'){esmaSel=+el.getAttribute('data-i');renderEsma();}
   else if(act==='esmaclose'){esmaSel=-1;renderEsma();}
   else if(act==='theme'){state.theme=state.theme==='acik'?'koyu':'acik';applyTheme();save();render();}
-  else if(act==='mtoggle'){mOpen=!mOpen;state.mOn=mOpen?1:0;var mc=false;if(mOpen){mc=ozA||addOpen||ayAcik();ozA=false;state.ozOn=0;addOpen=false;addKind=null;ayKapat();}save();if(mc)render();else renderMenu();}
+  else if(act==='mtoggle'){mOpen=!mOpen;state.mOn=mOpen?1:0;var mc=false;if(mOpen){mc=ozA||addOpen||ayAcik();if(state.tab!=='home'){state.tab='home';pushHist();mc=true;}ozA=false;state.ozOn=0;addOpen=false;addKind=null;ayKapat();}save();if(mc)render();else renderMenu();}
   else if(act==='oztoggle'){ozA=!ozA;state.ozOn=ozA?1:0;if(ozA){mOpen=false;state.mOn=0;addOpen=false;addKind=null;ayKapat();if(state.tab!=='home'){state.tab='home';pushHist();}}save();render();}
   else if(act==='lft'){var fk=String(el.getAttribute('data-f')||'');if(state.lf&&state.lf.hasOwnProperty(fk)){state.lf[fk]=state.lf[fk]?0:1;save();renderMenu();renderList();}}
   else if(act==='turadd'){var tv=($('turInp')?$('turInp').value:'').replace(/^\s+|\s+$/g,''),tf=($('turFInp')?$('turFInp').value:'').replace(/^\s+|\s+$/g,'');if(!state.turF)state.turF={};if(tv&&state.turlar.indexOf(tv)>-1){if(tf)state.turF[tv]=tf;else delete state.turF[tv];}else if(tv&&state.turlar.length<12){state.turlar.push(tv);if(tf)state.turF[tv]=tf;}save();render();}
