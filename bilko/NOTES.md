@@ -4,8 +4,7 @@
 
 - **1.** "R rekoru görünecek (bir günde ulaşılan en yüksek sayı)"
 - **2.** "Kalan borç satırında yalnızca kalan R miktarı görünecek"
-- **3.** "M (Menü) açıkken başka bir düğmeye dokununca yalnızca dokunulan açılacak, menü dâhil diğer her şey kapanacak" *(v4.93'te yapıldı)*
-  - **Ek:** "Zikir sayfasında Bugün:3 yazısını +N'den sonraya koy" *(yapılacak)*
+- **3.** "Zikir sayfasında Bugün:3 yazısını +N'den sonraya koy" *(yapılacak)*
 - **4.** "M açıkken sayfa yenilenince menü geri yüklenecek (Ö gibi sabit kalacak)"
 - **5.** Özet renk kuralı: R ≥ 20 ve geçmişten iyi → direkt koyu yeşil; R > 20 → açık yeşil; artan veriler → koyu yeşil. Renkleri Ayarlar'dan kullanıcı seçecek, bunlar seçenek/öneri olarak sunulacak.
 - **6.** Liste ekranının en üstündeki "📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!" yazısı kaldırılacak.
