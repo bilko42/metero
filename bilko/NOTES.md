@@ -9,7 +9,7 @@
 - **5.** Özet renk kuralı: R ≥ 20 ve geçmişten iyi → direkt koyu yeşil; R > 20 → açık yeşil; artan veriler → koyu yeşil. Renkleri Ayarlar'dan kullanıcı seçecek, bunlar seçenek/öneri olarak sunulacak.
 - **6.** Liste ekranının en üstündeki "📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!" yazısı kaldırılacak.
 - **7.** Genel zikir sayfasında zikrin başındaki tik ya da x de +N'nin sonuna koy. Zikir yapıldıysa +N'den sonra "Bugün: 5 ✅" yazılsın; yapılmadıysa +N'den sonra "❌" yazılsın.
-- **8.** "+'yı sil onu E yap. Ama E butona benzesin. Farklı olduğu belli olsun."
+- **8.** "+'yı sil onu E yap. Ama E butona benzesin. Farklı olduğu belli olsun." *(netleşti: +N yazısı silinecek, yerine buton görünümlü "E" gelecek — toplu ekleme yine ondan)*
 - **9.** "Barları sınırları belli olacak. Max uzunluğa ulaştır."
 
 ## Tamamlananlar
