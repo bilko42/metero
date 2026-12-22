@@ -1,6 +1,6 @@
-# Metero Video & Foto İndirici
+# Metero Instagram Video & Foto İndirici
 
-YouTube, Instagram ve Facebook linklerinden video veya fotoğraf indiren yerel web uygulaması.
+Instagram linklerinden video veya fotoğraf indiren yerel web uygulaması.
 
 ## Kurulum
 
@@ -18,11 +18,11 @@ Ardından tarayıcıda `http://127.0.0.1:8765` adresini açın.
 
 ## Kullanım
 
-1. Video veya fotoğraf linkini kopyalayın.
+1. Instagram video veya fotoğraf linkini kopyalayın.
 2. Sayfaya yapıştırın.
 3. **Video İndir** veya **Foto İndir** düğmesine basın.
 
-Video indirme YouTube, Instagram ve Facebook için desteklenir. Foto indirme Instagram ve Facebook için desteklenir. Görüntüye doğrudan tıklama için tarayıcı eklentisi gerekir; bu uygulama linki kopyalayıp yapıştırma yöntemini kullanır.
+Video ve foto indirme yalnızca Instagram için desteklenir. Görüntüye doğrudan tıklama için tarayıcı eklentisi gerekir; bu uygulama linki kopyalayıp yapıştırma yöntemini kullanır.
 
 Sunucu yalnızca `127.0.0.1` adresine bağlanır; diğer cihazlardan erişilemez.
 
