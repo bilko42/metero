@@ -11,6 +11,7 @@
 - **7.** Genel zikir sayfasında zikrin başındaki tik ya da x de +N'nin sonuna koy. Zikir yapıldıysa +N'den sonra "Bugün: 5 ✅" yazılsın; yapılmadıysa +N'den sonra "❌" yazılsın.
 - **8.** "+'yı sil onu E yap. Ama E butona benzesin. Farklı olduğu belli olsun." *(netleşti: +N yazısı silinecek, yerine buton görünümlü "E" gelecek — toplu ekleme yine ondan)*
 - **9.** "Barları sınırları belli olacak. Max uzunluğa ulaştır."
+- **10.** Ana ekrandaki Ayasofya biraz yukarı taşınacak: renkte/desende hiçbir değişiklik yapmadan Ayasofya–Aksa arası boşluk, Kabe–Aksa arası boşluk kadar yapılacak. Uygulanınca son hali onaya sunulacak.
 
 ## Tamamlananlar
 
