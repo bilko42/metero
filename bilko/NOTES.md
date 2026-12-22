@@ -2,18 +2,21 @@
 
 ## Aktif toplu iş listesi
 
-- **1.** "R rekoru görünecek (bir günde ulaşılan en yüksek sayı)"
-- **2.** "Kalan borç satırında yalnızca kalan R miktarı görünecek"
-- **3.** "Zikir sayfasında Bugün:3 yazısını +N'den sonraya koy" *(yapılacak)*
-- **4.** "M açıkken sayfa yenilenince menü geri yüklenecek (Ö gibi sabit kalacak)"
-- **5.** Özet renk kuralı: R ≥ 20 ve geçmişten iyi → direkt koyu yeşil; R > 20 → açık yeşil; artan veriler → koyu yeşil. Renkleri Ayarlar'dan kullanıcı seçecek, bunlar seçenek/öneri olarak sunulacak.
-- **6.** Liste ekranının en üstündeki "📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!" yazısı kaldırılacak.
-- **7.** Genel zikir sayfasında zikrin başındaki tik ya da x de +N'nin sonuna koy. Zikir yapıldıysa +N'den sonra "Bugün: 5 ✅" yazılsın; yapılmadıysa +N'den sonra "❌" yazılsın.
-- **8.** "+'yı sil onu E yap. Ama E butona benzesin. Farklı olduğu belli olsun." *(netleşti: +N yazısı silinecek, yerine buton görünümlü "E" gelecek — toplu ekleme yine ondan)*
-- **9.** "Barları sınırları belli olacak. Max uzunluğa ulaştır."
-- **10.** Ana ekrandaki Ayasofya biraz yukarı taşınacak: renkte/desende hiçbir değişiklik yapmadan Ayasofya–Aksa arası boşluk, Kabe–Aksa arası boşluk kadar yapılacak. Uygulanınca son hali onaya sunulacak.
+(Şu an bekleyen madde yok.)
 
 ## Tamamlananlar
+
+### v4.95 toplu iş (10 madde, sw v62)
+1. R rekoru Özet kartının en alt satırında belirgin (bir günde ulaşılan en yüksek R).
+2. Kalan borç satırında yalnızca kalan R miktarı.
+3. Liste kartında "Bugün:N" yazısı E düğmesinin sonrasına taşındı.
+4. M açıkken sayfa yenilenince menü geri yükleniyor (state.mOn).
+5. Renk kuralı 4 durumlu (eşik + trend) ve renkler Ayarlar > Renkler'den seçiliyor (koyu yeşil / açık yeşil / turuncu / kırmızı, varsayılana dön dahil).
+6. "Bugün henüz zikir okumadın" uyarısı kaldırıldı.
+7. Kart başındaki tik/x kaldırıldı; E'den sonrasına "Bugün: N ✅" (yapıldıysa) / "❌" (yapılmadıysa).
+8. +N yerine buton görünümlü "E".
+9. İlerleme barlarında sınır (kenarlık) ve tam genişlik.
+10. Ayasofya 117 birim yukarı; Ayasofya–Aksa boşluğu Kabe–Aksa boşluğuna eşitlendi (renk/desen değişmedi).
 
 ### v4.94 (sw v61)
 - Gmail ile Yedekle düzeltmesi: paylaşım sonrası çıkan uyarı yazısı kaldırıldı; paylaşım menüsü açılmazsa/hata verirse yedek dosyası otomatik indiriliyor (kullanıcı kendi iptal ederse inmez).
