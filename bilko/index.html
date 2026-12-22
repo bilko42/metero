@@ -185,7 +185,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.93</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.94</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1571,25 +1571,29 @@ function askNumDlg(title,def,cb){
 function bakMail(){
   var txt=makeBackup();
   var ds=new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  var indir=function(){
+    try{
+      var fname='Zikirmatik-Yedek-'+ds.split('.').reverse().join('-')+'-'+new Date().toTimeString().slice(0,5).replace(':','.')+'.json';
+      var blob=new Blob([txt],{type:'application/json'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=fname;
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      state.bak=dnumToday();save();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+      alert('Günün yedeği indirildi 📥 Gmail ya da WhatsApp\'ta kendinize göndererek saklayabilirsiniz.');
+    }catch(e){alert('Yedek başlatılamadı; Yedek sekmesindeki Kopyala seçeneğini kullanın.');}
+  };
   if(navigator.share){
     navigator.share({title:'Zikirmatik Yedeği '+ds,text:txt}).then(function(){
       state.bak=dnumToday();save();
       if(state.tab==='yedek')renderYedek();
-      alert('Paylaş menüsünden Gmail\'i (veya WhatsApp\'ı) seçip kendinize gönderin — yedeğiniz orada saklanır. 📧');
-    })['catch'](function(){});
+    })['catch'](function(e){
+      if(!e||e.name!=='AbortError')indir();
+    });
     return;
   }
-  try{
-    var fname='Zikirmatik-Yedek-'+ds.split('.').reverse().join('-')+'-'+new Date().toTimeString().slice(0,5).replace(':','.')+'.json';
-    var blob=new Blob([txt],{type:'application/json'});
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download=fname;
-    document.body.appendChild(a);a.click();document.body.removeChild(a);
-    state.bak=dnumToday();save();
-    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-    alert('Günün yedeği indirildi 📥 Gmail ya da WhatsApp\'ta kendinize göndererek saklayabilirsiniz.');
-  }catch(e){alert('Yedek başlatılamadı; Yedek sekmesindeki Kopyala seçeneğini kullanın.');}
+  indir();
 }
 function bakAsk(){
   var t0=dnumToday();
