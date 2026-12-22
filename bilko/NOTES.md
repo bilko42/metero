@@ -2,7 +2,7 @@
 
 ## Aktif toplu iş listesi
 
-- **1.** "… rekoru görünecek (bir günde ulaşılan en yüksek sayı)" *(mesajın başı kesik gelmiş; olduğu gibi kaydedildi)*
+- **1.** "R rekoru görünecek (bir günde ulaşılan en yüksek sayı)"
 - **2.** "Kalan borç satırında yalnızca kalan R miktarı görünecek"
 - **3.** "M (Menü) açıkken başka bir düğmeye dokununca yalnızca dokunulan açılacak, menü dâhil diğer her şey kapanacak" *(v4.93'te yapıldı)*
 - **4.** "M açıkken sayfa yenilenince menü geri yüklenecek (Ö gibi sabit kalacak)"
