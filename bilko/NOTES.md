@@ -10,3 +10,7 @@ Değerler durumlarına göre renklenecek:
 - **R < 20, artmıyor/düşen** → kırmızı
 
 Renkler kodda sabit olmayacak: **Ayarlar'da kullanıcı seçecek.** Yukarıdaki renkler varsayılan/öneri olarak seçenek listesinde sunulur (her durum için birkaç alternatif renk + seçim Ayarlar'da kalıcı saklanır).
+
+## 6. Üst uyarı kaldırılacak
+
+Liste ekranının en üstündeki **"📜 Bugün henüz zikir okumadın. Bir besmeleyle başla!"** kutusu tamamen kaldırılacak (bugün hiç zikir okunmamışsa görünen o yazı; kodda `todayAll()===0` uyarısı).
