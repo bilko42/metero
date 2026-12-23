@@ -4,6 +4,7 @@
 
 - **Madde 10'a dolmadan hiçbir madde uygulanmaz.** Kullanıcı "madde 1 / madde x" yazdığında YALNIZCA bu listeye kaydedilir; uygulama ancak kullanıcı "toplu yap" dediğinde başlar.
 - Onay almadan hiçbir şey silinmez veya kaydedilmez (commit/push dâhil).
+- **Kullanıcı "kaldır" demedikçe asla hiçbir şey kaldırılmaz** — madde, kod, özellik, kayıt, uyarı… hiçbiri.
 - Yeni madde geldiğinde anlaşılmayan yer varsa o madde için tek soru sorulur, toplu sorulmaz.
 
 ## Aktif toplu iş listesi
