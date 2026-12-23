@@ -11,6 +11,8 @@
 - **1.** R rekorunun tarihi yanına yazılacak (ör. "🏆 R rekoru: 5.432 — 21.12.2025").
 - **2.** Tek panel kuralı (genel): Ö açıksa Ö, M açıksa M, göz kırpma ayarı açıksa göz kırpma — **ne açıksa sadece o açık kalmalı; başka bir şey açılınca sadece o açılmalı** (diğer her şey kapanır).
 - **3.** Liste kartında "Bugün:2 ✅"deki ✅ (ya da onun yerine konan ❌) aşağı satıra kaymış — tek satırda yazılsın, işaret satırın sonuna eklensin.
+- **4.** İlk girişte (yedek hatırlatıcısı) "yedek indir" diyor — Gmail'e göndersin (indirme yerine paylaş/Gmail yolu).
+- **5.** Özetteki "yedek yapılmadı" uyarısını (⚠ Son yedek satırını) tekrar ekle.
 
 ## Tamamlananlar
 
