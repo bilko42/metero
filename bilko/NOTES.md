@@ -13,6 +13,7 @@
 - **3.** Liste kartında "Bugün:2 ✅"deki ✅ (ya da onun yerine konan ❌) aşağı satıra kaymış — tek satırda yazılsın, işaret satırın sonuna eklensin.
 - **4.** İlk girişte (yedek hatırlatıcısı) "yedek indir" diyor — Gmail'e göndersin (indirme yerine paylaş/Gmail yolu).
 - **5.** Özetteki "yedek yapılmadı" uyarısını (⚠ Son yedek satırını) tekrar ekle.
+- **6.** Zikirler sayfasında − ile azaltınca zikir sayısı azalıyor ama Bugün okunan zikir sayısı (kartta, hem dışında hem içinde) azalmıyor — aynı kalıyor.
 
 ## Tamamlananlar
 
