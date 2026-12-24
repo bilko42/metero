@@ -16,7 +16,7 @@
 - **5.** Özetteki "yedek yapılmadı" uyarısını (⚠ Son yedek satırını) tekrar ekle.
 - **6.** Zikirler sayfasında − ile azaltınca zikir sayısı azalıyor ama Bugün okunan zikir sayısı (kartta, hem dışında hem içinde) azalmıyor — aynı kalıyor. **Ek:** Özetteki R de aynı kalmıyor/azalmıyor. Kural: bir değişim oluşursa ona bağlı TÜM yerlerde (özet, menüler, kartlar — her ekran) değişim anında yansımalı.
 - **7.** Eklenen zikirler yine kayboluyor gibi — **dikkatli inceleme isteniyor:** kaydetme/geri yükleme zinciri baştan sona denetlenecek (save yaz-geri-oku, normState, Ekle ekranından ekleme akışı, sayfa yenileme/app geçişi, servis çalışanı önbelleği, yedek/geri yükleme). Kök neden netleştirilmeden geçici çözüm yapılmayacak.
-- **8.** Seçtiğim zikirlerde her birinden günde 1 adet yapılırsa 1, 2 yapılırsa 2 … n yapılırsa n adet yaptığım Özet'te görünsün — adı: **"C Serisi"** (özette örn. "C Serisi: 3").
+- **8.** Seçtiğim zikirlerde her birinden günde 1 adet yapılırsa 1, 2 yapılırsa 2 … n yapılırsa n adet yaptığım Özet'te görünsün — adı: **"GKN Serisi"**. Gün ifadesi ve rengi serinin gün sayısına göre: bugün 0 ise **"0 gün"** yazsın, **koyu kırmızı**; 1 gün ise **açık kırmızı**; günler arttıkça renk derece derece koyu yeşile yaklaşsın; **5 gün ve üzeri koyu yeşil** ("5 gün", "6 gün", "7 gün"…).
 
 ## Tamamlananlar
 
