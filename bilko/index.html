@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.96</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.97</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -566,14 +566,41 @@ function saveFailWarn(){
   b.textContent='\u26a0\ufe0f Kaydetme ba\u015far\u0131s\u0131z: telefon depolamas\u0131 dolu g\u00f6r\u00fcn\u00fcyor. Yedek sekmesinden "Eski otomatik yedekleri temizle"yi deneyin.';
   document.body.appendChild(b);
 }
+function compactState(){
+  try{
+    var o=JSON.parse(JSON.stringify(state)),i,j,m,d,order,nl;
+    for(i=0;i<o.ziks.length;i++){
+      var L=o.ziks[i].logs;if(!L||!L.length)continue;
+      m={};order=[];
+      for(j=0;j<L.length;j++){
+        d=dnumOfTs(L[j][0]);
+        if(m[d]===undefined){m[d]=[L[j][0],0];order.push(d);}
+        m[d][1]+=L[j][1];
+      }
+      nl=[];
+      for(j=0;j<order.length;j++)nl.push(m[order[j]]);
+      o.ziks[i].logs=nl;
+    }
+    return JSON.stringify(o);
+  }catch(e){return null;}
+}
+var lastRaw=null;
 function save(){
   var s1=JSON.stringify(state);
   try{localStorage.setItem(LS,s1);}
   catch(e){
     try{localStorage.removeItem(LS+'_snap');}catch(e2){}
-    try{localStorage.setItem(LS,s1);}catch(e3){saveFailWarn();return false;}
+    try{localStorage.setItem(LS,s1);}catch(e3){
+      var s2=compactState(),okw=false;
+      if(s2!==null){try{localStorage.setItem(LS,s2);okw=true;}catch(e4){}}
+      if(!okw){saveFailWarn();return false;}
+      lastRaw=s2;
+      try{toast('Depolama doluydu; kayıtlar gün bazında sıkıştırılıp kaydedildi \u2014 verileriniz tam.');}catch(e5){}
+      return true;
+    }
   }
   try{if(localStorage.getItem(LS)!==s1){saveFailWarn();return false;}}catch(e4){}
+  lastRaw=s1;
   return true;
 }
 function silNotice(msg){
@@ -1885,6 +1912,12 @@ function init(){
   state=load();
   ozA=state.ozOn===1;
   mOpen=state.mOn===1;
+  try{lastRaw=localStorage.getItem(LS);}catch(e0){}
+  if(window.addEventListener){window.addEventListener('storage',function(ev){
+    if(ev.key===LS&&ev.newValue&&ev.newValue!==lastRaw){
+      try{state=load();lastRaw=localStorage.getItem(LS);ozA=state.ozOn===1;mOpen=state.mOn===1;render();}catch(e1){}
+    }
+  });}
   try{localStorage.removeItem(LS+'_snap');}catch(e){}
   bakAsk();
   bkStart();
