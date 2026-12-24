@@ -17,6 +17,7 @@
 - **6.** Zikirler sayfasında − ile azaltınca zikir sayısı azalıyor ama Bugün okunan zikir sayısı (kartta, hem dışında hem içinde) azalmıyor — aynı kalıyor. **Ek:** Özetteki R de aynı kalmıyor/azalmıyor. Kural: bir değişim oluşursa ona bağlı TÜM yerlerde (özet, menüler, kartlar — her ekran) değişim anında yansımalı.
 - **7.** Eklenen zikirler yine kayboluyor gibi — **dikkatli inceleme isteniyor:** kaydetme/geri yükleme zinciri baştan sona denetlenecek (save yaz-geri-oku, normState, Ekle ekranından ekleme akışı, sayfa yenileme/app geçişi, servis çalışanı önbelleği, yedek/geri yükleme). Kök neden netleştirilmeden geçici çözüm yapılmayacak.
 - **8.** **GKN:** Seçili zikirlerin HER BİRİ o gün en az n adet yapılırsa n GKN'dir (1 GKN için seçili zikirlerin hepsi en az 1 olmalı; 2 olursa 2 GKN, 10 olursa 10 GKN). Özet'te gösterilir, "Serisi" ifadesi kullanılmaz (örn. "0 GKN", "1 GKN", "5 GKN"). Renk skalası: bugün 0 ise koyu kırmızı, 1 ise açık kırmızı, günler arttıkça derece derece koyu yeşile, 5 gün ve üzeri koyu yeşil. 6 gün ve üzeri sürede GKN gerçekleşmezse Özet'te belirgin uyarı çıksın.
+- **9.** **Sessiz kayıt hatasının görünür yapılması:** save() başarısız olursa uyarı oturum başına bir kez değil, HER seferinde bildirilecek; kayıt yazılamazsa ekranda "kaydedilemedi — tekrar dene" çubuğu gösterilecek ve uygulama kapatılmadan yeniden deneme yapılabilecek. (Kullanıcı notu: kırmızı uyarı hiç çıkmıyor; ekleme ekranda görünüyor, sonra hiçbir iz kalmadan uçuyor.)
 
 ## Tamamlananlar
 
