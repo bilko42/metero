@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.97</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.98</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -557,6 +557,41 @@ function zikExists(s,z){if(!s.active)return false;for(var i=0;i<z.length;i++)if(
 function load(){
   try{var raw=JSON.parse(localStorage.getItem(LS));if(raw)return normState(raw);}catch(e){}
   return seed();
+}
+var IDBDB=null;
+function idbOpen(cb){
+  if(IDBDB)return cb(IDBDB);
+  if(!window.indexedDB)return cb(null);
+  var done=false;
+  function once(d){if(!done){done=true;cb(d);}}
+  var rq;
+  try{rq=window.indexedDB.open('bilko_zikirmatik',1);}catch(e){return once(null);}
+  rq.onupgradeneeded=function(){try{rq.result.createObjectStore('kv');}catch(e){}};
+  rq.onsuccess=function(){IDBDB=rq.result;once(IDBDB);};
+  rq.onerror=function(){once(null);};
+  rq.onblocked=function(){once(null);};
+}
+function idbGet(key,cb){
+  idbOpen(function(db){
+    if(!db)return cb(null);
+    try{
+      var tx=db.transaction('kv','readonly');
+      var rq=tx.objectStore('kv').get(key);
+      rq.onsuccess=function(){cb(rq.result||null);};
+      rq.onerror=function(){cb(null);};
+    }catch(e){cb(null);}
+  });
+}
+function idbPut(key,val,ok,fail){
+  idbOpen(function(db){
+    if(!db){if(fail)fail();return;}
+    try{
+      var tx=db.transaction('kv','readwrite');
+      var rq=tx.objectStore('kv').put(val,key);
+      rq.onsuccess=function(){if(ok)ok();};
+      rq.onerror=function(){if(fail)fail();};
+    }catch(e){if(fail)fail();}
+  });
 }
 var saveErrShown=false;
 function saveFailWarn(){
@@ -1064,14 +1099,30 @@ function quizBuild(){
   quizArmTimer();
 }
 function quizBestKey(){return 'q'+(quiz?quiz.dir:'ai')+(quiz&&quiz.sec?quiz.sec:'x')+'n'+(quiz?quiz.order.length:ESMA.length);}
-function quizBestGet(){try{return JSON.parse(localStorage.getItem('bilko_quiz_best')||'{}');}catch(e){return{};}}
+var QBEST=null;
+function quizBestLoad(cb){
+  idbGet('quiz_best',function(v){
+    if(v&&typeof v==='object'&&!Array.isArray(v)){QBEST=v;if(cb)cb();return;}
+    var raw=null;
+    try{raw=JSON.parse(localStorage.getItem('bilko_quiz_best')||'{}');}catch(e){raw=null;}
+    QBEST=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};
+    idbPut('quiz_best',QBEST,null,null);
+    if(cb)cb();
+  });
+}
+function quizBestGet(){return QBEST||{};}
+function quizBestSave(b){
+  QBEST=b;
+  idbPut('quiz_best',b,null,null);
+  try{localStorage.setItem('bilko_quiz_best',JSON.stringify(b));}catch(e){}
+}
 function quizBestSet(ok){var b=quizBestGet(),k=quizBestKey();
-  if(!b[k]||ok>b[k].ok){b[k]={ok:(b[k]&&b[k].st)||0,st:(b[k]&&b[k].st)||0};b[k].ok=ok;try{localStorage.setItem('bilko_quiz_best',JSON.stringify(b));}catch(e){}
+  if(!b[k]||ok>b[k].ok){b[k]={ok:(b[k]&&b[k].st)||0,st:(b[k]&&b[k].st)||0};b[k].ok=ok;quizBestSave(b);
     return true;}
   return false;}
 function quizBestStreakSave(s){var b=quizBestGet(),k=quizBestKey(),cur=b[k]||{},rec=s>(cur.st||0);
   b[k]={ok:Math.max(cur.ok||0,0),st:Math.max(cur.st||0,s|0)};
-  try{localStorage.setItem('bilko_quiz_best',JSON.stringify(b));}catch(e){}
+  quizBestSave(b);
   return rec&&s>0;}
 function quizBestStreakGet(){var b=quizBestGet(),k=quizBestKey();return (b[k]&&b[k].st)||0;}
 function renderQuiz(el){
@@ -1909,6 +1960,7 @@ function handleChange(e){
 
 function init(){
   var ze=$('zemin');if(ze)ze.innerHTML=zeminSvg();
+  quizBestLoad(null);
   state=load();
   ozA=state.ozOn===1;
   mOpen=state.mOn===1;
