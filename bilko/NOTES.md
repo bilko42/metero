@@ -1,8 +1,22 @@
 # Zikirmatik — Bütün Maddeler
 
+## Çalışma kuralları (kalıcı)
+
+- **Madde 10'a dolmadan hiçbir madde uygulanmaz.** Kullanıcı "madde 1 / madde x" yazdığında YALNIZCA bu listeye kaydedilir; uygulama ancak kullanıcı "toplu yap" dediğinde başlar.
+- Onay almadan hiçbir şey silinmez veya kaydedilmez (commit/push dâhil).
+- **Kullanıcı "kaldır" demedikçe asla hiçbir şey kaldırılmaz** — madde, kod, özellik, kayıt, uyarı… hiçbiri.
+- Yeni madde geldiğinde anlaşılmayan yer varsa o madde için tek soru sorulur, toplu sorulmaz.
+
 ## Aktif toplu iş listesi
 
-(Şu an bekleyen madde yok.)
+- **1.** R rekorunun tarihi yanına yazılacak (ör. "🏆 R rekoru: 5.432 — 21.12.2025").
+- **2.** Tek panel kuralı (genel): Ö açıksa Ö, M açıksa M, göz kırpma ayarı açıksa göz kırpma — **ne açıksa sadece o açık kalmalı; başka bir şey açılınca sadece o açılmalı** (diğer her şey kapanır).
+- **3.** Liste kartında "Bugün:2 ✅"deki ✅ (ya da onun yerine konan ❌) aşağı satıra kaymış — tek satırda yazılsın, işaret satırın sonuna eklensin.
+- **4.** İlk girişte (yedek hatırlatıcısı) "yedek indir" diyor — Gmail'e göndersin (indirme yerine paylaş/Gmail yolu).
+- **5.** Özetteki "yedek yapılmadı" uyarısını (⚠ Son yedek satırını) tekrar ekle.
+- **6.** Zikirler sayfasında − ile azaltınca zikir sayısı azalıyor ama Bugün okunan zikir sayısı (kartta, hem dışında hem içinde) azalmıyor — aynı kalıyor. **Ek:** Özetteki R de aynı kalmıyor/azalmıyor. Kural: bir değişim oluşursa ona bağlı TÜM yerlerde (özet, menüler, kartlar — her ekran) değişim anında yansımalı.
+- **7.** Eklenen zikirler yine kayboluyor gibi — **dikkatli inceleme isteniyor:** kaydetme/geri yükleme zinciri baştan sona denetlenecek (save yaz-geri-oku, normState, Ekle ekranından ekleme akışı, sayfa yenileme/app geçişi, servis çalışanı önbelleği, yedek/geri yükleme). Kök neden netleştirilmeden geçici çözüm yapılmayacak.
+- **8.** **GKN:** Seçili zikirlerin HER BİRİ o gün en az n adet yapılırsa n GKN'dir (1 GKN için seçili zikirlerin hepsi en az 1 olmalı; 2 olursa 2 GKN, 10 olursa 10 GKN). Özet'te gösterilir, "Serisi" ifadesi kullanılmaz (örn. "0 GKN", "1 GKN", "5 GKN"). Renk skalası: bugün 0 ise koyu kırmızı, 1 ise açık kırmızı, günler arttıkça derece derece koyu yeşile, 5 gün ve üzeri koyu yeşil. 6 gün ve üzeri sürede GKN gerçekleşmezse Özet'te belirgin uyarı çıksın.
 
 ## Tamamlananlar
 
