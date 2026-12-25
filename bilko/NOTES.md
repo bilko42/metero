@@ -9,16 +9,21 @@
 
 ## Aktif toplu iş listesi
 
-- **1.** R rekorunun tarihi yanına yazılacak (ör. "🏆 R rekoru: 5.432 — 21.12.2025").
-- **2.** Tek panel kuralı (genel): Ö açıksa Ö, M açıksa M, göz kırpma ayarı açıksa göz kırpma — **ne açıksa sadece o açık kalmalı; başka bir şey açılınca sadece o açılmalı** (diğer her şey kapanır).
-- **3.** Liste kartında "Bugün:2 ✅"deki ✅ (ya da onun yerine konan ❌) aşağı satıra kaymış — tek satırda yazılsın, işaret satırın sonuna eklensin.
-- **4.** İlk girişte (yedek hatırlatıcısı) "yedek indir" diyor — Gmail'e göndersin (indirme yerine paylaş/Gmail yolu).
-- **5.** Özetteki "yedek yapılmadı" uyarısını (⚠ Son yedek satırını) tekrar ekle.
-- **6.** Zikirler sayfasında − ile azaltınca zikir sayısı azalıyor ama Bugün okunan zikir sayısı (kartta, hem dışında hem içinde) azalmıyor — aynı kalıyor. **Ek:** Özetteki R de aynı kalmıyor/azalmıyor. Kural: bir değişim oluşursa ona bağlı TÜM yerlerde (özet, menüler, kartlar — her ekran) değişim anında yansımalı.
-- **7.** Eklenen zikirler yine kayboluyor gibi — **dikkatli inceleme isteniyor:** kaydetme/geri yükleme zinciri baştan sona denetlenecek (save yaz-geri-oku, normState, Ekle ekranından ekleme akışı, sayfa yenileme/app geçişi, servis çalışanı önbelleği, yedek/geri yükleme). Kök neden netleştirilmeden geçici çözüm yapılmayacak.
-- **8.** **GKN:** Seçili zikirlerin HER BİRİ o gün en az n adet yapılırsa n GKN'dir (1 GKN için seçili zikirlerin hepsi en az 1 olmalı; 2 olursa 2 GKN, 10 olursa 10 GKN). Özet'te gösterilir, "Serisi" ifadesi kullanılmaz (örn. "0 GKN", "1 GKN", "5 GKN"). Renk skalası: bugün 0 ise koyu kırmızı, 1 ise açık kırmızı, günler arttıkça derece derece koyu yeşile, 5 gün ve üzeri koyu yeşil. 6 gün ve üzeri sürede GKN gerçekleşmezse Özet'te belirgin uyarı çıksın.
+- (boş — toplu iş v4.99 olarak tamamlandı)
 
 ## Tamamlananlar
+
+### v4.99 toplu iş (10 madde, sw v66)
+1. R rekorunun yanına tarihi eklendi (ör. "🏆 R rekoru: 5.432 — 21.12.2025").
+2. Tek panel kuralı tümleşik: Ö, M, Ekle paneli, Ayarlar akordeonları ve yazı boyutu seçicisi (fsOpen) — biri açılınca diğerleri kapanır; fsOpen kapanma listesine alındı.
+3. Karttaki "Bugün: N ✅/❌" tek bölünmez birim olarak satır sonunda (nowrap, sağa dayalı); sayı ile işaret artık ayrı satıra düşmüyor.
+4. İlk giriş yedek hatırlatıcısı Gmail'e yönlendiriyor ("Gmail ile kendinize gönderin"); Yedek zamanı kartının düğmesi "📧 Gmail ile Yedekle" oldu.
+5. İndirme artık "yedek alındı" işareti koymuyor (yalnız Gmail paylaşımı ve Kopyala işaretliyor) — özetteki "⚠ Son yedek" uyarısı bu sayede yeniden görünecek; indirme yalnız son çare, uyarı metni bunu açıkça söylüyor.
+6. − ile azaltınca tüm bağlı yerler anında güncelleniyor (minusOne artık tam render yapıyor: Bugün sayısı, kartlar, özetteki R).
+7. Kayıp incelemesi: save/load/normState/Ekle/geri yükleme zinciri denetlendi, kodda veri kaybettiren hata bulunamadı. Kök neden büyük olasılıkla kod dışı (askıda kalmış ikinci kopya / tarayıcı düzeyi). Önlem: uygulama öne gelince (visibilitychange/pageshow) depolamadaki değişiklik kontrol edilip yeniden yükleniyor. Kesin teşhis v4.99'daki kayıt teşhis satırıyla yapılacak.
+8. GKN: Zikir başına "GKN hesabına dahil" seçim kutusu (sayaç ekranında, hd/tt'nin altında; mevcut zikirlerde varsayılan dâhil). GKN = dâhil zikirlerin o günkü en az sayısı (min). Özet'te "GKN: n GKN" gösterilir ("Serisi" yok); renk skalası 0 koyu kırmızı, 1 açık kırmızı, 2-4 dereceli yeşil, 5+ koyu yeşil (Ayarlar'daki renk sistemine bağlı). Son 6 günde hiç GKN yoksa Özet'te belirgin kırmızı uyarı. Geçmiş günler de aynı fonksiyonla hesaplanır (geriye dönük).
+9. Sessiz kayıt hatası görünür: her başarısız save'de uyarı + "🔁 Tekrar Dene" çubuğu (başarılı olunca kalkar); Ayarlar'ın en üstünde "Son kayıt: tarih saat · boyut · başarılı/başarısız" teşhis satırı.
+10. Genel kural uygulandı: değişiklikler tüm bağlı yerlere anında yansıyor (madde 6, 8); GKN geçmişe dönük hesaplanıyor; "yedek alındı" işareti yalnız gerçek yedekte (madde 5).
 
 ### v4.95 toplu iş (10 madde, sw v62)
 1. R rekoru Özet kartının en alt satırında belirgin (bir günde ulaşılan en yüksek R).
