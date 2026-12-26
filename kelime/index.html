@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KELİME</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1b2450 0, #0b1020 48%, #070a14 100%);
+    color: #f2f5ff;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  button, input { font: inherit; }
+  button { touch-action: manipulation; }
+  .app { width: min(920px, 100%); margin: 0 auto; padding: 30px 18px 50px; }
+  header { text-align: center; margin-bottom: 24px; }
+  h1 {
+    font-size: clamp(40px, 9vw, 68px);
+    letter-spacing: 7px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #4fd6ff, #b06bff, #ff7eb6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle { margin-top: 8px; color: #aeb9dc; line-height: 1.55; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .tab {
+    padding: 10px 15px;
+    border: 1px solid #35446f;
+    border-radius: 999px;
+    background: #151e38;
+    color: #dce5ff;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .tab:hover { transform: translateY(-2px); border-color: #6f83bd; }
+  .tab.active {
+    border-color: transparent;
+    background: linear-gradient(90deg, #4fd6ff, #b06bff);
+    color: #07101f;
+    font-weight: 800;
+  }
+  .panel, .output {
+    margin-top: 18px;
+    padding: 20px;
+    border: 1px solid #2c3960;
+    border-radius: 20px;
+    background: rgba(18, 27, 51, 0.88);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+  }
+  .panel h2, .output h2 { font-size: 21px; margin-bottom: 14px; }
+  .entry-form { display: flex; gap: 10px; }
+  .entry-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #3a4b78;
+    border-radius: 12px;
+    outline: none;
+    background: #0a1126;
+    color: #fff;
+  }
+  .entry-form input:focus { border-color: #4fd6ff; box-shadow: 0 0 0 3px rgba(79, 214, 255, 0.15); }
+  .entry-form button, .primary {
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #4fd6ff, #b06bff);
+    color: #07101f;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .entry-form button { padding: 12px 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 9px 7px 14px;
+    border: 1px solid #3b4b78;
+    border-radius: 999px;
+    background: #202d52;
+  }
+  .chip button {
+    width: 25px;
+    height: 25px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 126, 182, 0.14);
+    color: #ff9fc5;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .chip button:hover { background: rgba(255, 126, 182, 0.28); }
+  .hint, .note, #outputMessage { margin-top: 14px; color: #aeb9dc; font-size: 14px; line-height: 1.5; }
+  .empty { color: #8996ba; }
+  .generator { display: flex; justify-content: center; margin: 24px 0 0; }
+  .primary { padding: 14px 28px; border-radius: 999px; font-size: 16px; letter-spacing: 1px; }
+  .primary:disabled { opacity: 0.42; cursor: not-allowed; }
+  .primary:not(:disabled):hover { transform: scale(1.03); }
+  #sentenceList { margin-top: 16px; padding-left: 24px; }
+  #sentenceList li { margin: 12px 0; padding-left: 4px; font-size: 18px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>KELİME</h1>
+    <p class="subtitle">Her kategori için ayrı ayrı kelimeler ekle. Ardından cümleleri kur; bütün kelimeler kişilere dağıtılarak kullanılsın.</p>
+  </header>
+
+  <nav class="tabs" id="categoryTabs" aria-label="Kelime kategorileri"></nav>
+  <section class="panel" id="categoryPanel" aria-live="polite"></section>
+
+  <div class="generator">
+    <button class="primary" id="generateBtn" type="button">CÜMLELERİ OLUŞTUR</button>
+  </div>
+  <p class="note">En uzun listedeki kelime sayısı kadar cümle oluşur. Daha kısa listelerdeki kelimeler kişilere eşit şekilde tekrar dağıtılır.</p>
+
+  <section class="output" aria-live="polite">
+    <h2>Oluşan cümleler</h2>
+    <p id="outputMessage"></p>
+    <ol id="sentenceList"></ol>
+  </section>
+</main>
+
+<script>
+const KelimeEngine = (() => {
+  function shuffle(items) {
+    const result = [...items];
+    for (let index = result.length - 1; index > 0; index--) {
+      const target = Math.floor(Math.random() * (index + 1));
+      [result[index], result[target]] = [result[target], result[index]];
+    }
+    return result;
+  }
+
+  function deal(items, count) {
+    const result = [];
+    let deck = shuffle(items);
+    for (let index = 0; index < count; index++) {
+      if (index > 0 && index % items.length === 0) deck = shuffle(items);
+      result.push(deck[index % items.length]);
+    }
+    return result;
+  }
+
+  function buildSentences(categoryItems) {
+    if (!categoryItems.length || categoryItems.some(items => items.length === 0)) return [];
+    const count = Math.max(...categoryItems.map(items => items.length));
+    const dealt = categoryItems.map(items => deal(items, count));
+    return Array.from({ length: count }, (_, index) => {
+      const sentence = dealt.map(items => items[index]).join(" ");
+      return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
+    });
+  }
+
+  return { buildSentences };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const categories = [
+    { id: "people", icon: "👤", label: "Kimi?", placeholder: "Ayşe", items: ["Ayşe", "Fatma"] },
+    { id: "time", icon: "🗓", label: "Ne zaman?", placeholder: "bugün", items: ["bugün", "yarın"] },
+    { id: "place", icon: "📍", label: "Nerede?", placeholder: "evde", items: ["evde", "sinemada"] },
+    { id: "manner", icon: "😊", label: "Nasıl?", placeholder: "sakince", items: ["sakince", "telaşlı"] },
+    { id: "speed", icon: "⚡", label: "Ne şekilde?", placeholder: "yavaşça", items: ["hızlıca", "yavaşça"] },
+    { id: "action", icon: "🎬", label: "Ne yapacak?", placeholder: "film izleyecek", items: ["film izleyecek", "oyun oynayacak"] }
+  ];
+
+  const tabsEl = document.getElementById("categoryTabs");
+  const panelEl = document.getElementById("categoryPanel");
+  const generateBtn = document.getElementById("generateBtn");
+  const outputMessageEl = document.getElementById("outputMessage");
+  const sentenceListEl = document.getElementById("sentenceList");
+  let activeCategoryId = categories[0].id;
+
+  function activeCategory() {
+    return categories.find(category => category.id === activeCategoryId);
+  }
+
+  function normalize(value) {
+    return value.trim().replace(/\s+/g, " ");
+  }
+
+  function sameWord(first, second) {
+    return first.toLocaleLowerCase("tr") === second.toLocaleLowerCase("tr");
+  }
+
+  function refreshGeneratorState() {
+    const missing = categories.filter(category => category.items.length === 0);
+    generateBtn.disabled = missing.length > 0;
+    if (missing.length) {
+      outputMessageEl.textContent = `Önce ${missing.map(category => category.label).join(", ")} kategorisine kelime ekle.`;
+    } else {
+      outputMessageEl.textContent = "Her kategoride kelime var. Cümleleri oluşturabilirsin.";
+    }
+  }
+
+  function dataChanged() {
+    sentenceListEl.replaceChildren();
+    refreshGeneratorState();
+  }
+
+  function renderTabs() {
+    tabsEl.replaceChildren();
+    categories.forEach(category => {
+      const button = document.createElement("button");
+      const active = category.id === activeCategoryId;
+      button.type = "button";
+      button.className = active ? "tab active" : "tab";
+      button.textContent = `${category.icon} ${category.label}`;
+      button.setAttribute("aria-pressed", String(active));
+      button.addEventListener("click", () => {
+        activeCategoryId = category.id;
+        renderTabs();
+        renderPanel();
+      });
+      tabsEl.appendChild(button);
+    });
+  }
+
+  function renderPanel() {
+    const category = activeCategory();
+    panelEl.replaceChildren();
+
+    const title = document.createElement("h2");
+    title.textContent = `${category.icon} ${category.label}`;
+    panelEl.appendChild(title);
+
+    const form = document.createElement("form");
+    form.className = "entry-form";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = category.placeholder;
+    input.setAttribute("aria-label", `${category.label} için yeni kelime`);
+    const addButton = document.createElement("button");
+    addButton.type = "submit";
+    addButton.textContent = "Ekle";
+    form.append(input, addButton);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const value = normalize(input.value);
+      if (!value) return;
+      if (category.items.some(item => sameWord(item, value))) {
+        outputMessageEl.textContent = `“${value}” zaten listede.`;
+        return;
+      }
+      category.items.push(value);
+      dataChanged();
+      renderPanel();
+      const nextInput = panelEl.querySelector("input");
+      if (nextInput) nextInput.focus();
+    });
+    panelEl.appendChild(form);
+
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    if (!category.items.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = "Henüz kelime yok.";
+      chips.appendChild(empty);
+    }
+    category.items.forEach((item, index) => {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      const text = document.createElement("span");
+      text.textContent = item;
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.textContent = "×";
+      removeButton.setAttribute("aria-label", `${item} kelimesini sil`);
+      removeButton.addEventListener("click", () => {
+        category.items.splice(index, 1);
+        dataChanged();
+        renderPanel();
+      });
+      chip.append(text, removeButton);
+      chips.appendChild(chip);
+    });
+    panelEl.appendChild(chips);
+
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = "Kelimeleri ayrı ayrı ekle. Listeden silmek için × işaretine dokun.";
+    panelEl.appendChild(hint);
+    refreshGeneratorState();
+  }
+
+  generateBtn.addEventListener("click", () => {
+    const sentences = KelimeEngine.buildSentences(categories.map(category => category.items));
+    if (!sentences.length) {
+      refreshGeneratorState();
+      return;
+    }
+    sentenceListEl.replaceChildren();
+    sentences.forEach(text => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      sentenceListEl.appendChild(item);
+    });
+    outputMessageEl.textContent = `${sentences.length} cümle oluşturuldu. Tüm kelimeler en az bir kez kullanıldı.`;
+  });
+
+  renderTabs();
+  renderPanel();
+})();
+</script>
+</body>
+</html>
