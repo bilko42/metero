@@ -9,7 +9,7 @@
 
 ## Aktif toplu iş listesi
 
-- (boş — toplu iş v4.99 olarak tamamlandı)
+- **1.** R'nin düşüşü günlük hesapta gri görünüyor — GRİ KALKACAK. Kural: TÜM düşüşler kırmızı, TÜM artışlar yeşil ya da koyu yeşil görünecek (R ≥ 20 eşiği ne olursa olsun; rOran/rVal'deki "başarılı günde düşüş gri" durumu kaldırılacak). R için yeşil/koyu yeşil kuralı v4.93'te konmuştu, buna dönülecek.
 
 ## Tamamlananlar
 
