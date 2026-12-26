@@ -13,6 +13,9 @@
 
 ## Tamamlananlar
 
+### v5.01 (sw v68) — GKN kutusu
+- Sayaç ekranındaki GKN seçim satırı sadeleştirildi: yalnız "GKN" yazar, yanında onay kutusu; işaretli zikirler GKN hesabına dâhil, işaretsizler dâhil değil.
+
 ### v5.00 (sw v67) — yazım düzeltmesi
 - Özet'teki R rekoru satırında tarihden önce bozuk görünen "u2014", gerçek "—" çizgisiyle düzeltildi (v4.99'da yanlış yazılmıştı).
 - Aynı türden 9 eski bozuk yazım da düzeltildi: silme kutusu "🗑 Silindi", "sayısından 1 silindi" (2 yer), "tüm kayıtları silindi".
