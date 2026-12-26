@@ -13,6 +13,12 @@
 
 ## Tamamlananlar
 
+### v5.02 (sw v69) — GKN Özet kıyaslarına dahil
+- GKN artık Özet'in tüm dönem kıyaslarında R'nin yanında gösteriliyor: "GKN: 1 / GKN: 37 / GKN: 0" biçiminde (Bugün-Dün, Bu hafta-Geçen hafta, Bu ay-Geçen ay, Bu yıl-Geçen yıl).
+- Artışlar yeşil, düşüşler kırmızı (R ile aynı renk kuralı); önceki dönem varsa yüzde kıyas da yazılıyor ("GKN %X arttı/düştü").
+- Hafta/ay/yıl değerleri günlük GKN'lerin dönem toplamı; eski kayıtlardan geriye dönük hesaplanıyor.
+- Eski tek "GKN: n GKN" satırı kaldırıldı; "⚠ Son 6 günde hiç GKN gerçekleşmedi" uyarısı korunuyor.
+
 ### v5.01 (sw v68) — GKN kutusu
 - Sayaç ekranındaki GKN seçim satırı sadeleştirildi: yalnız "GKN" yazar, yanında onay kutusu; işaretli zikirler GKN hesabına dâhil, işaretsizler dâhil değil.
 

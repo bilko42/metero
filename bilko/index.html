@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.01</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.02</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -393,6 +393,13 @@ function rOran(cur,prev,ok){
   if(pct<0)return 'R <span style="color:'+(ok?'var(--mut)':renkC('k'))+';font-weight:600">%'+(-pct)+'</span> düştü';
   return 'R %0';
 }
+function gkOran(cur,prev){
+  if(!prev)return '';
+  var pct=Math.round((cur-prev)/prev*100);
+  if(pct>0)return 'GKN <span style="color:'+renkC('a')+';font-weight:600">%'+pct+'</span> artt\u0131';
+  if(pct<0)return 'GKN <span style="color:'+renkC('k')+';font-weight:600">%'+(-pct)+'</span> d\u00fc\u015ft\u00fc';
+  return 'GKN %0';
+}
 function oranLine(o0,o1,rCur,rPrev,ok){
   var a=ozSeries(o0,o1),r=rOran(rCur,rPrev,ok);
   if(r)a=a?a+', '+r:r;
@@ -454,22 +461,28 @@ function ozetHtml(){
   for(gzi=0;gzi<state.ziks.length;gzi++)if(state.ziks[gzi].gk)gkSel++;
   var g0=gknGun(t0),g6=0,g6i;
   for(g6i=0;g6i<6;g6i++)if(gknGun(t0-g6i)>0){g6=1;break;}
+  var gG1=gknGun(t0),gG0=gknGun(t0-1),gG2=gknGun(t0-2);
+  var gH1,gH0;
+  if(dow>0){gH1=gknRange(ws,t0-1);gH0=gknRange(ws-7,ws-8+dow);}
+  else{gH1=gknRange(ws-7,ws-1);gH0=gknRange(ws-14,ws-8);}
+  var gA1=0,gA0=0,gY1=0,gY0=0;
+  if(aOk){gA1=gknRange(t0-aN,t0-1);gA0=gknRange(pms,ms-1);}
+  if(yOk){gY1=gknRange(t0-yN,t0-1);gY0=gknRange(pys,ys-1);}
   return '<div class="card" style="margin-top:8px"><b>\uD83D\uDCCA \u00d6zet</b>'
-    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+': '+ozParts(oG1,oG0)+', '+'R: '+rVal(rOfDay(t0),rOfDay(t0)>rOfDay(t0-1))+(rOfDay(t0)>=20?' \u00b7 <span style="color:'+renkC('b')+'">\u2713 ba\u015far\u0131l\u0131</span>':' \u00b7 <span style="color:'+renkC('k')+'">\u2717 ba\u015far\u0131s\u0131z</span>')+'.</div>'
-    +'<div style="font-style:italic">'+tcL('D\u00fcn')+': '+ozParts(oG0,oG1)+', '+'R: '+rVal(rOfDay(t0-1),rOfDay(t0-1)>rOfDay(t0-2))+'.</div>'
+    +'<div style="margin-top:6px;font-style:italic">'+tcL('Bug\u00fcn')+': '+ozParts(oG1,oG0)+', '+'R: '+rVal(rOfDay(t0),rOfDay(t0)>rOfDay(t0-1))+(rOfDay(t0)>=20?' \u00b7 <span style="color:'+renkC('b')+'">\u2713 ba\u015far\u0131l\u0131</span>':' \u00b7 <span style="color:'+renkC('k')+'">\u2717 ba\u015far\u0131s\u0131z</span>')+(gkSel>0?', <b>GKN</b>: '+cVal(gG1,gG0)+(gG0>0?', '+gkOran(gG1,gG0):''):'')+'.</div>'
+    +'<div style="font-style:italic">'+tcL('D\u00fcn')+': '+ozParts(oG0,oG1)+', '+'R: '+rVal(rOfDay(t0-1),rOfDay(t0-1)>rOfDay(t0-2))+(gkSel>0?', <b>GKN</b>: '+cVal(gG0,gG2):'')+'.</div>'
     +(sG?'<div style="margin-top:4px">'+tcL('Oran')+': '+sG+'.</div>':'')
-    +'<div style="margin-top:8px;font-style:italic;border-top:1px solid var(--line);padding-top:8px">'+tcL('Bu hafta')+': '+ozParts(oH1,oH0)+', '+'R: '+cVal(rH1r,rH0r)+'.</div>'
-    +'<div style="font-style:italic">'+tcL('Ge\u00e7en hafta')+': '+ozParts(oH0,oH1)+', '+'R: '+cVal(rH0r,rH1r)+'.</div>'
+    +'<div style="margin-top:8px;font-style:italic;border-top:1px solid var(--line);padding-top:8px">'+tcL('Bu hafta')+': '+ozParts(oH1,oH0)+', '+'R: '+cVal(rH1r,rH0r)+(gkSel>0?', <b>GKN</b>: '+cVal(gH1,gH0)+(gH0>0?', '+gkOran(gH1,gH0):''):'')+'.</div>'
+    +'<div style="font-style:italic">'+tcL('Ge\u00e7en hafta')+': '+ozParts(oH0,oH1)+', '+'R: '+cVal(rH0r,rH1r)+(gkSel>0?', <b>GKN</b>: '+cVal(gH0,gH1):'')+'.</div>'
     +(sH?'<div style="margin-top:4px">'+tcL('Oran')+': '+sH+'.</div>':'')
-    +(aOk?'<div style="margin-top:8px;font-style:italic;border-top:1px solid var(--line);padding-top:8px">'+tcL('Bu ay')+': '+ozParts(oA1,oA0)+', '+'R: '+cVal(rA1r,rA0r)+'.</div>'
-    +'<div style="font-style:italic">'+tcL('Ge\u00e7en ay')+': '+ozParts(oA0,oA1)+', '+'R: '+cVal(rA0r,rA1r)+'.</div>':'')
+    +(aOk?'<div style="margin-top:8px;font-style:italic;border-top:1px solid var(--line);padding-top:8px">'+tcL('Bu ay')+': '+ozParts(oA1,oA0)+', '+'R: '+cVal(rA1r,rA0r)+(gkSel>0?', <b>GKN</b>: '+cVal(gA1,gA0)+(gA0>0?', '+gkOran(gA1,gA0):''):'')+'.</div>'
+    +'<div style="font-style:italic">'+tcL('Ge\u00e7en ay')+': '+ozParts(oA0,oA1)+', '+'R: '+cVal(rA0r,rA1r)+(gkSel>0?', <b>GKN</b>: '+cVal(gA0,gA1):'')+'.</div>':'')
     +(sA?'<div style="margin-top:4px">'+tcL('Oran')+': '+sA+'.</div>':'')
-    +(yOk?'<div style="margin-top:8px;font-style:italic;border-top:1px solid var(--line);padding-top:8px">'+tcL('Bu y\u0131l')+': '+ozParts(oY1,oY0)+', '+'R: '+cVal(rY1r,rY0r)+'.</div>'
-    +'<div style="font-style:italic">'+tcL('Ge\u00e7en y\u0131l')+': '+ozParts(oY0,oY1)+', '+'R: '+cVal(rY0r,rY1r)+'.</div>':'')
+    +(yOk?'<div style="margin-top:8px;font-style:italic;border-top:1px solid var(--line);padding-top:8px">'+tcL('Bu y\u0131l')+': '+ozParts(oY1,oY0)+', '+'R: '+cVal(rY1r,rY0r)+(gkSel>0?', <b>GKN</b>: '+cVal(gY1,gY0)+(gY0>0?', '+gkOran(gY1,gY0):''):'')+'.</div>'
+    +'<div style="font-style:italic">'+tcL('Ge\u00e7en y\u0131l')+': '+ozParts(oY0,oY1)+', '+'R: '+cVal(rY0r,rY1r)+(gkSel>0?', <b>GKN</b>: '+cVal(gY0,gY1):'')+'.</div>':'')
     +(sY?'<div style="margin-top:4px">'+tcL('Oran')+': '+sY+'.</div>':'')
     +'<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">'+tcL('Son 30 g\u00fcn')+': <span style="color:'+renkC('b')+'">'+fmt(s30)+' ba\u015far\u0131l\u0131</span> \u00b7 <span style="color:'+renkC('k')+'">'+fmt(f30)+' ba\u015far\u0131s\u0131z</span> g\u00fcn.</div>'
-    +(gkSel>0?'<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-weight:700">GKN: <span style="color:'+gknRenk(g0)+'">'+fmt(g0)+' GKN</span>'
-      +(g6===0?'<div style="color:var(--red);font-weight:700;margin-top:4px">\u26a0 Son 6 g\u00fcnde hi\u00e7 GKN ger\u00e7ekle\u015fmedi</div>':'')+'</div>':'')
+    +(gkSel>0&&g6===0?'<div style="margin-top:8px;color:var(--red);font-weight:700">\u26a0 Son 6 g\u00fcnde hi\u00e7 GKN ger\u00e7ekle\u015fmedi</div>':'')
     +(okb?'<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><b>\u23F3 Okunmayanlar</b>'+okb+'</div>':'')
     +(kc>0?'<div style="margin-top:8px;font-style:italic"><b>Kalan bor\u00e7:</b> R: '+fmt(kr)+'.</div>':'')
     +(bakD<t0?'<div style="margin-top:8px;font-style:italic;font-weight:600;color:'+(bakD>0?'var(--gold)':'var(--red)')+'">⚠ Son yedek: '+(bakD>0?fmtDay(bakD):'hi\u00e7 al\u0131nmad\u0131')+' \u2014 bug\u00fcn yedek almad\u0131n\u0131z <button class="btn gold" data-act="bakmail" type="button" style="margin-left:6px;padding:2px 10px;font-size:.78rem">📧 Gmail ile Yedekle</button></div>':'')
@@ -738,6 +751,7 @@ function gknRenk(n){
   if(n===4)return '#4caf50';
   return renkC('a');
 }
+function gknRange(a,b){var s=0;for(var d=a;d<=b;d++)s+=gknGun(d);return s;}
 function rOfDay(d){var s=0;for(var i=0;i<state.ziks.length;i++)s+=daySum(state.ziks[i],d)*(state.ziks[i].r===0?0:(state.ziks[i].r||1));return s;}
 function rRange(a,b){var s=0;for(var d=a;d<=b;d++)s+=rOfDay(d);return s;}
 function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
