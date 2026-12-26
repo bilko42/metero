@@ -14,6 +14,12 @@
 
 ## Tamamlananlar
 
+### v5.03 (sw v70) — Eleme Çarkı oyunu
+- M menüsüne "🎡 Eleme Çarkı" eklendi (tek panel kuralına uygun: açılınca Ö, M ve diğer paneller kapanır).
+- Topların içinde ne olacağına kullanıcı karar verir: her satıra bir isim (futbol kulüpleri, ülkeler, sanatçılar…; 2–16 satır, virgülle yazmak da olur). Liste kayıtlı kalır, tekrar yazmak gerekmez.
+- Reel'deki birebir mantık: koyu zemin, pembe ışıtlı halka, halkada tek boşluk; toplar farklı hız ve yönlerde döner; ortada büyük 3→2→1 sayacı, sayaç bitince boşluğa en yakın top boşluğa düşerek elenir ("… ELENDİ" kırmızı); tek top kalınca "SONA KALAN" + kazanın adı + konfeti + titreme.
+- "⏹ Bitir" listeye döner, "🔁 Yeniden" aynı listeyle tekrar oynar; oyun zikir verilerine dokunmaz, başka sekmeye geçince animasyon durur.
+
 ### v5.02 (sw v69) — GKN Özet kıyaslarına dahil
 - GKN artık Özet'in tüm dönem kıyaslarında R'nin yanında gösteriliyor: "GKN: 1 / GKN: 37 / GKN: 0" biçiminde (Bugün-Dün, Bu hafta-Geçen hafta, Bu ay-Geçen ay, Bu yıl-Geçen yıl).
 - Artışlar yeşil, düşüşler kırmızı (R ile aynı renk kuralı); önceki dönem varsa yüzde kıyas da yazılıyor ("GKN %X arttı/düştü").
