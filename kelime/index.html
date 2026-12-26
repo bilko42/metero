@@ -104,6 +104,10 @@
   .primary:not(:disabled):hover { transform: scale(1.03); }
   #sentenceList { margin-top: 16px; padding-left: 24px; }
   #sentenceList li { margin: 12px 0; padding-left: 4px; font-size: 18px; line-height: 1.6; }
+  .feedback-title { margin-top: 24px; }
+  #feedbackSentence { margin-top: 12px; font-size: 18px; line-height: 1.6; }
+  #scoreList { margin-top: 12px; padding-left: 24px; }
+  #scoreList li { margin: 8px 0; color: #ffd25f; font-weight: 700; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -119,17 +123,31 @@
   <div class="generator">
     <button class="primary" id="generateBtn" type="button">CÜMLELERİ OLUŞTUR</button>
   </div>
-  <p class="note">En uzun listedeki kelime sayısı kadar cümle oluşur. Daha kısa listelerdeki kelimeler kişilere eşit şekilde tekrar dağıtılır.</p>
+  <p class="note">En uzun listedeki kelime sayısı kadar cümle oluşur. Her tıklamada beğenme durumu ve 0–100 puanları da otomatik eklenir; yeni cümle için tekrar tıklanır.</p>
 
   <section class="output" aria-live="polite">
     <h2>Oluşan cümleler</h2>
     <p id="outputMessage"></p>
     <ol id="sentenceList"></ol>
+    <div id="feedbackSection" hidden>
+      <h2 class="feedback-title">Beğenme ve puanlar</h2>
+      <p id="feedbackSentence"></p>
+      <ul id="scoreList"></ul>
+    </div>
   </section>
 </main>
 
 <script>
 const KelimeEngine = (() => {
+  const feelings = [
+    { text: "bayıldı", min: 95, max: 100 },
+    { text: "çok memnun kaldı", min: 85, max: 94 },
+    { text: "memnun kaldı", min: 70, max: 84 },
+    { text: "beğendi", min: 50, max: 69 },
+    { text: "kararsız kaldı", min: 25, max: 49 },
+    { text: "beğenmedi", min: 0, max: 24 }
+  ];
+
   function shuffle(items) {
     const result = [...items];
     for (let index = result.length - 1; index > 0; index--) {
@@ -154,12 +172,31 @@ const KelimeEngine = (() => {
     const count = Math.max(...categoryItems.map(items => items.length));
     const dealt = categoryItems.map(items => deal(items, count));
     return Array.from({ length: count }, (_, index) => {
-      const sentence = dealt.map(items => items[index]).join(" ");
-      return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
+      const parts = dealt.map(items => items[index]);
+      const sentence = parts.join(" ");
+      return {
+        person: parts[0],
+        text: /[.!?]$/.test(sentence) ? sentence : `${sentence}.`
+      };
     });
   }
 
-  return { buildSentences };
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function buildFeedback(sentences) {
+    return sentences.map(sentence => {
+      const feeling = feelings[Math.floor(Math.random() * feelings.length)];
+      return {
+        person: sentence.person,
+        feeling: feeling.text,
+        score: randomInt(feeling.min, feeling.max)
+      };
+    });
+  }
+
+  return { buildSentences, buildFeedback };
 })();
 </script>
 <script>
@@ -180,7 +217,13 @@ const KelimeEngine = (() => {
   const generateBtn = document.getElementById("generateBtn");
   const outputMessageEl = document.getElementById("outputMessage");
   const sentenceListEl = document.getElementById("sentenceList");
+  const feedbackSectionEl = document.getElementById("feedbackSection");
+  const feedbackSentenceEl = document.getElementById("feedbackSentence");
+  const scoreListEl = document.getElementById("scoreList");
   let activeCategoryId = categories[0].id;
+  let roundSentences = [];
+  let roundIndex = 0;
+  let feedbackEntries = [];
 
   function activeCategory() {
     return categories.find(category => category.id === activeCategoryId);
@@ -196,7 +239,6 @@ const KelimeEngine = (() => {
 
   function refreshGeneratorState() {
     const missing = categories.filter(category => category.items.length === 0);
-    generateBtn.disabled = missing.length > 0;
     if (missing.length) {
       outputMessageEl.textContent = `Önce ${missing.map(category => category.label).join(", ")} kategorisine kelime ekle.`;
     } else {
@@ -205,7 +247,13 @@ const KelimeEngine = (() => {
   }
 
   function dataChanged() {
+    roundSentences = [];
+    roundIndex = 0;
+    feedbackEntries = [];
     sentenceListEl.replaceChildren();
+    feedbackSectionEl.hidden = true;
+    feedbackSentenceEl.textContent = "";
+    scoreListEl.replaceChildren();
     refreshGeneratorState();
   }
 
@@ -279,6 +327,10 @@ const KelimeEngine = (() => {
       removeButton.textContent = "×";
       removeButton.setAttribute("aria-label", `${item} kelimesini sil`);
       removeButton.addEventListener("click", () => {
+        if (category.items.length === 1) {
+          outputMessageEl.textContent = "Her kategoride en az bir kelime bırakmalısın.";
+          return;
+        }
         category.items.splice(index, 1);
         dataChanged();
         renderPanel();
@@ -296,18 +348,42 @@ const KelimeEngine = (() => {
   }
 
   generateBtn.addEventListener("click", () => {
-    const sentences = KelimeEngine.buildSentences(categories.map(category => category.items));
-    if (!sentences.length) {
-      refreshGeneratorState();
-      return;
+    if (!roundSentences.length || roundIndex >= roundSentences.length) {
+      roundSentences = KelimeEngine.buildSentences(categories.map(category => category.items));
+      roundIndex = 0;
+      feedbackEntries = [];
+      sentenceListEl.replaceChildren();
+      scoreListEl.replaceChildren();
+      if (!roundSentences.length) {
+        const missing = categories.filter(category => category.items.length === 0);
+        if (missing.length) {
+          activeCategoryId = missing[0].id;
+          renderTabs();
+          renderPanel();
+        }
+        refreshGeneratorState();
+        return;
+      }
     }
-    sentenceListEl.replaceChildren();
-    sentences.forEach(text => {
-      const item = document.createElement("li");
-      item.textContent = text;
-      sentenceListEl.appendChild(item);
+    const sentence = roundSentences[roundIndex];
+    roundIndex += 1;
+    const [entry] = KelimeEngine.buildFeedback([sentence]);
+    feedbackEntries.push(entry);
+    const item = document.createElement("li");
+    item.textContent = sentence.text;
+    sentenceListEl.appendChild(item);
+    feedbackSentenceEl.textContent = feedbackEntries.map((feedbackEntry, index) => {
+      const suffix = index === 0 ? "" : " buna";
+      return `${feedbackEntry.person} ${feedbackEntry.feeling},${suffix} ${feedbackEntry.score} puan verdi`;
+    }).join("; ") + ".";
+    scoreListEl.replaceChildren();
+    feedbackEntries.forEach(feedbackEntry => {
+      const scoreItem = document.createElement("li");
+      scoreItem.textContent = `${feedbackEntry.person}: 0–100 ölçeğinde ${feedbackEntry.score} puan verdi.`;
+      scoreListEl.appendChild(scoreItem);
     });
-    outputMessageEl.textContent = `${sentences.length} cümle oluşturuldu. Tüm kelimeler en az bir kez kullanıldı.`;
+    feedbackSectionEl.hidden = false;
+    outputMessageEl.textContent = "Cümle ve beğenme puanı oluştu. Yeni cümle için tekrar tıkla.";
   });
 
   renderTabs();
