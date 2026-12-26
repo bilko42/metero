@@ -13,6 +13,10 @@
 
 ## Tamamlananlar
 
+### v5.00 (sw v67) — yazım düzeltmesi
+- Özet'teki R rekoru satırında tarihden önce bozuk görünen "u2014", gerçek "—" çizgisiyle düzeltildi (v4.99'da yanlış yazılmıştı).
+- Aynı türden 9 eski bozuk yazım da düzeltildi: silme kutusu "🗑 Silindi", "sayısından 1 silindi" (2 yer), "tüm kayıtları silindi".
+
 ### v4.99 toplu iş (10 madde, sw v66)
 1. R rekorunun yanına tarihi eklendi (ör. "🏆 R rekoru: 5.432 — 21.12.2025").
 2. Tek panel kuralı tümleşik: Ö, M, Ekle paneli, Ayarlar akordeonları ve yazı boyutu seçicisi (fsOpen) — biri açılınca diğerleri kapanır; fsOpen kapanma listesine alındı.

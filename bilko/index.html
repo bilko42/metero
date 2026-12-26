@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v4.99</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.00</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -473,7 +473,7 @@ function ozetHtml(){
     +(okb?'<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><b>\u23F3 Okunmayanlar</b>'+okb+'</div>':'')
     +(kc>0?'<div style="margin-top:8px;font-style:italic"><b>Kalan bor\u00e7:</b> R: '+fmt(kr)+'.</div>':'')
     +(bakD<t0?'<div style="margin-top:8px;font-style:italic;font-weight:600;color:'+(bakD>0?'var(--gold)':'var(--red)')+'">⚠ Son yedek: '+(bakD>0?fmtDay(bakD):'hi\u00e7 al\u0131nmad\u0131')+' \u2014 bug\u00fcn yedek almad\u0131n\u0131z <button class="btn gold" data-act="bakmail" type="button" style="margin-left:6px;padding:2px 10px;font-size:.78rem">📧 Gmail ile Yedekle</button></div>':'')
-        +(rec>0?'<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-weight:700;font-size:1rem">🏆 R rekoru: <span style="color:var(--gold)">'+fmt(rec)+'</span> \\u2014 '+fmtDayY(recD)+'</div>':'')
+        +(rec>0?'<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-weight:700;font-size:1rem">🏆 R rekoru: <span style="color:var(--gold)">'+fmt(rec)+'</span> — '+fmtDayY(recD)+'</div>':'')
 +'</div>';
 }
 function renderHome(){
@@ -689,7 +689,7 @@ function silNotice(msg){
   var ov=document.createElement('div');
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:70;padding:16px';
   ov.innerHTML='<div style="background:var(--card);border:1px solid var(--red);border-radius:14px;padding:16px;width:100%;max-width:300px;box-shadow:0 8px 30px rgba(0,0,0,.35)">'
-    +'<div style="font-weight:600;margin-bottom:10px;color:var(--red)">\\uD83D\\uDDD1 Silindi</div>'
+    +'<div style="font-weight:600;margin-bottom:10px;color:var(--red)">🗑 Silindi</div>'
     +'<div style="margin-bottom:12px">'+msg+'</div>'
     +'<button class="btn wide" style="margin:0" type="button">OK</button></div>';
   document.body.appendChild(ov);
@@ -1933,8 +1933,8 @@ function doAct(el){
   else if(act==='turaddq'){var tqv=($('turQInp')?$('turQInp').value:'').replace(/^\s+|\s+$/g,'');if(tqv){if(state.turlar.indexOf(tqv)<0&&state.turlar.length<12)state.turlar.push(tqv);ekleTur=tqv;save();}renderEkle();}
   else if(act==='aytoggle'){var ak=el.getAttribute('data-k');if(ayOpen[ak]!==undefined){var av=!ayOpen[ak];ayKapat();ayOpen[ak]=av;mOpen=false;state.mOn=0;ozA=false;state.ozOn=0;addOpen=false;addKind=null;state.fsOpen=0;save();renderAyar();}}
   else if(act==='rplus'&&z){askNotif();if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};var kp=keepListPos(z.id);addLog(z,1);render();if(kp)kp();}
-  else if(act==='rminus'&&z){var kp2=keepListPos(z.id);if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);silNotice(esc(z.name)+' say\\u0131s\\u0131ndan 1 silindi ('+fmt(count(z))+').');}render();if(kp2)kp2();}
-  else if(act==='azalt'&&z){if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);silNotice(esc(z.name)+' say\\u0131s\\u0131ndan 1 silindi ('+fmt(count(z))+').');}render();}
+  else if(act==='rminus'&&z){var kp2=keepListPos(z.id);if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);silNotice(esc(z.name)+' sayısından 1 silindi ('+fmt(count(z))+').');}render();if(kp2)kp2();}
+  else if(act==='azalt'&&z){if(count(z)>0&&confirm(azaltMsg(z))){if(sess.id!==z.id||!sess.startTs)sess={id:z.id,startTs:Date.now()};addLog(z,-1);silNotice(esc(z.name)+' sayısından 1 silindi ('+fmt(count(z))+').');}render();}
   else if(act==='pick'){state.active=id;state.tab='sayac';mOpen=false;state.mOn=0;addOpen=false;addKind=null;ozA=false;state.ozOn=0;pushHist();save();render();}
   else if(act==='hback'){if(hp>0){hp--;applyView();}else backTwice();}
   else if(act==='hfwd'){if(hp<hist.length-1){hp++;applyView();}}
@@ -1947,7 +1947,7 @@ function doAct(el){
       state.ziks=arr;
       if(state.active===id)state.active=arr[0]?arr[0].id:null;
       if(sess.id===id)sess={id:null,startTs:0};
-      save();render();silNotice('"<b>'+esc(z.name)+'</b>" zikri ve t\\u00fcm kay\\u0131tlar\\u0131 silindi.');
+      save();render();silNotice('"<b>'+esc(z.name)+'</b>" zikri ve tüm kayıtları silindi.');
     }
   }
   else if(act==='minus')minusOne();
