@@ -14,6 +14,10 @@
 
 ## Tamamlananlar
 
+### v5.04 (sw v71) — Eleme Çarkı oyunu kaldırıldı
+- Kullanıcı isteği üzerine ("oyunu sil") Eleme Çarkı tamamen çıkarıldı: M menü girdisi, oyun ekranı, kurulum listesi ve tüm oyun kodu silindi; index.html'de oyuna ait hiçbir iz kalmadı.
+- v5.03'teki oyun kaydı geçmiş olarak aşağıda korunuyor; zikir verileri hiç etkilenmedi.
+
 ### v5.03 (sw v70) — Eleme Çarkı oyunu
 - M menüsüne "🎡 Eleme Çarkı" eklendi (tek panel kuralına uygun: açılınca Ö, M ve diğer paneller kapanır).
 - Topların içinde ne olacağına kullanıcı karar verir: her satıra bir isim (futbol kulüpleri, ülkeler, sanatçılar…; 2–16 satır, virgülle yazmak da olur). Liste kayıtlı kalır, tekrar yazmak gerekmez.
