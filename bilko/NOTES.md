@@ -10,6 +10,7 @@
 ## Aktif toplu iş listesi
 
 - **1.** R'nin düşüşü günlük hesapta gri görünüyor — GRİ KALKACAK. Kural: TÜM düşüşler kırmızı, TÜM artışlar yeşil ya da koyu yeşil görünecek (R ≥ 20 eşiği ne olursa olsun; rOran/rVal'deki "başarılı günde düşüş gri" durumu kaldırılacak). R için yeşil/koyu yeşil kuralı v4.93'te konmuştu, buna dönülecek.
+- **2.** Açılıştaki yedek hatırlatıcısı hâlâ Gmail'e yönlendirmiyor — aksine "telefona indir" diyor. **Teknik not:** v4.99'da akış paylaşım menüsüne (navigator.share) bağlanmıştı; kullanıcının telefonunda paylaşım menüsü açılmıyor/desteklenmiyor, o yüzden indirme fallback'i çalışıyor. Düzeltme: paylaşım menüsü açılmayan cihazda bile doğrudan **Gmail'e yönlendirme** yapılacak (indirme yalnız kullanıcı açıkça isterse / son çare).
 
 ## Tamamlananlar
 
