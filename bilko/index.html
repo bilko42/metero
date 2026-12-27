@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.04</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.05</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -524,7 +524,7 @@ function parseYmd(v){if(!v)return null;var m2=String(v).match(/^(\d{1,2})\.(\d{1
 function newZik(name,o){o=o||{};return{id:uid(),name:name,goal:o.goal||0,r:(o.r===undefined?1:o.r),base:o.base||0,logs:[],created:Date.now(),bit:0,hd:0,tt:0,gk:1,tur:o.tur||''};}
 function seed(){
   var z=[newZik('Sübhanallah',{goal:33}),newZik('Elhamdülillah',{goal:33}),newZik('Allahu Ekber',{goal:34})];
-  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,bakAsk:0,ozOn:0,mOn:0,renk:{a:'#2e7d32',b:'#4caf50',t:'#fb8c00',k:'#ef5350'},uyrT:0,okbStart:0,menuOrder:[],turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
+  return{ziks:z,active:z[0].id,sort:'manual',photoOff:0,tab:'home',fs:3,fsv2:true,fsOpen:1,ozTc:'#4dd0e1',boL:'Bug\u00fcn',theme:'koyu',snd:1,bak:0,bnT:1,bkOn:0,bkMin:1,bakAsk:0,ozOn:0,mOn:0,tgToken:'',tgChat:'',renk:{a:'#2e7d32',b:'#4caf50',t:'#fb8c00',k:'#ef5350'},uyrT:0,okbStart:0,menuOrder:[],turlar:[],turF:{},lf:{bo:1,top:1,sub:1,streak:1,plan:1,bar:1},stat:{mode:'gun',shift:0,from:'',to:'',ct:'bar'}};
 }
 function normState(s){
   if(!s||!Array.isArray(s.ziks))return seed();
@@ -560,6 +560,8 @@ function normState(s){
     bkOn:(s.bkOn===1||s.bkOn==='1')?1:0,
     bkMin:(function(){var n=parseInt(s.bkMin,10);if(isNaN(n)||n<1)n=1;return Math.min(120,n);})(),
     bakAsk:Math.max(0,+s.bakAsk||0),
+    tgToken:String(s.tgToken||'').replace(/^\s+|\s+$/g,'').slice(0,80),
+    tgChat:String(s.tgChat||'').replace(/[^0-9-]/g,'').slice(0,20),
     ozOn:(s.ozOn===1||s.ozOn==='1')?1:0,
     mOn:(s.mOn===1||s.mOn==='1')?1:0,
     renk:(function(){var r=s.renk||{},o={},i;for(i in RKD)o[i]=/^#[0-9a-fA-F]{6}$/.test(String(r[i]||''))?String(r[i]).toLowerCase():RKD[i];return o;})(),
@@ -1777,6 +1779,88 @@ function bakAsk(){
   if(!confirm('Günün yedeğini alalım mı?\nGmail ile kendinize gönderebilirsiniz — göndermeniz yeterli.'))return;
   bakMail();
 }
+function tgApiUrl(){
+  var t=String(state.tgToken||'').replace(/^\s+|\s+$/g,'');
+  return t?'https://api.telegram.org/bot'+t:null;
+}
+function tgExtractChat(o){
+  try{
+    var ups=o&&o.result;
+    if(!ups||!ups.length)return null;
+    var best=null;
+    for(var i=0;i<ups.length;i++){
+      var u=ups[i],m=u.message||u.edited_message||u.channel_post;
+      if(m&&m.chat&&m.chat.id!==undefined){
+        var ts=+u.update_id||0;
+        if(!best||ts>=best.ts)best={ts:ts,id:String(m.chat.id)};
+      }
+    }
+    return best?best.id:null;
+  }catch(e){return null;}
+}
+function tgAlertToken(){alert('Önce bot token\'ını yapıştırın (BotFather\'dan aldığınız uzun satır: sayılar:harfler).');}
+function tgUpdates(cb){
+  var url=tgApiUrl();
+  if(!url){tgAlertToken();return;}
+  fetch(url+'/getUpdates').then(function(r){return r.json();}).then(function(o){
+    if(o&&o.ok===false){alert('Token reddedildi ('+((o&&o.description)||'hata')+').\nBotFather → /mybots → API Token yolundan güncel token\'ı kopyalayıp yeniden yapıştırın.');return;}
+    cb(o);
+  })['catch'](function(){alert('İnternet bağlantısı gerekli; Telegram\'a ulaşılamadı.');});
+}
+function tgFillChat(id){
+  state.tgChat=id;save();
+  var inp=$('tgChatInp');if(inp)inp.value=id;
+}
+function tgFind(btn){
+  if(!tgApiUrl()){tgAlertToken();return;}
+  var done=function(){if(btn){btn.disabled=false;btn.textContent='🔍 Chat ID\'yi Bul';}};
+  if(btn){btn.disabled=true;btn.textContent='⏳ aranıyor…';}
+  tgUpdates(function(o){
+    var id=tgExtractChat(o);
+    if(!id){
+      alert('Chat ID bulunamadı.\nÇözüm: Telegram\'da botunuzuza girin (Başlat /start) ve botunuza bir mesaj yazın (örn. merhaba), sonra buraya dönüp tekrar dokunun.');
+      done();return;
+    }
+    tgFillChat(id);
+    alert('Chat ID bulundu ve kaydedildi: '+id+' ✓');
+    done();
+  });
+}
+function tgSend(btn){
+  if(!tgApiUrl()){tgAlertToken();return;}
+  var done=function(){if(btn){btn.disabled=false;btn.textContent='🤖 Bot ile Gönder';}};
+  if(btn){btn.disabled=true;btn.textContent='⏳ gönderiliyor…';}
+  var go=function(){
+    var url=tgApiUrl(),chat=String(state.tgChat||'');
+    var txt=makeBackup();
+    var ds=new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});
+    var fname='Zikirmatik-Yedek-'+ds.split('.').reverse().join('-')+'-'+new Date().toTimeString().slice(0,5).replace(':','.')+'.json';
+    try{
+      var fd=new FormData();
+      fd.append('chat_id',chat);
+      fd.append('caption','Zikirmatik Yedeği '+ds);
+      fd.append('document',new Blob([txt],{type:'application/json'}),fname);
+      fetch(url+'/sendDocument',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(o){
+        if(o&&o.ok){
+          state.bak=dnumToday();save();
+          if(state.tab==='yedek')renderYedek();
+          alert('Yedek botunuza gönderildi ✓\nTelegram\'da botunuzun sohbetini açın; dosya orada. İsterseniz oradan Kayıtlı Mesajlar\'a iletebilirsiniz.');
+        }else alert('Gönderilemedi: '+((o&&o.description)||'bilinmeyen hata'));
+        done();
+      })['catch'](function(){alert('İnternet bağlantısı gerekli; gönderilemedi.');done();});
+    }catch(e){alert('Gönderim başlatılamadı.');done();}
+  };
+  if(state.tgChat){go();return;}
+  tgUpdates(function(o){
+    var id=tgExtractChat(o);
+    if(!id){
+      alert('Chat ID bulunamadı.\nÇözüm: Telegram\'da botunuza Başlat(/start) yapıp bir mesaj yazın (örn. merhaba), sonra tekrar dokunun.\nYa da "🔍 Chat ID\'yi Bul" düğmesini deneyin.');
+      done();return;
+    }
+    tgFillChat(id);
+    go();
+  });
+}
 function copyText(t,okMsg){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){alert(okMsg);},function(){legacyCopy(t,okMsg);});}
   else legacyCopy(t,okMsg);
@@ -1803,6 +1887,16 @@ function renderYedek(){
     +'<button class="btn ghost wide" data-act="bkcopy" type="button">📋 Kopyala</button>'
     +'<button class="btn ghost wide" data-act="bkdl" type="button">💾 Dosya İndir (.json)</button></div>'
     +'<div class="mut" style="margin-top:10px">Paylaş menüsünden WhatsApp\'ı seçin. En kolay yol: WhatsApp\'ta kendi numaranıza sohbet açıp yedeği oraya göndermek (Kayıtlı mesajlar). Telefon değişiminde aynı metni aşağıya yapıştırarak geri yüklersiniz.</div></div>'
+    +'<div class="card"><h2>🤖 Telegram Bot ile Gönder</h2>'
+    +'<div class="mut" style="font-size:.85rem">Yedek dosyasını kendi Telegram botunuza tek tuşla gönderir (dosya olarak). Bir kerelik kurulum: BotFather\'dan aldığınız token\'ı aşağıya yapıştırın; Chat ID\'yi "Bul" düğmesi otomatik bulur.</div>'
+    +'<label for="tgTokInp" style="font-size:.78rem;color:var(--mut);display:block;margin-top:8px">Bot token (BotFather)</label>'
+    +'<input type="text" id="tgTokInp" data-ch="tgtok" value="'+esc(state.tgToken||'')+'" placeholder="123456789:AAH..." autocomplete="off" style="margin-top:2px">'
+    +'<label for="tgChatInp" style="font-size:.78rem;color:var(--mut);display:block;margin-top:8px">Chat ID</label>'
+    +'<input type="text" id="tgChatInp" data-ch="tgchat" value="'+esc(state.tgChat||'')+'" placeholder="Bul düğmesi otomatik doldurur" style="margin-top:2px">'
+    +'<div class="row" style="margin-top:10px">'
+    +'<button class="btn wide" data-act="tgsend" type="button">🤖 Bot ile Gönder</button>'
+    +'<button class="btn ghost wide" data-act="tgfind" type="button" id="tgFindBtn">🔍 Chat ID\'yi Bul</button></div>'
+    +'<div class="mut" style="font-size:.75rem;margin-top:8px">İnternet gerekir. Dosya bot sohbetinize düşer; oradan Kayıtlı Mesajlar\'a iletebilirsiniz. Token yalnız bu cihazda saklanır, hiçbir yere gönderilmez.</div></div>'
     +'<div class="card"><h2>Geri Yükle</h2>'
     +'<div class="mut">WhatsApp\'tan kaydettiğiniz yedek metnini aşağıya yapıştırın veya yedek dosyasını seçin. Mevcut verilerin yerine geçer (onay sorulur).</div>'
     +'<textarea id="bkText" style="margin-top:8px" placeholder="ZIKIRMATIK YEDEK v1 { ... }"></textarea>'
@@ -2017,6 +2111,8 @@ function doAct(el){
     else alert('Önce yedek metnini yapıştırın veya dosya seçin.');
   }
   else if(act==='bakmail'){bakMail();}
+  else if(act==='tgsend'){tgSend(el);}
+  else if(act==='tgfind'){tgFind(el);}
 }
 function handleChange(e){
   var el=e.target,ch=el.getAttribute&&el.getAttribute('data-ch');
@@ -2036,6 +2132,8 @@ function handleChange(e){
       if(out&&!isNaN(gn)&&gn>=1&&kalan3>0)out.textContent='Günde '+fmt(Math.ceil(kalan3/gn))+' '+(zp.tur?turAd(zp)+' ile ':'okursan ')+fmt(gn)+' gün içinde biter.'+(hdLabel(zp)?' ('+hdLabel(zp)+' hariç)':'');
     }
   }
+  else if(ch==='tgtok'){state.tgToken=String(el.value||'').replace(/^\s+|\s+$/g,'').slice(0,80);save();}
+  else if(ch==='tgchat'){state.tgChat=String(el.value||'').replace(/[^0-9-]/g,'').slice(0,20);save();}
   else if(ch==='bkfile'){
     var f=el.files&&el.files[0];
     if(f){var r=new FileReader();r.onload=function(){restoreFromText(String(r.result),f.name);};r.readAsText(f);el.value='';}

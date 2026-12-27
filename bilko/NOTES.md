@@ -12,9 +12,15 @@
 
 - **1.** R'nin düşüşü günlük hesapta gri görünüyor — GRİ KALKACAK. Kural: TÜM düşüşler kırmızı, TÜM artışlar yeşil ya da koyu yeşil görünecek (R ≥ 20 eşiği ne olursa olsun; rOran/rVal'deki "başarılı günde düşüş gri" durumu kaldırılacak). R için yeşil/koyu yeşil kuralı v4.93'te konmuştu, buna dönülecek.
 - **2.** Açılıştaki yedek hatırlatıcısı hâlâ Gmail'e yönlendirmiyor — aksine "telefona indir" diyor. **Teknik not:** v4.99'da akış paylaşım menüsüne (navigator.share) bağlanmıştı; kullanıcının telefonunda paylaşım menüsü açılmıyor/desteklenmiyor, o yüzden indirme fallback'i çalışıyor. Düzeltme: paylaşım menüsü açılmayan cihazda bile doğrudan **Gmail'e yönlendirme** yapılacak (indirme yalnız kullanıcı açıkça isterse / son çare).
-- **3.** **Yedek: Telegram bot ile gönderme (Zikirmatik içinde, Yedek ekranında).** Yedek ekranına Token + Chat ID giriş kutuları (yalnız cihazda saklanır, repoya yazılmaz) ve "🤖 Bot ile Gönder" düğmesi eklenecek. Düğme, json yedeğini Telegram Bot API'sine (sendDocument) gönderir; dosya kullanıcının bot sohbetine düşer. Chat ID uygulama içinde otomatik bulunur (getUpdates'ten) — kullanıcı tarayıcı uğraşısı yaşamaz; token yalnız kullanıcının BotFather'dan aldığı değer yeterli. İnternet yoksa uyarı; indirme yalnız son çare. Kullanıcının botu hazır: @ZikirYedekBot (token + chat ID elinde).
 
 ## Tamamlananlar
+
+### v5.05 (sw v72) — Telegram bot ile yedek gönderme (madde 3)
+- Yedek ekranına "🤖 Telegram Bot ile Gönder" kartı eklendi: Bot token + Chat ID giriş kutuları (yalnız cihazda saklanır, repoya yazılmaz), "🤖 Bot ile Gönder" ve "🔍 Chat ID'yi Bul" düğmeleri.
+- Chat ID otomatik bulunur: uygulama getUpdates'e bakıp en güncel sohbet kimliğini bulur ve kaydeder — kullanıcı tarayıcı uğraşısı yaşamaz; tek gereken BotFather'dan alınan token.
+- "Bot ile Gönder": json yedeği Telegram Bot API'sine (sendDocument) dosya olarak yollanır; dosya kullanıcının bot sohbetine düşer, oradan Kayıtlı Mesajlar'a iletilebilir. Başarılı gönderim "yedek alındı" sayılır.
+- İnternet yoksa / token reddedilirse / chat bulunamazsa açık Türkçe uyarı; indirme yoluna dokunulmadı (son çare olarak duruyor).
+- Kullanıcının botu: @ZikirYedekBot (token + chat ID kullanıcıda kayıtlı).
 
 ### v5.04 (sw v71) — Eleme Çarkı oyunu kaldırıldı
 - Kullanıcı isteği üzerine ("oyunu sil") Eleme Çarkı tamamen çıkarıldı: M menü girdisi, oyun ekranı, kurulum listesi ve tüm oyun kodu silindi; index.html'de oyuna ait hiçbir iz kalmadı.
