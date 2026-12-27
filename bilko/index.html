@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.06</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.07</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -237,6 +237,15 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 <script>
 (function(){
 'use strict';
+window.addEventListener('error',function(ev){
+  try{
+    var b=document.getElementById('errBar');
+    if(!b){b=document.createElement('div');b.id='errBar';
+      b.style.cssText='position:fixed;left:0;right:0;bottom:64px;z-index:99;background:#b3261e;color:#fff;padding:8px 10px;font-size:.72rem;word-break:break-all';
+      (document.body||document.documentElement).appendChild(b);}
+    b.textContent='⚠ Hata: '+((ev&&ev.message)||'bilinmiyor');
+  }catch(e){}
+});
 
 var LS='bilko_zikirmatik_v1';
 var DAYMS=86400000;
@@ -1799,6 +1808,14 @@ function bakMail(){
     alert('E-posta uygulamanızda hazır taslak açıldı 📧\nGönder düğmesine basmanız yeterli — yedek e-postanızda saklanır.');
   }catch(e){paylas();}
 }
+function bakAsk(){
+  var t0=dnumToday();
+  if((state.bak||0)>=t0)return;
+  if((state.bakAsk||0)>=t0)return;
+  state.bakAsk=t0;save();
+  if(!confirm('Günün yedeğini alalım mı?\nGmail ile kendinize gönderebilirsiniz — göndermeniz yeterli.'))return;
+  bakMail();
+}
 function copyText(t,okMsg){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){alert(okMsg);},function(){legacyCopy(t,okMsg);});}
   else legacyCopy(t,okMsg);
@@ -1845,7 +1862,7 @@ function renderYedek(){
     ;
 }
 
-var drag=null,justDragged=false;
+var drag=null,justDragged=0;
 function applyOrder(ids){
   var map={};
   for(var i=0;i<ids.length;i++)map[ids[i]]=i;
@@ -1866,7 +1883,7 @@ function dragMove(e){
   var y=e.touches?e.touches[0].clientY:e.clientY;
   if(!drag.active){
     if(Math.abs(y-drag.y0)<6)return;
-    drag.active=true;justDragged=true;
+    drag.active=true;justDragged=Date.now();
     drag.item.classList.add('dragging');
     if(navigator.vibrate){try{navigator.vibrate(30);}catch(err){}}
   }
@@ -1890,7 +1907,7 @@ function dragEnd(){
     for(var i=0;i<nodes.length;i++)ids.push(nodes[i].getAttribute('data-id'));
     applyOrder(ids);
     renderList();
-    setTimeout(function(){justDragged=false;},120);
+    setTimeout(function(){justDragged=0;},120);
   }
   drag=null;
 }
@@ -1908,7 +1925,7 @@ function mDragMove(e){
   var y=e.touches?e.touches[0].clientY:e.clientY;
   if(!mdrag.active){
     if(Math.abs(y-mdrag.y0)<6)return;
-    mdrag.active=true;justDragged=true;mdrag.item.classList.add('dragging');
+    mdrag.active=true;justDragged=Date.now();mdrag.item.classList.add('dragging');
     if(navigator.vibrate){try{navigator.vibrate(30);}catch(err){}}
   }
   if(e.cancelable)e.preventDefault();
@@ -1923,7 +1940,7 @@ function mDragEnd(){
     var mtabs=document.querySelectorAll('#mmenu button[data-tab]'),ids=[];
     for(var i=0;i<mtabs.length;i++)ids.push(mtabs[i].getAttribute('data-tab'));
     state.menuOrder=ids;save();
-    setTimeout(function(){justDragged=false;},120);
+    setTimeout(function(){justDragged=0;},120);
   }
   mdrag=null;
 }
@@ -1938,7 +1955,7 @@ function showExitBar(){
   setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b);},10000);
 }
 function handleClick(e){
-  if(justDragged)return;
+  if(Date.now()-justDragged<400)return;
   var el=e.target;
   if(el.closest&&el.closest('.grip'))return;
   while(el&&el!==document.body){
