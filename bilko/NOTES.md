@@ -14,6 +14,11 @@
 
 ## Tamamlananlar
 
+### v5.07 (sw v74) — Acil düzeltme: açılış çökmesi + düğme kilidi
+- v5.06'da bakım sırasında bakAsk (yedek hatırlatıcısı) fonksiyonu yanlışlıkla silinmişti; uygulama açılışta "bakAsk is not defined" ile çöküyor, ekran bomboş kalıyordu. Fonksiyon geri getirildi (jsdom simülasyonuyla doğrulandı: açılış + sekme geçişleri çalışıyor).
+- Dokunma kilidi düzeltildi: sürükleme kesilirse justDragged kalıcı true kalıp tüm düğmeleri kilitliyordu; artık en fazla 400 ms kilitli kalır.
+- Hata teşhis çubuğu: bir JavaScript hatası olursa ekranın altında kırmızı çubukla mesajı gösterir (bundan sonra hatalar görüntüyle bildirilebilir).
+
 ### v5.06 (sw v73) — Otomatik Gmail yedeği + veri koruması (madde 2)
 - Yedek akışı yeniden sıralandı: **önce Gmail** — adres bir kez sorulup cihazda saklanır, e-posta uygulamasında taslak hazır açılır (Gönder demek yeterli); metin sığmazsa paylaşım menüsü, o da olmazsa indirme (son çare).
 - "Gmail ile Yedekle" ve açılış hatırlatıcısı aynı otomatik yolu kullanır (madde 2 çözüldü).
