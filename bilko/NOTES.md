@@ -11,9 +11,14 @@
 ## Aktif toplu iş listesi
 
 - **1.** R'nin düşüşü günlük hesapta gri görünüyor — GRİ KALKACAK. Kural: TÜM düşüşler kırmızı, TÜM artışlar yeşil ya da koyu yeşil görünecek (R ≥ 20 eşiği ne olursa olsun; rOran/rVal'deki "başarılı günde düşüş gri" durumu kaldırılacak). R için yeşil/koyu yeşil kuralı v4.93'te konmuştu, buna dönülecek.
-- **2.** Açılıştaki yedek hatırlatıcısı hâlâ Gmail'e yönlendirmiyor — aksine "telefona indir" diyor. **Teknik not:** v4.99'da akış paylaşım menüsüne (navigator.share) bağlanmıştı; kullanıcının telefonunda paylaşım menüsü açılmıyor/desteklenmiyor, o yüzden indirme fallback'i çalışıyor. Düzeltme: paylaşım menüsü açılmayan cihazda bile doğrudan **Gmail'e yönlendirme** yapılacak (indirme yalnız kullanıcı açıkça isterse / son çare).
 
 ## Tamamlananlar
+
+### v5.06 (sw v73) — Otomatik Gmail yedeği + veri koruması (madde 2)
+- Yedek akışı yeniden sıralandı: **önce Gmail** — adres bir kez sorulup cihazda saklanır, e-posta uygulamasında taslak hazır açılır (Gönder demek yeterli); metin sığmazsa paylaşım menüsü, o da olmazsa indirme (son çare).
+- "Gmail ile Yedekle" ve açılış hatırlatıcısı aynı otomatik yolu kullanır (madde 2 çözüldü).
+- **Veri kaybına karşı koruma:** her başarılı kayıtta durumun tam aynası IndexedDB'ye yazılır (state_mirror); depo bir gün boşalırsa/bozulursa açılışta aynadan otomatik geri yüklenir; bozuk kayıt silinmeden önce _qarantine anahtarına kopyalanır.
+- Madde 1 aktif listede beklemeye devam ediyor.
 
 ### v5.05 (sw v72) — Telegram bot ile yedek gönderme (madde 3)
 - Yedek ekranına "🤖 Telegram Bot ile Gönder" kartı eklendi: Bot token + Chat ID giriş kutuları (yalnız cihazda saklanır, repoya yazılmaz), "🤖 Bot ile Gönder" ve "🔍 Chat ID'yi Bul" düğmeleri.
