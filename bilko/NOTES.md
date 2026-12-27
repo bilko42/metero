@@ -6,11 +6,13 @@
 - Onay almadan hiçbir şey silinmez veya kaydedilmez (commit/push dâhil).
 - **Kullanıcı "kaldır" demedikçe asla hiçbir şey kaldırılmaz** — madde, kod, özellik, kayıt, uyarı… hiçbiri.
 - Yeni madde geldiğinde anlaşılmayan yer varsa o madde için tek soru sorulur, toplu sorulmaz.
+- **Kullanıcı "yepyeni bir özellik / menü / oyun vs. ekle" dediğinde bu ASLA onaysız Zikirmatik'in içine eklenmez.** Kullanıcı büyük olasılıkla ayrı/yeni bir program istiyordur; önce kullanıcıya sorulur, onayı olmadan Zikirmatik'e kod eklenmez. (Kaynak: Eleme Çarkı oyunu Zikirmatik'e eklenip sonra kullanıcı isteğiyle silindi.)
 
 ## Aktif toplu iş listesi
 
 - **1.** R'nin düşüşü günlük hesapta gri görünüyor — GRİ KALKACAK. Kural: TÜM düşüşler kırmızı, TÜM artışlar yeşil ya da koyu yeşil görünecek (R ≥ 20 eşiği ne olursa olsun; rOran/rVal'deki "başarılı günde düşüş gri" durumu kaldırılacak). R için yeşil/koyu yeşil kuralı v4.93'te konmuştu, buna dönülecek.
 - **2.** Açılıştaki yedek hatırlatıcısı hâlâ Gmail'e yönlendirmiyor — aksine "telefona indir" diyor. **Teknik not:** v4.99'da akış paylaşım menüsüne (navigator.share) bağlanmıştı; kullanıcının telefonunda paylaşım menüsü açılmıyor/desteklenmiyor, o yüzden indirme fallback'i çalışıyor. Düzeltme: paylaşım menüsü açılmayan cihazda bile doğrudan **Gmail'e yönlendirme** yapılacak (indirme yalnız kullanıcı açıkça isterse / son çare).
+- **3.** **Yedek: Telegram bot ile gönderme (Zikirmatik içinde, Yedek ekranında).** Yedek ekranına Token + Chat ID giriş kutuları (yalnız cihazda saklanır, repoya yazılmaz) ve "🤖 Bot ile Gönder" düğmesi eklenecek. Düğme, json yedeğini Telegram Bot API'sine (sendDocument) gönderir; dosya kullanıcının bot sohbetine düşer. Chat ID uygulama içinde otomatik bulunur (getUpdates'ten) — kullanıcı tarayıcı uğraşısı yaşamaz; token yalnız kullanıcının BotFather'dan aldığı değer yeterli. İnternet yoksa uyarı; indirme yalnız son çare. Kullanıcının botu hazır: @ZikirYedekBot (token + chat ID elinde).
 
 ## Tamamlananlar
 
