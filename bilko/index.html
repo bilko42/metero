@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.07</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.08</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1815,6 +1815,88 @@ function bakAsk(){
   state.bakAsk=t0;save();
   if(!confirm('Günün yedeğini alalım mı?\nGmail ile kendinize gönderebilirsiniz — göndermeniz yeterli.'))return;
   bakMail();
+}
+function tgApiUrl(){
+  var t=String(state.tgToken||'').replace(/^\s+|\s+$/g,'');
+  return t?'https://api.telegram.org/bot'+t:null;
+}
+function tgExtractChat(o){
+  try{
+    var ups=o&&o.result;
+    if(!ups||!ups.length)return null;
+    var best=null;
+    for(var i=0;i<ups.length;i++){
+      var u=ups[i],m=u.message||u.edited_message||u.channel_post;
+      if(m&&m.chat&&m.chat.id!==undefined){
+        var ts=+u.update_id||0;
+        if(!best||ts>=best.ts)best={ts:ts,id:String(m.chat.id)};
+      }
+    }
+    return best?best.id:null;
+  }catch(e){return null;}
+}
+function tgAlertToken(){alert('Önce bot token\'ını yapıştırın (BotFather\'dan aldığınız uzun satır: sayılar:harfler).');}
+function tgUpdates(cb){
+  var url=tgApiUrl();
+  if(!url){tgAlertToken();return;}
+  fetch(url+'/getUpdates').then(function(r){return r.json();}).then(function(o){
+    if(o&&o.ok===false){alert('Token reddedildi ('+((o&&o.description)||'hata')+').\nBotFather → /mybots → API Token yolundan güncel token\'ı kopyalayıp yeniden yapıştırın.');return;}
+    cb(o);
+  })['catch'](function(){alert('İnternet bağlantısı gerekli; Telegram\'a ulaşılamadı.');});
+}
+function tgFillChat(id){
+  state.tgChat=id;save();
+  var inp=$('tgChatInp');if(inp)inp.value=id;
+}
+function tgFind(btn){
+  if(!tgApiUrl()){tgAlertToken();return;}
+  var done=function(){if(btn){btn.disabled=false;btn.textContent='🔍 Chat ID\'yi Bul';}};
+  if(btn){btn.disabled=true;btn.textContent='⏳ aranıyor…';}
+  tgUpdates(function(o){
+    var id=tgExtractChat(o);
+    if(!id){
+      alert('Chat ID bulunamadı.\nÇözüm: Telegram\'da botunuzuza girin (Başlat /start) ve botunuza bir mesaj yazın (örn. merhaba), sonra buraya dönüp tekrar dokunun.');
+      done();return;
+    }
+    tgFillChat(id);
+    alert('Chat ID bulundu ve kaydedildi: '+id+' ✓');
+    done();
+  });
+}
+function tgSend(btn){
+  if(!tgApiUrl()){tgAlertToken();return;}
+  var done=function(){if(btn){btn.disabled=false;btn.textContent='🤖 Bot ile Gönder';}};
+  if(btn){btn.disabled=true;btn.textContent='⏳ gönderiliyor…';}
+  var go=function(){
+    var url=tgApiUrl(),chat=String(state.tgChat||'');
+    var txt=makeBackup();
+    var ds=new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});
+    var fname='Zikirmatik-Yedek-'+ds.split('.').reverse().join('-')+'-'+new Date().toTimeString().slice(0,5).replace(':','.')+'.json';
+    try{
+      var fd=new FormData();
+      fd.append('chat_id',chat);
+      fd.append('caption','Zikirmatik Yedeği '+ds);
+      fd.append('document',new Blob([txt],{type:'application/json'}),fname);
+      fetch(url+'/sendDocument',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(o){
+        if(o&&o.ok){
+          state.bak=dnumToday();save();
+          if(state.tab==='yedek')renderYedek();
+          alert('Yedek botunuza gönderildi ✓\nTelegram\'da botunuzun sohbetini açın; dosya orada. İsterseniz oradan Kayıtlı Mesajlar\'a iletebilirsiniz.');
+        }else alert('Gönderilemedi: '+((o&&o.description)||'bilinmeyen hata'));
+        done();
+      })['catch'](function(){alert('İnternet bağlantısı gerekli; gönderilemedi.');done();});
+    }catch(e){alert('Gönderim başlatılamadı.');done();}
+  };
+  if(state.tgChat){go();return;}
+  tgUpdates(function(o){
+    var id=tgExtractChat(o);
+    if(!id){
+      alert('Chat ID bulunamadı.\nÇözüm: Telegram\'da botunuza Başlat(/start) yapıp bir mesaj yazın (örn. merhaba), sonra tekrar dokunun.\nYa da "🔍 Chat ID\'yi Bul" düğmesini deneyin.');
+      done();return;
+    }
+    tgFillChat(id);
+    go();
+  });
 }
 function copyText(t,okMsg){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){alert(okMsg);},function(){legacyCopy(t,okMsg);});}
