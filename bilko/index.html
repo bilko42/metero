@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.09</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.10</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1792,8 +1792,8 @@ function bakAsk(){
   if((state.bak||0)>=t0)return;
   if((state.bakAsk||0)>=t0)return;
   state.bakAsk=t0;save();
-  if(!confirm('Günün yedeğini alalım mı?'))return;
   if(tgApiUrl()){tgSend(null);return;}
+  if(!confirm('Günün yedeğini alalım mı?'))return;
   bakMail();
 }
 function tgApiUrl(){
