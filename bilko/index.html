@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.13</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.14</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -255,10 +255,10 @@ var DN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 var state=null;
 var sess={id:null,startTs:0};
 var mOpen=false,hist=[],hp=-1,ozA=false,ekleTur='';
-var ayOpen={tur:false,lf:false,bk:false,okb:false,rk:false},mdrag=null;
+var ayOpen={tur:false,lf:false,bk:false,bkz:false,okb:false,rk:false},mdrag=null;
 var RKD={a:'#2e7d32',b:'#4caf50',t:'#fb8c00',k:'#ef5350'};
 function renkC(k){var r=state&&state.renk?state.renk[k]:null;return /^#[0-9a-fA-F]{6}$/.test(String(r||''))?r:RKD[k];}
-function ayKapat(){ayOpen.tur=false;ayOpen.lf=false;ayOpen.bk=false;ayOpen.okb=false;ayOpen.rk=false;}
+function ayKapat(){ayOpen.tur=false;ayOpen.lf=false;ayOpen.bk=false;ayOpen.bkz=false;ayOpen.okb=false;ayOpen.rk=false;}
 function ayAcik(){return ayOpen.tur||ayOpen.lf||ayOpen.bk||ayOpen.okb||ayOpen.rk;}
 function pushHist(){
   var v={tab:state.tab,active:state.active};
