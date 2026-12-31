@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.15</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.16</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1719,6 +1719,7 @@ function editZikDlg(z){
     +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Tür</label><div id="ezTurRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>'
     +'<div class="row" style="margin-bottom:8px"><input id="ezTurNew" type="text" maxlength="20" placeholder="yeni tür ekle" style="flex:1"><button id="ezTurAdd" class="btn" style="margin:0" type="button">Ekle</button></div>'
     +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Bitiş tarihi (boş = tarihsiz)</label><input id="ezBit" type="date" value="'+(z.bit?ymdOf(z.bit):'')+'" style="width:100%;margin-bottom:10px">'
+    +'<label style="display:block;margin-bottom:4px;font-size:.8rem;color:var(--mut)">Yeni dönem başlangıcı (Yeni dönem düğmesi için)</label><input id="ezDbas" type="date" value="'+ymdOf(dnumToday())+'" style="width:100%;margin-bottom:10px">'
     +'<div style="display:flex;gap:8px"><button id="ezNo" class="btn ghost" style="flex:1;margin:0" type="button">İptal</button><button id="ezOk" class="btn" style="flex:1;margin:0" type="button">Kaydet</button></div>'
     +'<button id="ezYeniDonem" class="btn gold" type="button" style="width:100%;margin-top:8px">🆕 Yeni dönem başlat (eskisini arşivle)</button>'
     +'<div id="ezDonemList"></div></div>';
@@ -1762,7 +1763,7 @@ function editZikDlg(z){
     var g=parseInt(ov.querySelector('#ezGoal').value,10);
     var rv=parseInt(ov.querySelector('#ezR').value,10);
     var bd=parseYmd(ov.querySelector('#ezBit').value||'');
-    var t0=dnumToday();
+    var t0=parseYmd(ov.querySelector('#ezDbas').value||'');if(t0===null)t0=dnumToday();
     z.dnm=z.dnm||[];
     z.dnm.push({ad:z.name,bas:z.dbas||dnumOfTs(z.created),bit:z.bit||t0,goal:z.goal,ct:count(z)});
     if(z.dnm.length>30)z.dnm=z.dnm.slice(-30);
