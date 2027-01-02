@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.16</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.18</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -778,8 +778,8 @@ function rRange(a,b){var s=0;for(var d=a;d<=b;d++)s+=rOfDay(d);return s;}
 function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
 function logCount(z){return z.logs.length;}
 function zikirBitis(z){
+  if(z.bit){var b=parseInt(z.bit,10);if(b>0)return b;}
   var t=dnumToday(),mx=0;
-  if(z.bit){var b=parseInt(z.bit,10);if(b>0)mx=b;}
   for(var i=0;i<z.logs.length;i++){var d=dnumOfTs(z.logs[i][0]);if(d>t&&d>mx)mx=d;}
   return mx;
 }
@@ -1627,7 +1627,7 @@ function amtChange(sign){
     if(b===null||b<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
     if(sign>0&&!futureConfirm(b))return;
     spreadLogs(z,sign*n,a,b);
-    z.bit=Math.max(z.bit||0,b);
+    if(!z.bit)z.bit=b;
   }else{
     z.base=Math.max(0,z.base+sign*n);
   }
@@ -1675,7 +1675,7 @@ function renderEkle(){
       if(b2===null||b2<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
       if(!futureConfirm(b2))return;
       spreadLogs(z,n,a,b2);
-      z.bit=Math.max(z.bit||0,b2);
+      if(!z.bit)z.bit=b2;
     }else{
       var b=parseInt($('fBase').value,10);
       if(!isNaN(b)&&b>0)z.base=b;
@@ -1775,14 +1775,23 @@ function editZikDlg(z){
     z.bit=bd===null?0:bd;
     close();save();render();toast('Yeni dönem başlad\u0131 ✓ Ge\u00e7mi\u015f ar\u015fivde duruyor.');
   });
-  if(z.dnm&&z.dnm.length){
-    var dh='<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div style="font-size:.8rem;color:var(--mut);margin-bottom:4px">Ge\u00e7mi\u015f d\u00f6nemler</div>';
+  function drawDnm(){
+    var el2=ov.querySelector('#ezDonemList');
+    if(!z.dnm||!z.dnm.length){el2.innerHTML='';return;}
+    var dh='<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div style="font-size:.8rem;color:var(--mut);margin-bottom:4px">Ge\u00e7mi\u015f d\u00f6nemler (silmek i\u00e7in \u2716 dokunun)</div>';
     for(var di=z.dnm.length-1;di>=0;di--){
       var p=z.dnm[di];
-      dh+='<div style="font-size:.8rem;margin-bottom:3px">'+esc(p.ad||'-')+': '+fmtDayY(p.bas)+' \u2013 '+fmtDayY(p.bit)+' \u2014 <b>'+fmt(p.ct)+(p.goal>0?'/'+fmt(p.goal):'')+'</b></div>';
+      dh+='<div style="font-size:.8rem;margin-bottom:3px;display:flex;align-items:center;gap:6px"><span style="flex:1">'+esc(p.ad||'-')+': '+fmtDayY(p.bas)+' \u2013 '+fmtDayY(p.bit)+' \u2014 <b>'+fmt(p.ct)+(p.goal>0?'/'+fmt(p.goal):'')+'</b></span><button class="dzdnm" data-di="'+di+'" type="button" style="background:none;border:none;color:var(--red);cursor:pointer;padding:2px 6px;font-size:.95rem">\u2716</button></div>';
     }
-    ov.querySelector('#ezDonemList').innerHTML=dh+'</div>';
+    el2.innerHTML=dh+'</div>';
   }
+  drawDnm();
+  ov.querySelector('#ezDonemList').addEventListener('click',function(e2){
+    var b2=e2.target&&e2.target.closest?e2.target.closest('.dzdnm'):null;
+    if(!b2)return;
+    var di=+b2.getAttribute('data-di');
+    z.dnm.splice(di,1);save();drawDnm();
+  });
 }
 function askNumDlg(title,def,cb){
   var ov=document.createElement('div');
