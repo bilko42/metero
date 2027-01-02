@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.16</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.17</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -1775,14 +1775,23 @@ function editZikDlg(z){
     z.bit=bd===null?0:bd;
     close();save();render();toast('Yeni dönem başlad\u0131 ✓ Ge\u00e7mi\u015f ar\u015fivde duruyor.');
   });
-  if(z.dnm&&z.dnm.length){
-    var dh='<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div style="font-size:.8rem;color:var(--mut);margin-bottom:4px">Ge\u00e7mi\u015f d\u00f6nemler</div>';
+  function drawDnm(){
+    var el2=ov.querySelector('#ezDonemList');
+    if(!z.dnm||!z.dnm.length){el2.innerHTML='';return;}
+    var dh='<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div style="font-size:.8rem;color:var(--mut);margin-bottom:4px">Ge\u00e7mi\u015f d\u00f6nemler (silmek i\u00e7in \u2716 dokunun)</div>';
     for(var di=z.dnm.length-1;di>=0;di--){
       var p=z.dnm[di];
-      dh+='<div style="font-size:.8rem;margin-bottom:3px">'+esc(p.ad||'-')+': '+fmtDayY(p.bas)+' \u2013 '+fmtDayY(p.bit)+' \u2014 <b>'+fmt(p.ct)+(p.goal>0?'/'+fmt(p.goal):'')+'</b></div>';
+      dh+='<div style="font-size:.8rem;margin-bottom:3px;display:flex;align-items:center;gap:6px"><span style="flex:1">'+esc(p.ad||'-')+': '+fmtDayY(p.bas)+' \u2013 '+fmtDayY(p.bit)+' \u2014 <b>'+fmt(p.ct)+(p.goal>0?'/'+fmt(p.goal):'')+'</b></span><button class="dzdnm" data-di="'+di+'" type="button" style="background:none;border:none;color:var(--red);cursor:pointer;padding:2px 6px;font-size:.95rem">\u2716</button></div>';
     }
-    ov.querySelector('#ezDonemList').innerHTML=dh+'</div>';
+    el2.innerHTML=dh+'</div>';
   }
+  drawDnm();
+  ov.querySelector('#ezDonemList').addEventListener('click',function(e2){
+    var b2=e2.target&&e2.target.closest?e2.target.closest('.dzdnm'):null;
+    if(!b2)return;
+    var di=+b2.getAttribute('data-di');
+    z.dnm.splice(di,1);save();drawDnm();
+  });
 }
 function askNumDlg(title,def,cb){
   var ov=document.createElement('div');
