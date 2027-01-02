@@ -186,7 +186,7 @@ html.light .bnav .sbtn{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 
 <header>
   <div class="trow">
-    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.17</span></h1>
+    <h1><img class="hlogo" src="icon-192.png" alt="">Zikirmatik <span class="ver">v5.18</span></h1>
     <button class="fsb" data-act="fstoggle" type="button" title="Yazı boyutu">🔤</button>
   </div>
   <div class="mmenu" id="mmenu" style="display:none">
@@ -778,8 +778,8 @@ function rRange(a,b){var s=0;for(var d=a;d<=b;d++)s+=rOfDay(d);return s;}
 function sumDayRange(z,a,b){var s=0;for(var i=0;i<z.logs.length;i++){var dn=dnumOfTs(z.logs[i][0]);if(dn>=a&&dn<=b)s+=z.logs[i][1];}return s;}
 function logCount(z){return z.logs.length;}
 function zikirBitis(z){
+  if(z.bit){var b=parseInt(z.bit,10);if(b>0)return b;}
   var t=dnumToday(),mx=0;
-  if(z.bit){var b=parseInt(z.bit,10);if(b>0)mx=b;}
   for(var i=0;i<z.logs.length;i++){var d=dnumOfTs(z.logs[i][0]);if(d>t&&d>mx)mx=d;}
   return mx;
 }
@@ -1627,7 +1627,7 @@ function amtChange(sign){
     if(b===null||b<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
     if(sign>0&&!futureConfirm(b))return;
     spreadLogs(z,sign*n,a,b);
-    z.bit=Math.max(z.bit||0,b);
+    if(!z.bit)z.bit=b;
   }else{
     z.base=Math.max(0,z.base+sign*n);
   }
@@ -1675,7 +1675,7 @@ function renderEkle(){
       if(b2===null||b2<a){alert('Bitiş tarihi başlangıçtan önce olamaz.');return;}
       if(!futureConfirm(b2))return;
       spreadLogs(z,n,a,b2);
-      z.bit=Math.max(z.bit||0,b2);
+      if(!z.bit)z.bit=b2;
     }else{
       var b=parseInt($('fBase').value,10);
       if(!isNaN(b)&&b>0)z.base=b;
